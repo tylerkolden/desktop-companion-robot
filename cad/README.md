@@ -92,7 +92,8 @@ Shared numbers live in `dog-puppy2-common.scad` (whole-dog coordinates: x forwar
 
 | Part | File | Print |
 |---|---|---|
-| Body frame V4 (current, black PETG): servos mount from the **inside** (ears on the inner wall face), walls 50 apart inside (58 outside) so facing servos have 8-10mm between them, no cable slot above each servo, narrow pilot slots so M2 x 6 screws thread straight into the wall (no nuts), deck posts at x=+/-4, tail plate as V3 | `dog-body-v4.scad` | flat, no supports |
+| Body frame V5 (current, black PETG): Body V4 with a stronger tail mount. The tail plate is now a closed box: two angled side webs tie it into the side walls and a full floor joins them (in V4 the side ribs stopped 1mm short of the plate, so it stood on a 3mm floor tongue). The cable slot that cut the plate open to its edge is now a short closed notch beside the opening (for the servo cable on the way in, then the 5V wires out to the shell's tail slot) | `dog-body-v5.scad` | flat, no supports |
+| Body frame V4 (replaced by V5): servos mount from the **inside** (ears on the inner wall face), walls 50 apart inside (58 outside) so facing servos have 8-10mm between them, no cable slot above each servo, narrow pilot slots so M2 x 6 screws thread straight into the wall (no nuts), deck posts at x=+/-4, tail plate as V3 | `dog-body-v4.scad` | flat, no supports |
 | Deck V4 (current): Deck V3 with the 4 deck screws moved to x=+/-4, y=+/-26 to match Body V4 | `dog-deck-v4.scad` | flat, no supports |
 | Body frame V3 (replaced by V4): Body V2 plus a plate at the back for the tail servo (same opening, screw slots and cable gap as the V4 cradle) | `dog-body-v3.scad` | flat, no supports |
 | Body frame V2 (no tail): same as V1 but the 4 deck posts moved in to x=+/-10 | `dog-body-v2.scad` | flat, no supports |

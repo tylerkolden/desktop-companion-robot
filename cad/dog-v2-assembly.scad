@@ -8,7 +8,7 @@ lift = pose=="lie" ? 1 : 36;       // stand: paw bottom is 51 below the shaft (z
 fur=[0.94,0.76,0.48]; cream=[1,0.95,0.86]; brown=[0.48,0.29,0.14];
 module S(f) import(str("stl/",f,".stl"));
 translate([0,0,lift]) {
-  color("dimgray") S("dog-body-v4");
+  color("dimgray") S("dog-body-v5");
   if(show_deck) color("khaki") translate([0,0,deck_z]) S("dog-deck-v4");
   if(show_shell && show_deck) { color(fur) S("dog-shell-v3"); color(fur) S("dog-head-v2-shell"); }
   if(show_deck) color("khaki") S("dog-head-v2-chin");
