@@ -31,7 +31,7 @@ module shell() {
   }
 }
 shell();
-assert(shell[1]/2+4<=leg_in_y,"Legs and thighs swing outside the body, 4mm+ gap");
+assert(shell[1]/2+3<=leg_in_y,"Legs and thighs swing outside the body, 3mm+ gap (3.4 with Body V4)");
 assert(case_top_y<=shell[1]/2-wall-1,"Servo case inside the shell wall");
 assert(gear_slot_r-6>=2,"Slot clears the 12mm gear tower by 2mm+");
 assert(shaft_z+gear_slot_r+3<=deck_z,"Wall above each slot");

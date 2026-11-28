@@ -92,9 +92,11 @@ Shared numbers live in `dog-puppy2-common.scad` (whole-dog coordinates: x forwar
 
 | Part | File | Print |
 |---|---|---|
-| Body frame V3 (current): Body V2 plus a plate at the back for the tail servo (same opening, screw slots and cable gap as the V4 cradle) | `dog-body-v3.scad` | flat, no supports |
+| Body frame V4 (current, black PETG): servos mount from the **inside** (ears on the inner wall face), walls 50 apart inside (58 outside) so facing servos have 8-10mm between them, no cable slot above each servo, narrow pilot slots so M2 x 6 screws thread straight into the wall (no nuts), deck posts at x=+/-4, tail plate as V3 | `dog-body-v4.scad` | flat, no supports |
+| Deck V4 (current): Deck V3 with the 4 deck screws moved to x=+/-4, y=+/-26 to match Body V4 | `dog-deck-v4.scad` | flat, no supports |
+| Body frame V3 (replaced by V4): Body V2 plus a plate at the back for the tail servo (same opening, screw slots and cable gap as the V4 cradle) | `dog-body-v3.scad` | flat, no supports |
 | Body frame V2 (no tail): same as V1 but the 4 deck posts moved in to x=+/-10 | `dog-body-v2.scad` | flat, no supports |
-| Deck V3: PCA9685 at the back (header pointing to the tail), breadboard sideways at the front (XIAO USB-C to the left), 2 wire slots, 4 shell screw blocks | `dog-deck-v3.scad` | flat, no supports |
+| Deck V3 (replaced by V4): PCA9685 at the back (header pointing to the tail), breadboard sideways at the front (XIAO USB-C to the left), 2 wire slots, 4 shell screw blocks | `dog-deck-v3.scad` | flat, no supports |
 | Body shell V3 (current): Shell V2 without the fixed tail, plus a fifth U-slot at the back for the tail servo (also the exit for the 5V wires) | `dog-shell-v3.scad` | open side down, tree supports |
 | Wagging tail (print 1): Leg V6 hip turned upside down, round disc, curly tip | `dog-tail-v1.scad` | pocket up, no supports |
 | Body shell V2 (no tail servo): slim capsule, curly tail, 4 gear U-slots, USB-C hole on the left, OLED wire hole and 2 chin screw holes on top | `dog-shell-v2.scad` | open side down, tree supports |
@@ -105,7 +107,11 @@ Shared numbers live in `dog-puppy2-common.scad` (whole-dog coordinates: x forwar
 
 Tail servo (added 2026-11-28): a fifth SG90 lies at the back with its shaft pointing backward and its long side up and down, held by the plate on Body V3 exactly like the V4 cradle. The tail fits on its horn like a leg and wags side to side. It plugs into PCA channel 4. The PCA's header plugs hang just above the plate (0.5mm+ gap), so plug the 4 XIAO wires in after the tail servo is in. Uses the same 5V supply; 5 SG90s are still within the 4A adapter.
 
-Fasteners: the 5 servo bags hold 10 big + 5 small screws, and the 4 legs + tail use all 10 big ones (2 each) and 5 small ones (1 each, horn onto shaft). Everything else is M2 x 10: 4 (deck to body, they cut their own thread in the posts); 2 + nuts (tail servo, like the V4 cradle); 6 + nuts (PCA, MPU); 2 + nuts (chin to body roof, before the shell goes on); 4 (shell sides into the deck blocks); 2 (ears through head into the chin posts). That is 20 M2 x 10 screws and 10 nuts.
+Body V4 (2026-11-28, owner request after fitting Body V3): with servos from the outside, the owner preferred the screws to thread into the printed part. Now each leg servo goes in from the middle of the body; its ears sit on the inner face of the wall and its case end and gear tower poke out through the wall. Drive an M2 x 6 screw from the inside through each ear into the narrow slot in the wall (it cuts its own thread; no nut, and it stops short of the outer face). Use a 1.5mm L-key with the short arm in the screw and the long arm sticking up out of the open body. The legs now sit 1.6mm closer to the body (gear tower 30.7 from the middle instead of 32.3), still 3.4mm outside the shell. Picture: `dog-body-v4-inside.png`.
+
+![Body V4 inside](dog-body-v4-inside.png)
+
+Fasteners: the 5 servo bags hold 10 big + 5 small screws, and the 4 legs + tail use all 10 big ones (2 each) and 5 small ones (1 each, horn onto shaft). Servos on Body V4: 10 M2 x 6, no nuts (8 for the legs from the inside, 2 for the tail from behind into the plate). Everything else is M2 x 10: 4 (deck to body, they cut their own thread in the posts); 6 + nuts (PCA, MPU); 2 + nuts (chin to body roof, before the shell goes on); 4 (shell sides into the deck blocks); 2 (ears through head into the chin posts). That is 10 M2 x 6, plus 18 M2 x 10 and 8 nuts.
 
 Pre-print check (2026-11-28, CAD only): every part pair was tested for overlap with the legs swept -90 to +90 deg in 10 deg steps and the tail +/-35 deg. Three fixes came out of it: the tail servo moved down 1.5mm (its case top touched the deck underside), the shell's tail slot is wider (the case corners had 0.3mm), and the deck screws became M2 (there were not enough big servo-bag screws). One limit for the program: legs on the same side touch if the front paw swings back past -55 deg while the back paw swings forward past +55 deg; `dogSideClear()` in `LessonLogic.h` keeps 10 deg spare.
 

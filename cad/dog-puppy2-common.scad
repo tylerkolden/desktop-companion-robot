@@ -10,8 +10,15 @@ m2_free=2.9;                                    // M2 passes through freely (Leg
 nut_flat=4.6; nut_h=1.8;                        // M2 nut trap
 wall=2;                                         // shell and head wall
 
-// SG90 sticking out of the body wall (wall face y=24), from the seller drawing, NOT measured:
-case_top_y=28.3; gear_top_y=32.3; leg_in_y=37; leg_out_y=45.5; shaft_x=45; shaft_z=15;
+// Body V4 (2026-11-28, owner request): servos mount from the INSIDE. Ears rest on the inner face
+// of a wider body (walls 50 apart inside, 4 thick); the case end and gear tower poke out through the wall.
+// Case top is 1.7 past the ear face and the gear tower 4 more (seller drawing, NOT measured);
+// the leg face sits 4.7 past the gear top (Leg V6 on the owner's servo).
+body_inner_w=50; body_wall_t=4;
+case_top_y=body_inner_w/2+1.7; gear_top_y=case_top_y+4; leg_in_y=gear_top_y+4.7; leg_out_y=leg_in_y+8.5;
+shaft_x=45; shaft_z=15;
+// Before V4 (servos from the outside, ears on the outer face y=24): case_top_y=28.3, gear_top_y=32.3,
+// leg_in_y=37, leg_out_y=45.5. Body V2/V3, Deck V3 and the old pictures use those.
 
 // body shell: a long round capsule, narrower than the legs. U-slots open at the bottom let it
 // drop over the servo gear towers.
