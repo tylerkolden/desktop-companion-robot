@@ -1,5 +1,7 @@
 # Changelog
 
+- Fit fixes: Head V3 (screen held in the head cover, chin cut to the head opening), Body V8, Deck V7, battery tub V2 with more wiggle room and M2 inserts.
+
 - Body V7 / Deck V6 / battery tub V1: M2 heat-set insert holes everywhere (no nut slots), a front servo wire slot per side, screw-down red block, belly tub for the 3000mAh LiPo.
 
 - Body V6: 3.4mm deck and tail-servo holes with M2 nut pockets. Deck V5: XIAO ESP32C3 saddle and red 25-hole wiring block replace the mini breadboard.

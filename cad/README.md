@@ -164,3 +164,17 @@ Red wiring block from the owner's grid photos (about +/-0.5mm): 22 x 16.5 x 10.5
 ![Body V7, Deck V6 and battery tub](dog-body-v7-preview.png)
 
 The owner's kit (2A set): M2 inserts 2/3/4/5/6 long, 3.2 across; M2 screws 5/6/7/8/10. 3.4mm printed holes come out a bit small on this printer, which suits a 3.2 insert. Tail insert holes sit 13.9 from the opening centre (SG90 drawing, not measured): check a tail servo's ear holes line up before pressing the inserts. Battery: 1S LiPo 3.7V 3000mAh with a 2-pin lead; it needs a 5V boost converter to run the servos, and its built-in protection board usually cuts out around 3A, so five SG90s straining at once may brown out. Battery tub is CAD only, nothing printed.
+
+### Fit fixes: Head V3, Body V8, Deck V7, battery tub V2 (2026-12-02)
+
+![Head V3](head-v3-preview.png)
+
+Owner report: the OLED did not fit the head slot (too tight) and the head would not go over the head mount. Causes: (1) the head is round, so its bottom opening is narrower than its middle; the V2 chin plate and OLED slot were drawn at the middle's size (the opening reaches x=65.5 at the front, the slot stood out to 72.7), so the head could never be lowered over them; (2) the slot was drawn for a 27.5 x 27.8 board, the owner's board is about 29.6 x 28.4 x 4.0 (grid photos, +/-0.5).
+
+- **Head V3** (`dog-head-v3.scad`, parts shell/chin/keeper): the head cover holds the screen itself (ledge, side guides, a keeper bar on 2 M2 x 4 inserts, 0.75mm wiggle each side). The chin is cut to the head's opening minus 1mm (a sweep test drops the head from 45mm onto it with no contact). Chin: 2 M2 x 3 inserts underneath (M2 x 5 up through the body roof), M2 x 4 insert in each ear post (ear screws M2 x 10). 1.0mm gap where the head hugs the body cover (was 0.5).
+- **Body V8**: 0.75mm to the body cover at the rounded corners (was 0.5; 1.0 would cut the wall around the leg servo screws).
+- **Deck V7**: PCA posts and body-cover blocks take M2 x 4 inserts (no nut traps, no self-tap pilots); outline 1.0mm inside the cover, blocks 0.8. Cover screws are M2 x 6.
+- **Battery tub V2**: pocket 67.5 x 37.3 x 11 (1.25 / 0.65 / 1.0 wiggle), tighter inside corners for the square battery corners.
+- **Body cover** (`dog-shell-v3`): reviewed, no change needed; it clears all the new parts.
+
+All parts were checked together in CAD (frame, deck, cover, head, chin, keeper, tub, servos and boards as blocks): no overlaps. Not printed.
