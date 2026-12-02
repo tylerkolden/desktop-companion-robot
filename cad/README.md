@@ -92,9 +92,14 @@ Shared numbers live in `dog-puppy2-common.scad` (whole-dog coordinates: x forwar
 
 | Part | File | Print |
 |---|---|---|
-| Body frame V5 (current, black PETG): Body V4 with a stronger tail mount. The tail plate is now a closed box: two angled side webs tie it into the side walls and a full floor joins them (in V4 the side ribs stopped 1mm short of the plate, so it stood on a 3mm floor tongue). The cable slot that cut the plate open to its edge is now a short closed notch beside the opening (for the servo cable on the way in, then the 5V wires out to the shell's tail slot) | `dog-body-v5.scad` | flat, no supports |
+| Body frame V7 (current, 2026-12-02): built around M2 brass heat-set inserts (3.2mm across). The 4 top-plate holes are plain 3.4mm holes 7 deep (M2 x 4 insert, M2 x 8 screw), the 2 tail holes are round 3.4mm (M2 x 4 insert from the ear side, M2 x 6 screw), and 4 floor holes take M2 x 3 inserts from underneath for the battery tub. A floor hole between the front servos lets the battery lead up | `dog-body-v7.scad` | flat, no supports |
+| Deck V6 (current): Deck V5 plus a front wire slot on each side (one slot per leg servo), and the red block on a 1.5mm pad held by 2 M2 x 5 screws from underneath into its hollow pegs | `dog-deck-v6.scad` | flat, no supports |
+| Battery tub V1: rounded belly tub for the JLJLUP LP103665 (65 x 36 x 10) under the floor, 4 M2 x 5 screws into floor inserts, lead notch at the front | `dog-battery-tub-v1.scad` | open side up, no supports |
+| Body frame V6 (replaced by V7, 2026-12-02): Body V5 with bigger holes. The 4 top-plate (deck) holes are 3.4mm like the sensor holes, with an M2 nut slot that opens toward the middle: slide a nut in, then an M2 x 10 goes down through the deck into it. The 2 tail servo holes are 3.4mm with M2 nut pockets on the front face of the tail plate (the top pocket is open at the top so the nut drops in) | `dog-body-v6.scad` | flat, no supports |
+| Deck V5 (replaced by V6): Deck V4 with the mini breadboard replaced by an ESP32 saddle and the red 25-hole wiring block. The XIAO ESP32C3 snaps in at the same spot (USB-C still lines up with the shell). Its pin rows hang over a window, so female jumpers push up onto 3V3, GND, D4 (SDA) and D5 (SCL) from below and run back up through the wire slot to the red block. Each row of 5 holes in the block is one shared line: 3V3, GND, SDA, SCL for the XIAO + 4 more boards. Logic power only: servo 5V stays on the PCA's green terminal | `dog-deck-v5.scad` | flat, no supports |
+| Body frame V5 (replaced by V6, black PETG): Body V4 with a stronger tail mount. The tail plate is now a closed box: two angled side webs tie it into the side walls and a full floor joins them (in V4 the side ribs stopped 1mm short of the plate, so it stood on a 3mm floor tongue). The cable slot that cut the plate open to its edge is now a short closed notch beside the opening (for the servo cable on the way in, then the 5V wires out to the shell's tail slot) | `dog-body-v5.scad` | flat, no supports |
 | Body frame V4 (replaced by V5): servos mount from the **inside** (ears on the inner wall face), walls 50 apart inside (58 outside) so facing servos have 8-10mm between them, no cable slot above each servo, narrow pilot slots so M2 x 6 screws thread straight into the wall (no nuts), deck posts at x=+/-4, tail plate as V3 | `dog-body-v4.scad` | flat, no supports |
-| Deck V4 (current): Deck V3 with the 4 deck screws moved to x=+/-4, y=+/-26 to match Body V4 | `dog-deck-v4.scad` | flat, no supports |
+| Deck V4 (replaced by V5): Deck V3 with the 4 deck screws moved to x=+/-4, y=+/-26 to match Body V4 | `dog-deck-v4.scad` | flat, no supports |
 | Body frame V3 (replaced by V4): Body V2 plus a plate at the back for the tail servo (same opening, screw slots and cable gap as the V4 cradle) | `dog-body-v3.scad` | flat, no supports |
 | Body frame V2 (no tail): same as V1 but the 4 deck posts moved in to x=+/-10 | `dog-body-v2.scad` | flat, no supports |
 | Deck V3 (replaced by V4): PCA9685 at the back (header pointing to the tail), breadboard sideways at the front (XIAO USB-C to the left), 2 wire slots, 4 shell screw blocks | `dog-deck-v3.scad` | flat, no supports |
@@ -147,3 +152,29 @@ Owner feedback (2026-11-27): the first versions looked boxy, then piecemeal; thi
 Estimates, not measurements: board sizes from the owner's grid photos (about +/-1mm); PCA hole spacing 57.2 x 19.8 and MPU 15.5 (3.4mm holes forgive about 0.7mm); leg position and servo protrusion from the SG90 drawing. Nothing in this section has been printed or fitted. `dog-deck-v1.scad` (all electronics on one long deck) was replaced before printing; it is kept for history.
 
 Reproduce: `openscad -o cad/stl/<name>.stl cad/<file>.scad` (add `-D part="chin"` for the chin plate), then `python3 scripts/validate_meshes.py`. Picture: `cad/dog-v1-assembly.scad`.
+
+### Body V6 + Deck V5 (2026-12-02)
+
+![Body V6 and Deck V5](dog-body-v6-preview.png)
+
+Red wiring block from the owner's grid photos (about +/-0.5mm): 22 x 16.5 x 10.5, two hollow pegs underneath about 4.5 across and 11.2 apart. The deck holes are 0.5mm longer each way in case the spacing is off. XIAO numbers are from Seeed's drawing, not measured: the saddle has 0.9mm play each side. Jumper housings reach about 2.5mm below the deck, 6mm above the front servo. Fasteners change: the 4 deck screws now need 4 M2 nuts, and the 2 tail servo screws become M2 x 10 + nuts (the plate is 4mm and the ear about 2.5mm). Nothing in this section has been printed yet. No battery bay yet.
+
+### Body V7 + Deck V6 + battery tub (2026-12-02)
+
+![Body V7, Deck V6 and battery tub](dog-body-v7-preview.png)
+
+The owner's kit (2A set): M2 inserts 2/3/4/5/6 long, 3.2 across; M2 screws 5/6/7/8/10. 3.4mm printed holes come out a bit small on this printer, which suits a 3.2 insert. Tail insert holes sit 13.9 from the opening centre (SG90 drawing, not measured): check a tail servo's ear holes line up before pressing the inserts. Battery: 1S LiPo 3.7V 3000mAh with a 2-pin lead; it needs a 5V boost converter to run the servos, and its built-in protection board usually cuts out around 3A, so five SG90s straining at once may brown out. Battery tub is CAD only, nothing printed.
+
+### Fit fixes: Head V3, Body V8, Deck V7, battery tub V2 (2026-12-02)
+
+![Head V3](head-v3-preview.png)
+
+Owner report: the OLED did not fit the head slot (too tight) and the head would not go over the head mount. Causes: (1) the head is round, so its bottom opening is narrower than its middle; the V2 chin plate and OLED slot were drawn at the middle's size (the opening reaches x=65.5 at the front, the slot stood out to 72.7), so the head could never be lowered over them; (2) the slot was drawn for a 27.5 x 27.8 board, the owner's board is about 29.6 x 28.4 x 4.0 (grid photos, +/-0.5).
+
+- **Head V3** (`dog-head-v3.scad`, parts shell/chin/keeper): the head cover holds the screen itself (ledge, side guides, a keeper bar on 2 M2 x 4 inserts, 0.75mm wiggle each side). The chin is cut to the head's opening minus 1mm (a sweep test drops the head from 45mm onto it with no contact). Chin: 2 M2 x 3 inserts underneath (M2 x 5 up through the body roof), M2 x 4 insert in each ear post (ear screws M2 x 10). 1.0mm gap where the head hugs the body cover (was 0.5).
+- **Body V8**: 0.75mm to the body cover at the rounded corners (was 0.5; 1.0 would cut the wall around the leg servo screws).
+- **Deck V7**: PCA posts and body-cover blocks take M2 x 4 inserts (no nut traps, no self-tap pilots); outline 1.0mm inside the cover, blocks 0.8. Cover screws are M2 x 6.
+- **Battery tub V2**: pocket 67.5 x 37.3 x 11 (1.25 / 0.65 / 1.0 wiggle), tighter inside corners for the square battery corners.
+- **Body cover** (`dog-shell-v3`): reviewed, no change needed; it clears all the new parts.
+
+All parts were checked together in CAD (frame, deck, cover, head, chin, keeper, tub, servos and boards as blocks): no overlaps. Not printed.
