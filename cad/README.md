@@ -92,9 +92,11 @@ Shared numbers live in `dog-puppy2-common.scad` (whole-dog coordinates: x forwar
 
 | Part | File | Print |
 |---|---|---|
-| Body frame V5 (current, black PETG): Body V4 with a stronger tail mount. The tail plate is now a closed box: two angled side webs tie it into the side walls and a full floor joins them (in V4 the side ribs stopped 1mm short of the plate, so it stood on a 3mm floor tongue). The cable slot that cut the plate open to its edge is now a short closed notch beside the opening (for the servo cable on the way in, then the 5V wires out to the shell's tail slot) | `dog-body-v5.scad` | flat, no supports |
+| Body frame V6 (current, 2026-12-02): Body V5 with bigger holes. The 4 top-plate (deck) holes are 3.4mm like the sensor holes, with an M2 nut slot that opens toward the middle: slide a nut in, then an M2 x 10 goes down through the deck into it. The 2 tail servo holes are 3.4mm with M2 nut pockets on the front face of the tail plate (the top pocket is open at the top so the nut drops in) | `dog-body-v6.scad` | flat, no supports |
+| Deck V5 (current): Deck V4 with the mini breadboard replaced by an ESP32 saddle and the red 25-hole wiring block. The XIAO ESP32C3 snaps in at the same spot (USB-C still lines up with the shell). Its pin rows hang over a window, so female jumpers push up onto 3V3, GND, D4 (SDA) and D5 (SCL) from below and run back up through the wire slot to the red block. Each row of 5 holes in the block is one shared line: 3V3, GND, SDA, SCL for the XIAO + 4 more boards. Logic power only: servo 5V stays on the PCA's green terminal | `dog-deck-v5.scad` | flat, no supports |
+| Body frame V5 (replaced by V6, black PETG): Body V4 with a stronger tail mount. The tail plate is now a closed box: two angled side webs tie it into the side walls and a full floor joins them (in V4 the side ribs stopped 1mm short of the plate, so it stood on a 3mm floor tongue). The cable slot that cut the plate open to its edge is now a short closed notch beside the opening (for the servo cable on the way in, then the 5V wires out to the shell's tail slot) | `dog-body-v5.scad` | flat, no supports |
 | Body frame V4 (replaced by V5): servos mount from the **inside** (ears on the inner wall face), walls 50 apart inside (58 outside) so facing servos have 8-10mm between them, no cable slot above each servo, narrow pilot slots so M2 x 6 screws thread straight into the wall (no nuts), deck posts at x=+/-4, tail plate as V3 | `dog-body-v4.scad` | flat, no supports |
-| Deck V4 (current): Deck V3 with the 4 deck screws moved to x=+/-4, y=+/-26 to match Body V4 | `dog-deck-v4.scad` | flat, no supports |
+| Deck V4 (replaced by V5): Deck V3 with the 4 deck screws moved to x=+/-4, y=+/-26 to match Body V4 | `dog-deck-v4.scad` | flat, no supports |
 | Body frame V3 (replaced by V4): Body V2 plus a plate at the back for the tail servo (same opening, screw slots and cable gap as the V4 cradle) | `dog-body-v3.scad` | flat, no supports |
 | Body frame V2 (no tail): same as V1 but the 4 deck posts moved in to x=+/-10 | `dog-body-v2.scad` | flat, no supports |
 | Deck V3 (replaced by V4): PCA9685 at the back (header pointing to the tail), breadboard sideways at the front (XIAO USB-C to the left), 2 wire slots, 4 shell screw blocks | `dog-deck-v3.scad` | flat, no supports |
@@ -147,3 +149,9 @@ Owner feedback (2026-11-27): the first versions looked boxy, then piecemeal; thi
 Estimates, not measurements: board sizes from the owner's grid photos (about +/-1mm); PCA hole spacing 57.2 x 19.8 and MPU 15.5 (3.4mm holes forgive about 0.7mm); leg position and servo protrusion from the SG90 drawing. Nothing in this section has been printed or fitted. `dog-deck-v1.scad` (all electronics on one long deck) was replaced before printing; it is kept for history.
 
 Reproduce: `openscad -o cad/stl/<name>.stl cad/<file>.scad` (add `-D part="chin"` for the chin plate), then `python3 scripts/validate_meshes.py`. Picture: `cad/dog-v1-assembly.scad`.
+
+### Body V6 + Deck V5 (2026-12-02)
+
+![Body V6 and Deck V5](dog-body-v6-preview.png)
+
+Red wiring block from the owner's grid photos (about +/-0.5mm): 22 x 16.5 x 10.5, two hollow pegs underneath about 4.5 across and 11.2 apart. The deck holes are 0.5mm longer each way in case the spacing is off. XIAO numbers are from Seeed's drawing, not measured: the saddle has 0.9mm play each side. Jumper housings reach about 2.5mm below the deck, 6mm above the front servo. Fasteners change: the 4 deck screws now need 4 M2 nuts, and the 2 tail servo screws become M2 x 10 + nuts (the plate is 4mm and the ear about 2.5mm). Nothing in this section has been printed yet. No battery bay yet.

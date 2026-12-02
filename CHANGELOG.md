@@ -1,5 +1,7 @@
 # Changelog
 
+- Body V6: 3.4mm deck and tail-servo holes with M2 nut pockets. Deck V5: XIAO ESP32C3 saddle and red 25-hole wiring block replace the mini breadboard.
+
 ## Checkpoint 6 (in progress): dog body and electronics deck — 2026-11-27
 
 - Added Dog body V1 (four servos, deck posts, MPU6050 floor mount).
