@@ -1,0 +1,331 @@
+// Dog: the whole robot in one program. Moods (faces), poses (stand, sit, bow, lie), tail wag,
+// pat / pick-up / tip-over reactions from the MPU6050, per-leg calibration saved in flash.
+// Servo outputs are OFF at boot. Nothing moves until "motors on"; arming expires after 5 minutes.
+// Wiring: XIAO D4=SDA (GPIO6), D5=SCL (GPIO7). PCA9685 0x40 (legs 0 FL, 1 FR, 2 BL, 3 BR, tail 4),
+// SSD1306 0x3C/0x3D, MPU6050 0x68/0x69. Compiled only until tested on the robot.
+#include <Arduino.h>
+#include <Wire.h>
+#include <math.h>
+#include <Preferences.h>
+#include <Adafruit_MPU6050.h>
+#include <Adafruit_SSD1306.h>
+#include <Adafruit_PWMServoDriver.h>
+#include "FaceArt.h"
+#include "DogLogic.h"
+
+using namespace dog;
+using lesson::FACE_SEQUENCE; using lesson::FACE_BITMAPS; using lesson::FACE_FRAME_MS; using lesson::faceName;
+
+Adafruit_MPU6050 imu;
+Adafruit_SSD1306 display(128,64,&Wire,-1,400000,100000);
+Adafruit_PWMServoDriver driver(0x40,Wire);
+Preferences store;
+
+bool imuReady=false, displayReady=false, driverReady=false;
+uint8_t imuAddress=0, displayAddress=0;
+Cal cal[CHANNELS];
+
+// Motion state
+bool armed=false; uint32_t armedAt=0;
+bool outputsLive=false;                  // pulses are being sent (false = all outputs full-off)
+int fromDeg[CHANNELS]={0}, toDeg[CHANNELS]={0}, nowDeg[CHANNELS]={0};
+uint32_t moveStart=0, moveMs=0; bool moving=false;
+bool wagging=false, wagAfterMove=false; uint32_t wagStart=0;
+uint32_t lastServo=0, lastMotionEnd=0;
+int pose=-1;
+
+// Behaviour state
+int mood=AWAKE; bool reactions=true;
+uint32_t lastAttention=0, lastReaction=0, tipSince=0; bool tipped=false, sleeping=false;
+float ax=0,ay=0,az=0,gx=0,gy=0,gz=0,temp=0; uint32_t lastSample=0, lastHealth=0;
+bool streaming=false; uint32_t streamStart=0, lastStream=0;
+
+// Face animation
+uint32_t faceStarted=0, lastFrame=0; int shownFrame=-1;
+
+char line[64]; size_t used=0; bool overflow=false;
+
+bool probe(uint8_t a) { Wire.beginTransmission(a); return Wire.endTransmission()==0; }
+
+bool allOff() {
+  bool ok=true;
+  if(driverReady) for(int ch=0;ch<16;ch++) if(driver.setPWM(ch,0,4096)!=0) ok=false;
+  if(!ok) { driverReady=false; Serial.println("[FAULT] Output-off write failed. Unplug servo power."); }
+  outputsLive=false;
+  return ok;
+}
+void halt(const char *why) {
+  armed=moving=wagging=wagAfterMove=false; pose=-1;
+  allOff();
+  if(why) Serial.println(why);
+}
+
+// ---------- calibration ----------
+void loadCal() {
+  store.begin("dogcal",true);
+  for(int ch=0;ch<CHANNELS;ch++) {
+    Cal c=defaultCal(ch);
+    char k[8];
+    snprintf(k,sizeof k,"c%d",ch); c.center=store.getInt(k,c.center);
+    snprintf(k,sizeof k,"d%d",ch); c.dir=store.getInt(k,c.dir);
+    snprintf(k,sizeof k,"n%d",ch); c.minDeg=store.getInt(k,c.minDeg);
+    snprintf(k,sizeof k,"x%d",ch); c.maxDeg=store.getInt(k,c.maxDeg);
+    cal[ch]=validCal(ch,c) ? c : defaultCal(ch);
+  }
+  store.end();
+}
+bool saveCal() {
+  if(!store.begin("dogcal",false)) return false;
+  for(int ch=0;ch<CHANNELS;ch++) {
+    char k[8];
+    snprintf(k,sizeof k,"c%d",ch); store.putInt(k,cal[ch].center);
+    snprintf(k,sizeof k,"d%d",ch); store.putInt(k,cal[ch].dir);
+    snprintf(k,sizeof k,"n%d",ch); store.putInt(k,cal[ch].minDeg);
+    snprintf(k,sizeof k,"x%d",ch); store.putInt(k,cal[ch].maxDeg);
+  }
+  store.end(); return true;
+}
+const char *channelName(int ch) {
+  static const char *n[]={"front-left","front-right","back-left","back-right","tail"};
+  return ch>=0 && ch<CHANNELS ? n[ch] : "?";
+}
+void showCal() {
+  Serial.println("Calibration (saved in flash; 'cal save' to keep changes):");
+  for(int ch=0;ch<CHANNELS;ch++)
+    Serial.printf("  %d %-11s center %4dus  dir %+d  limits %+3d..%+3d deg\n",ch,channelName(ch),
+      cal[ch].center,cal[ch].dir,cal[ch].minDeg,cal[ch].maxDeg);
+  Serial.printf("  lie down: %s\n",poseFits(cal,LIE) ? "allowed" : "blocked until all 4 legs allow +90 deg");
+}
+
+// ---------- face ----------
+void renderFace(int frame) {
+  if(!displayReady) return;
+  display.clearDisplay();
+  const uint16_t index=pgm_read_word(&FACE_SEQUENCE[mood][frame]);
+  display.drawBitmap(0,0,FACE_BITMAPS[index],128,64,SSD1306_WHITE);
+  display.display();
+  shownFrame=frame;
+}
+void animateFace(uint32_t now) {
+  if(!displayReady || !lesson::finished(now,lastFrame,FACE_FRAME_MS)) return;
+  lastFrame=now;
+  const int next=lesson::faceFrame(lesson::elapsed(now,faceStarted));
+  if(next!=shownFrame) renderFace(next);
+}
+
+// ---------- motion ----------
+void writeServos() {
+  if(!driverReady) return;
+  for(int ch=0;ch<CHANNELS;ch++) {
+    if(driver.setPWM(ch,0,ticksFor(pulseFor(cal[ch],nowDeg[ch])))!=0) { driverReady=false; halt("[FAULT] Servo write failed. Unplug servo power."); return; }
+  }
+  outputsLive=true;
+}
+bool canMove(bool quiet=false) {
+  if(!armed) { if(!quiet) Serial.println("Motors are off. Type 'motors on' first (face changes still work)."); return false; }
+  if(!driverReady) { if(!quiet) Serial.println("Servo driver not ready. Type status."); return false; }
+  return true;
+}
+bool goPose(int p, bool quiet=false) {
+  if(!canMove(quiet)) return false;
+  if(p==LIE && !poseFits(cal,LIE)) {
+    if(!quiet) Serial.println("Lie down is blocked until each leg is measured and allowed to +90 deg. Sitting instead.");
+    p=SIT;
+  }
+  if(!poseFits(cal,p)) { if(!quiet) Serial.printf("Pose %s is outside a leg's limits; not moving.\n",poseName(p)); return false; }
+  for(int ch=0;ch<CHANNELS;ch++) { fromDeg[ch]=nowDeg[ch]; toDeg[ch]=ch<4 ? POSE_DEG[p][ch] : 0; }
+  // First move after arming: positions are unknown, so the servos go there at their own speed.
+  moveMs=outputsLive ? (p==LIE ? LIE_RAMP_MS : POSE_RAMP_MS) : 0;
+  moveStart=millis(); moving=true; wagging=wagAfterMove=false; pose=p;
+  Serial.printf("Pose: %s%s\n",poseName(p),outputsLive ? "" : " (first move: servos jump to it)");
+  return true;
+}
+bool startWag(bool quiet=false) {
+  if(!canMove(quiet)) return false;
+  if(!outputsLive) { if(!quiet) Serial.println("Choose a pose first (stand), then wag."); return false; }
+  wagging=true; wagStart=millis();
+  if(!quiet) Serial.println("Wagging.");
+  return true;
+}
+void tickMotion(uint32_t now) {
+  if(armed && lesson::finished(now,armedAt,ARM_MS)) { halt("Motors off: the 5-minute arming ended. Type 'motors on' to continue."); return; }
+  if(!armed || !lesson::finished(now,lastServo,20)) return;
+  lastServo=now;
+  bool active=false;
+  if(moving) {
+    const uint32_t age=lesson::elapsed(now,moveStart);
+    for(int ch=0;ch<CHANNELS;ch++) nowDeg[ch]= age>=moveMs ? toDeg[ch] : ramp(fromDeg[ch],toDeg[ch],age,moveMs);
+    if(age>=moveMs) { moving=false; if(wagAfterMove) { wagAfterMove=false; wagging=true; wagStart=now; } }
+    active=true;
+  }
+  if(wagging) {
+    const uint32_t into=lesson::elapsed(now,wagStart);
+    nowDeg[TAIL]=tailWag(into);
+    if(into>=WAG_MS) wagging=false;
+    active=true;
+  }
+  if(active) { writeServos(); lastMotionEnd=now; }
+}
+
+// ---------- moods ----------
+void setMood(int m, bool move, const char *reason) {
+  mood=m; faceStarted=lastFrame=millis(); renderFace(0);
+  sleeping=(m==SLEEPY);
+  Serial.printf("Mood: %s%s%s\n",faceName(m),reason ? " - " : "",reason ? reason : "");
+  if(move && armed) {
+    if(MOOD_PLAN[m].pose>=0) goPose(MOOD_PLAN[m].pose,true);
+    if(MOOD_PLAN[m].wag) { if(moving) wagAfterMove=true; else if(outputsLive) { wagging=true; wagStart=millis(); } }
+  }
+}
+
+// ---------- sensors ----------
+bool sample() {
+  if(!imuReady) return false;
+  sensors_event_t a,g,t;
+  if(!imu.getEvent(&a,&g,&t)) { imuReady=false; Serial.println("[FAULT] Motion sensor stopped answering."); return false; }
+  ax=a.acceleration.x; ay=a.acceleration.y; az=a.acceleration.z;
+  gx=lesson::degreesPerSecond(g.gyro.x); gy=lesson::degreesPerSecond(g.gyro.y); gz=lesson::degreesPerSecond(g.gyro.z);
+  temp=t.temperature;
+  return isfinite(ax)&&isfinite(ay)&&isfinite(az)&&isfinite(gx)&&isfinite(gy)&&isfinite(gz);
+}
+void react(uint32_t now) {
+  if(!reactions || !imuReady) return;
+  // Tip-over: gravity has left the sensor's Z axis (sensor assumed flat in the body). Always stops motors.
+  const bool sideways=fabsf(az)<GRAVITY*0.5f;
+  if(sideways) { if(!tipSince) tipSince=now; } else { tipSince=0; tipped=false; }
+  if(tipSince && !tipped && lesson::finished(now,tipSince,TIP_MS)) {
+    tipped=true;
+    if(armed) halt("TIPPED OVER: motors off. Set the dog upright, then 'motors on'.");
+    setMood(SURPRISED,false,"tipped over");
+    lastAttention=lastReaction=now; return;
+  }
+  // The dog's own servos shake the sensor: ignore pats and turns while moving and just after.
+  if(moving || wagging || !lesson::finished(now,lastMotionEnd,QUIET_AFTER_MOVE_MS)) return;
+  if(!lesson::finished(now,lastReaction,REACT_GAP_MS)) return;
+  const float jolt=fabsf(sqrtf(ax*ax+ay*ay+az*az)-GRAVITY);
+  const float turn=fmaxf(fmaxf(fabsf(gx),fabsf(gy)),fabsf(gz));
+  if(turn>TURN_RATE) { lastAttention=lastReaction=now; setMood(SURPRISED,false,"picked up / turned"); return; }
+  if(jolt>PAT_JOLT) { lastAttention=lastReaction=now; setMood(HAPPY,true,"pat"); return; }
+  if(!sleeping && lesson::finished(now,lastAttention,IDLE_SLEEP_MS)) { setMood(SLEEPY,true,"no attention for 2 minutes"); }
+}
+
+// ---------- reports ----------
+void status() {
+  Serial.println("\nDOG status");
+  Serial.printf("%s MPU6050 at 0x%02X\n",imuReady ? "[OK]" : "[X]",imuAddress ? imuAddress : 0x68);
+  Serial.printf("%s OLED at 0x%02X\n",displayReady ? "[OK]" : "[X]",displayAddress ? displayAddress : 0x3C);
+  Serial.printf("%s PCA9685 at 0x40\n",driverReady ? "[OK]" : "[X]");
+  Serial.printf("Mood: %s | pose: %s | reactions: %s\n",faceName(mood),poseName(pose),reactions ? "on" : "off");
+  if(armed) Serial.printf("Motors: ON, %lu s left | moving: %s | wagging: %s\n",
+    static_cast<unsigned long>((ARM_MS-lesson::elapsed(millis(),armedAt))/1000),moving ? "yes" : "no",wagging ? "yes" : "no");
+  else Serial.println("Motors: OFF (all outputs full-off)");
+}
+void state() {   // one machine-readable line for a future phone/PC remote
+  Serial.printf("{\"mood\":\"%s\",\"pose\":\"%s\",\"armed\":%s,\"moving\":%s,\"ax\":%.2f,\"ay\":%.2f,\"az\":%.2f,\"temp\":%.1f}\n",
+    faceName(mood),poseName(pose),armed ? "true" : "false",(moving||wagging) ? "true" : "false",ax,ay,az,temp);
+}
+void readRow(bool header) {
+  if(!sample()) { Serial.println("[X] Motion sensor not ready."); return; }
+  if(header) Serial.printf("%10s %7s %7s %7s %7s %7s %7s %7s\n","TIME_MS","AX","AY","AZ","GX","GY","GZ","TEMP_C");
+  Serial.printf("%10lu %7.2f %7.2f %7.2f %7.2f %7.2f %7.2f %7.2f\n",static_cast<unsigned long>(millis()),ax,ay,az,gx,gy,gz,temp);
+}
+void help() {
+  Serial.println("\nDOG -- type one command, then Enter");
+  Serial.println("Moods : awake | happy | sleepy | curious | surprised | cool | cheeky");
+  Serial.println("        (face always changes; the body follows only while motors are on)");
+  Serial.println("Motors: motors on (5 min, then off by itself) | motors off | stop");
+  Serial.println("Poses : stand | sit | bow | lie | wag");
+  Serial.println("Info  : status | state | read | start (sensor rows 60s) | scan | cal");
+  Serial.println("Setup : reactions on|off | cal <ch> center <1000-2000> | cal <ch> dir <1|-1>");
+  Serial.println("        cal <ch> limits <min> <max> | cal save | cal reset   (ch 0-3 legs, 4 tail)");
+  Serial.println("stop turns every servo output off. It is not a power switch: unplug servo power to be sure.");
+}
+
+// ---------- commands ----------
+void command(char *cmd) {
+  lastAttention=millis();
+  char *tok[5]; int n=0;
+  for(char *p=strtok(cmd," "); p && n<5; p=strtok(nullptr," ")) tok[n++]=p;
+  if(!n) return;
+  const char *op=tok[0];
+  if(!strcmp(op,"stop") || (!strcmp(op,"motors") && n==2 && !strcmp(tok[1],"off"))) { streaming=false; halt("Stopped: all servo outputs off."); return; }
+  if(!strcmp(op,"help")) { help(); return; }
+  if(!strcmp(op,"status")) { status(); return; }
+  if(!strcmp(op,"state")) { sample(); state(); return; }
+  if(!strcmp(op,"read")) { readRow(true); return; }
+  if(!strcmp(op,"start")) { streaming=true; streamStart=lastStream=millis(); readRow(true); return; }
+  if(!strcmp(op,"scan")) {
+    halt(nullptr); streaming=false; Serial.println("Fresh scan (motors off):");
+    for(uint8_t a=1;a<127;a++) if(probe(a)) Serial.printf("  0x%02X answered\n",a);
+    return;
+  }
+  if(!strcmp(op,"motors") && n==2 && !strcmp(tok[1],"on")) {
+    if(!driverReady || !probe(0x40)) { Serial.println("Servo driver not answering; motors stay off."); return; }
+    if(tipped) { Serial.println("The dog looks tipped over. Set it upright first."); return; }
+    armed=true; armedAt=millis();
+    Serial.println("Motors ARMED for 5 minutes. Nothing moves until you pick a pose or mood. stop = all off.");
+    return;
+  }
+  if(!strcmp(op,"reactions") && n==2) { reactions=!strcmp(tok[1],"on"); if(!reactions) { tipped=false; tipSince=0; } Serial.printf("Reactions %s.\n",reactions ? "on" : "off"); return; }
+  if(!strcmp(op,"stand")) { goPose(STAND); return; }
+  if(!strcmp(op,"sit")) { goPose(SIT); return; }
+  if(!strcmp(op,"bow")) { goPose(BOW); return; }
+  if(!strcmp(op,"lie")) { goPose(LIE); return; }
+  if(!strcmp(op,"wag")) { startWag(); return; }
+  const char *moods[MOOD_COUNT]={"awake","happy","sleepy","curious","surprised","cool","cheeky"};
+  for(int m=0;m<MOOD_COUNT;m++) if(!strcmp(op,moods[m]) || (m==SLEEPY && !strcmp(op,"sleep"))) { setMood(m,true,nullptr); return; }
+  if(!strcmp(op,"cal")) {
+    if(n==1) { showCal(); return; }
+    if(n==2 && !strcmp(tok[1],"save")) { Serial.println(saveCal() ? "Calibration saved." : "[X] Save failed."); return; }
+    if(n==2 && !strcmp(tok[1],"reset")) { for(int ch=0;ch<CHANNELS;ch++) cal[ch]=defaultCal(ch); Serial.println("Defaults restored (not saved yet)."); showCal(); return; }
+    if(armed) { Serial.println("Type 'motors off' before changing calibration."); return; }
+    const int ch=atoi(tok[1]);
+    if(ch<0 || ch>=CHANNELS || tok[1][0]<'0' || tok[1][0]>'9') { Serial.println("Channel must be 0-4."); return; }
+    Cal c=cal[ch];
+    if(n==4 && !strcmp(tok[2],"center")) c.center=atoi(tok[3]);
+    else if(n==4 && !strcmp(tok[2],"dir")) c.dir=atoi(tok[3]);
+    else if(n==5 && !strcmp(tok[2],"limits")) { c.minDeg=atoi(tok[3]); c.maxDeg=atoi(tok[4]); }
+    else { Serial.println("Use: cal <ch> center <us> | cal <ch> dir <1|-1> | cal <ch> limits <min> <max>"); return; }
+    if(!validCal(ch,c)) { Serial.printf("Rejected: center 1000-2000, dir 1 or -1, limits within +/-%d and including 0.\n",hardDeg(ch)); return; }
+    cal[ch]=c; showCal(); return;
+  }
+  Serial.println("Unknown command. Type help.");
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(6,7); Wire.setClock(100000); Wire.setTimeOut(25);
+  driverReady=probe(0x40) && driver.begin();
+  if(driverReady && allOff()) { driver.setPWMFreq(50); allOff(); }
+  imuAddress=probe(0x68) ? 0x68 : probe(0x69) ? 0x69 : 0;
+  imuReady=imuAddress && imu.begin(imuAddress,&Wire);
+  if(imuReady) { imu.setAccelerometerRange(MPU6050_RANGE_8_G); imu.setGyroRange(MPU6050_RANGE_500_DEG); imu.setFilterBandwidth(MPU6050_BAND_21_HZ); }
+  displayAddress=probe(0x3C) ? 0x3C : probe(0x3D) ? 0x3D : 0;
+  displayReady=displayAddress && display.begin(SSD1306_SWITCHCAPVCC,displayAddress,true,false);
+  loadCal();
+  lastAttention=millis();
+  setMood(AWAKE,false,"booted");
+  Serial.println("[BOOT] Dog program. Motors are OFF. Type help.");
+  status();
+}
+
+void loop() {
+  for(int budget=0;budget<64 && Serial.available();budget++) {
+    const char c=Serial.read();
+    if(c=='\r') continue;
+    if(c=='\n') { if(!overflow) { line[used]=0; command(line); } else { halt("Input too long; motors off."); } used=0; overflow=false; }
+    else if(!overflow) { if(used<sizeof(line)-1) line[used++]=c; else overflow=true; }
+  }
+  const uint32_t now=millis();
+  if(armed && lesson::finished(now,lastHealth,250)) {
+    lastHealth=now;
+    if(!probe(0x40)) { driverReady=false; halt("[FAULT] Servo driver stopped answering: motors off."); }
+  }
+  tickMotion(now);
+  if(lesson::finished(now,lastSample,50)) { lastSample=now; if(sample()) react(now); }
+  if(streaming) {
+    if(lesson::finished(now,streamStart,lesson::TEST_MS)) { streaming=false; Serial.println("DONE: 60 seconds of rows."); }
+    else if(lesson::finished(now,lastStream,lesson::SAMPLE_MS)) { lastStream=now; readRow(false); }
+  }
+  animateFace(now);
+}

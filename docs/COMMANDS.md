@@ -76,6 +76,32 @@ Quick report from whatever program is already on the board (no upload):
 .\robot.ps1 status -Port COM3 -ServoPowerDisconnected
 ```
 
+## Copy and paste: the whole dog (Dog program)
+
+Dog runs everything at once: face moods, motion sensor reactions, four legs (connectors 0 FL, 1 FR, 2 BL, 3 BR) and the tail (connector 4). Upload with servo power unplugged:
+
+```powershell
+.obot.ps1 upload -Sketch Dog -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.obot.ps1 monitor -Port COM3 -ServoPowerDisconnected
+```
+
+Robot commands (type in the monitor):
+
+| Command | What it does |
+|---|---|
+| `awake` `happy` `sleepy` `curious` `surprised` `cool` `cheeky` | Mood: the face changes; while motors are on, the body follows (happy stands and wags, sleepy lies down, cheeky bows and wags) |
+| `motors on` | Arms the servos for 5 minutes, then they turn off by themselves. Nothing moves until a pose or mood |
+| `stand` `sit` `bow` `lie` `wag` | Poses and tail wag (motors on only). `lie` stays blocked until each leg is measured and allowed to +90 degrees |
+| `stop` or `motors off` | All servo outputs off. Not a power switch: unplug servo power to be sure |
+| `status` `state` `read` `start` `scan` | Reports. `state` prints one JSON line for a future remote |
+| `reactions on` / `reactions off` | Pat = happy (and wag), pick up/turn = surprised, tipped over = motors off, 2 minutes alone = sleepy |
+| `cal` | Show each leg's center, direction and limits |
+| `cal 2 center 1480` / `cal 2 dir -1` / `cal 2 limits -40 40` / `cal save` / `cal reset` | Set one channel's numbers (motors off), then save them |
+
+Compiled only so far; leg directions, centers and limits must be measured on the assembled dog before trusting the poses.
+
 ## PowerShell: talk to the computer
 
 At the `PS ...>` prompt, from the repository root:
@@ -100,6 +126,7 @@ Setup is needed once (and after intentional dependency changes); build does not 
 | Servo | Driver + one unloaded channel-0 motor |
 | Leg | One-leg measuring program (Checkpoint 5) |
 | Scanner | Lists every I2C address that answers (legacy, still useful) |
+| Dog | Whole robot: moods, poses, tail, reactions |
 | Integration | All verified functions together |
 
 ## Serial monitor: talk to the robot

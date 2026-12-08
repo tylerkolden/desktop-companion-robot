@@ -216,3 +216,12 @@ Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new p
 
 - Owner printed stand V1 and photographed it with Leg V6 on the servo: the mount "slides all around" in the slot and leans at a bad angle. Supply idle at 5.00V, 0.003A.
 - Stand V2: 6.0mm slot, 4mm walls, two tapered end wedges (0.8 to 3.8mm) to clamp plates of unknown thickness. Mesh checks pass. Not printed.
+
+## 2026-12-08: I2C bus and Integration on the bench (servo power unplugged)
+
+- Board: XIAO ESP32C3 on COM3 (`ESP32 Family Device`). Servo power confirmed unplugged by the owner before each serial session.
+- Scanner (labelled version): 0x3C, 0x40 and 0x68 acknowledged (owner screenshot). No magnetometer or barometer address seen.
+- Display: owner saw faces on the OLED and changed them from the monitor (`sleep` worked).
+- Accelerometer, sensor lying still: X 0.08 to 0.10, Y 0.23 to 0.25, Z -9.60 to -9.64 m/s2 (three reads). Z is negative, so the sensor's +Z pointed down as it sat.
+- Integration: MPU6050, OLED and PCA9685 all `[OK]`; fresh scan 0x3C/0x40/0x68; `outputs` showed all 16 channels full-off; one row AX 0.01 AY 0.31 AZ -9.59, GX -2.87 GY 1.76 GZ -0.74 deg/s, chip 25.78 C. No servo moved (no servo power).
+- Dog program: compiled with all static checks (438,048 bytes flash, 33%). Not yet run on the board.
