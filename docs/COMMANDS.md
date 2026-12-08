@@ -1,32 +1,80 @@
-﻿# Workshop command reference
+# Workshop command reference
 
 Wiring reference: [full pinout atlas and verification limits](wiring/README.md). Use the stage matching your lesson; do not connect every pictured module at once.
 
 Follow [one lesson at a time](../lessons/README.md). Commands below are for the new standalone course, not the archived Companion application.
 
+## Your port: COM3
+
+On Tyler's PC the XIAO showed up as **COM3** (`ESP32 Family Device`, checked 2026-12-08). Every command below uses COM3. Windows usually keeps the same number for the same board and USB socket, but a different socket, cable or PC can change it. If a command says the port is missing, run `.\robot.ps1 ports` and use the number next to `ESP32 Family Device`.
+
 ## Copy and paste: check every I2C part
 
-Unplug servo power first. Open PowerShell in `C:\Users\tyler\desktop-companion-robot` (or your own checkout folder). Run one line at a time.
+Unplug servo power first. Open PowerShell in `C:\Users\tyler\desktop-companion-robot`. Run one line at a time.
 
-1. Find the XIAO's port. Look for the COM number that appears when the XIAO is plugged in:
+1. Check the XIAO is on COM3:
 
 ```powershell
 .\robot.ps1 ports
 ```
 
-2. Put the Scanner on the board. Change COM7 to your number:
+2. Put the Scanner on the board:
 
 ```powershell
-.\robot.ps1 upload -Sketch Scanner -Port COM7 -ServoPowerDisconnected
+.\robot.ps1 upload -Sketch Scanner -Port COM3 -ServoPowerDisconnected
 ```
 
 3. Watch the scan. It repeats every 3 seconds. Ctrl+C closes it:
 
 ```powershell
-.\robot.ps1 monitor -Port COM7 -ServoPowerDisconnected
+.\robot.ps1 monitor -Port COM3 -ServoPowerDisconnected
 ```
 
 Expected: `[OK]` for the servo driver (0x40), screen (0x3C or 0x3D) and motion sensor (0x68 or 0x69). A `--` means that part did not answer: unplug USB and check its VCC, GND, SDA (D4) and SCL (D5) wires. The scan only asks "are you there?"; it is not a full device test and never turns servo outputs on.
+
+## Copy and paste: every sketch on COM3
+
+Unplug servo power before any upload or monitor. Close any open monitor (Ctrl+C) first.
+
+```powershell
+.\robot.ps1 upload -Sketch Basics -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.\robot.ps1 upload -Sketch Accelerometer -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.\robot.ps1 upload -Sketch Gyroscope -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.\robot.ps1 upload -Sketch Temperature -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.\robot.ps1 upload -Sketch Display -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.\robot.ps1 upload -Sketch Servo -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.\robot.ps1 upload -Sketch Leg -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.\robot.ps1 upload -Sketch Integration -Port COM3 -ServoPowerDisconnected
+```
+```powershell
+.\robot.ps1 upload -Sketch Scanner -Port COM3 -ServoPowerDisconnected
+```
+
+After any upload, open the monitor to talk to the robot:
+
+```powershell
+.\robot.ps1 monitor -Port COM3 -ServoPowerDisconnected
+```
+
+Quick report from whatever program is already on the board (no upload):
+
+```powershell
+.\robot.ps1 status -Port COM3 -ServoPowerDisconnected
+```
 
 ## PowerShell: talk to the computer
 
@@ -36,18 +84,18 @@ At the `PS ...>` prompt, from the repository root:
 .\robot.ps1 setup
 .\robot.ps1 ports
 .\robot.ps1 build -Sketch Accelerometer
-.\robot.ps1 upload -Sketch Accelerometer -Port COM5 -ServoPowerDisconnected
-.\robot.ps1 monitor -Port COM5 -ServoPowerDisconnected
+.\robot.ps1 upload -Sketch Accelerometer -Port COM3 -ServoPowerDisconnected
+.\robot.ps1 monitor -Port COM3 -ServoPowerDisconnected
 ```
 
-Setup is needed once (and after intentional dependency changes); build does not open a port. Upload also builds, replaces the board's program and requires motor power physically disconnected. Replace COM5 with the detected XIAO port. Run each line separately. Close any monitor with Ctrl+C before upload or another port-opening command. The default build sketch is Basics.
+Setup is needed once (and after intentional dependency changes); build does not open a port. Upload also builds, replaces the board's program and requires motor power physically disconnected. COM3 is the XIAO's port on Tyler's PC; on another PC use the port `ports` shows. Run each line separately. Close any monitor with Ctrl+C before upload or another port-opening command. The default build sketch is Basics.
 
 | Sketch | Standalone purpose |
 |---|---|
 | Basics | USB and controller |
-| Accelerometer | Acceleration, m/sÂ² |
+| Accelerometer | Acceleration, m/s² |
 | Gyroscope | Rotation rate, deg/s |
-| Temperature | MPU6050 chip temperature, Â°C |
+| Temperature | MPU6050 chip temperature, °C |
 | Display | OLED expressions |
 | Servo | Driver + one unloaded channel-0 motor |
 | Leg | One-leg measuring program (Checkpoint 5) |
@@ -66,9 +114,9 @@ After `Connecting to COM...`, stay in the same terminal and type one command fol
 | `read` | One measurement/report; no motor start |
 | `start` | Repeat measurements/reports every 100ms for 60 seconds; no motor start |
 | `stop` | End streaming/test; motor sketches request outputs off |
-| `test` | 60-second observation in lessons 1â€“5; preparation only in lessons 6â€“7 |
-| `run` | Lessons 6â€“7 only: after test and adult preparation, one 60-second motor sequence |
-| `outputs` | Lessons 6â€“7 only: stopped driver output-register check |
+| `test` | 60-second observation in lessons 1–5; preparation only in lessons 6–7 |
+| `run` | Lessons 6–7 only: after test and adult preparation, one 60-second motor sequence |
+| `outputs` | Lessons 6–7 only: stopped driver output-register check |
 | `awake`, `happy`, `sleep`, `curious`, `surprised`, `cool`, `cheeky`, `clear` | Display and Integration only; [face gallery](faces/README.md) |
 
 Motor preparation expires after 60 seconds; repeat test to prepare again. A run consumes preparation. stop/scan cancel it. Long/invalid commands never arm motion. The servo course uses a fixed wider practice range, with no calibration required. Use the [quick motor test](SERVO-RANGE.md). Read the exact lesson before powering any motor.
@@ -77,7 +125,7 @@ Motor preparation expires after 60 seconds; repeat test to prepare again. A run 
 
 ## Check an existing program
 
-Do not upload merely to identify a board. With motor power disconnected and the port identified, `.\robot.ps1 status -Port COM5 -ServoPowerDisconnected` opens a short connection, sends help/status and saves a log in build/logs. Opening serial may reset the board. Silence does not prove it is blank. Do not run this while another monitor owns the port.
+Do not upload merely to identify a board. With motor power disconnected and the port identified, `.\robot.ps1 status -Port COM3 -ServoPowerDisconnected` opens a short connection, sends help/status and saves a log in build/logs. Opening serial may reset the board. Silence does not prove it is blank. Do not run this while another monitor owns the port.
 
 ## Legacy commands
 
@@ -87,7 +135,7 @@ Hello, Scanner, Face, Motion and Companion remain available for historical work.
 
 Current course sketches use a 60-second automatic deadline and 100ms scheduled rows for start/test/run as applicable. read is one snapshot. TIME_MS is board uptime; actual spacing can vary with I2C/serial work. There is no burst of catch-up rows. Headers print at the beginning of a run; units stay above the data instead of being repeated in every row.
 
-Accelerometer and Gyroscope show TIME_MS, X, Y, Z in matching fixed-width columns. Temperature shows TEMP_C. Display shows the requested expression. Servo shows CHANNEL and PULSE_US; 0 indicates requested pulse-off. Integration puts AX/AY/AZ, GX/GY/GZ, TEMP_C and PULSE_US in one row. Requested motor values are not shaft-position measurements. The one-minute motor test repeats seven eight-second sweeps through the fixed 500â€“2500us practice range, then rests at center for four seconds.
+Accelerometer and Gyroscope show TIME_MS, X, Y, Z in matching fixed-width columns. Temperature shows TEMP_C. Display shows the requested expression. Servo shows CHANNEL and PULSE_US; 0 indicates requested pulse-off. Integration puts AX/AY/AZ, GX/GY/GZ, TEMP_C and PULSE_US in one row. Requested motor values are not shaft-position measurements. The one-minute motor test repeats seven eight-second sweeps through the fixed 500–2500us practice range, then rests at center for four seconds.
 
 The archived legacy sketches and Companion retain their historical timing. Use the named current lesson sketches for these one-minute tests.
 
