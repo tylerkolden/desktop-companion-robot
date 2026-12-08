@@ -35,10 +35,10 @@ Whole-project list (brains, servos, power, fasteners, tools): [SHOPPING-LIST-COM
 | 5V 3A boost converter | [DROK 200085 B015F88D32](https://www.amazon.com/dp/B015F88D32) | **Unknown size**: the tray assumes it fits in 32 x 18 mm | Input 3-5V, output 5V, rated 3A. Measure it on the grid sheet when it arrives: if it is bigger, only the 15-minute tray reprints. |
 | Mini toggle switch, SPST ON/OFF (10 pack) | [Taiss MTS-101 B09KPFJWTW](https://www.amazon.com/dp/B09KPFJWTW) | 6mm bushing, about 13 x 8 x 10 mm body | Rated 6A. Plenty for this dog. |
 | JST 1.25mm 2-pin plug pairs, red/black wires (10 pairs) | [B0F27YHVMT](https://www.amazon.com/dp/B0F27YHVMT) | matches the battery's 1.25mm plug | Lets the battery unplug from the belly. **Check polarity with the meter before soldering** (section 5). |
-| 1N5819 Schottky diode | [search](https://www.amazon.com/s?k=1N5819+schottky+diode) | any 1N5819 (1A, 40V) | One needed. |
-| 100k resistors, 1/4W | [search](https://www.amazon.com/s?k=100k+ohm+resistor+1%2F4w) | any 100k | Two needed. |
-| 1000uF 16V capacitor | [search](https://www.amazon.com/s?k=1000uF+16V+electrolytic+capacitor) | any 1000uF, 10V or more | Only if the can already on your PCA9685 says less than 470uF. |
-| 22AWG silicone wire, red + black | [search](https://www.amazon.com/s?k=22awg+silicone+wire+red+black) | 22AWG stranded | About 40cm of each colour. Heat-shrink tube for every joint. |
+| 1N5819 Schottky diode | [B07BZW6Y75](https://www.amazon.com/dp/B07BZW6Y75) | any 1N5819 (1A, 40V) | One needed. |
+| 100k resistors, 1/4W | [B07DHGY3VG](https://www.amazon.com/dp/B07DHGY3VG) | any 100k | Two needed. |
+| 1000uF 16V capacitor | [B00J0EBFBK](https://www.amazon.com/dp/B00J0EBFBK) | any 1000uF, 10V or more | Only if the can already on your PCA9685 says less than 470uF. |
+| 22AWG silicone wire, red + black | [B01MFEV8SG](https://www.amazon.com/dp/B01MFEV8SG) | 22AWG stranded | About 40cm of each colour. Heat-shrink tube for every joint. |
 
 You already have: the JLJLUP battery ([B0FH9XHXRT](https://www.amazon.com/dp/B0FH9XHXRT): 3.7V 3000mAh,
 built-in protection circuit, 1.25mm plug), M2 inserts and screws, the meter, female Dupont jumper wires.
