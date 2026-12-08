@@ -1,5 +1,7 @@
 # Changelog
 
+- Head V4 + Ears V3 (2026-12-08): the screen now slides in from the FRONT and is held by a separate face plate with 2 screws from the front (the V3 keeper bar could not be screwed in: the screwdriver had no way in). Ears get a hub that passes through the head wall onto the chin post, so the M2 x 10 grabs the whole insert (V2/V3: about 1.4mm). Chin insert holes 3.4mm deep (were 2.0 for a 3mm insert). Checked from the STLs: no overlaps, screen insertion path clear, every screw length checked. Not printed.
+
 - Fit fixes: Head V3 (screen held in the head cover, chin cut to the head opening), Body V8, Deck V7, battery tub V2 with more wiggle room and M2 inserts.
 
 - Body V7 / Deck V6 / battery tub V1: M2 heat-set insert holes everywhere (no nut slots), a front servo wire slot per side, screw-down red block, belly tub for the 3000mAh LiPo.

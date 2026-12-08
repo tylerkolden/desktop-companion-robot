@@ -178,3 +178,11 @@ Owner report: the OLED did not fit the head slot (too tight) and the head would 
 - **Body cover** (`dog-shell-v3`): reviewed, no change needed; it clears all the new parts.
 
 All parts were checked together in CAD (frame, deck, cover, head, chin, keeper, tub, servos and boards as blocks): no overlaps. Not printed.
+
+### Head V4 and Ears V3: everything fastened from outside (2026-12-08)
+
+Owner report: the Head V3 keeper bar could not be screwed in. Its screws point at the face, so the screwdriver would have to come through the closed back of the head. An STL check of every screw joint found two more problems. The ear screws (M2 x 10) caught only about 1.4mm of the 4mm insert in the chin post, because the head curves away from the flat ear (about 8.6mm of ear, gap, head wall and gap before the post). And the 2 chin insert holes were 2.0mm deep for 3mm inserts.
+
+- **Head V4** (`dog-head-v4.scad`, parts `shell`, `face`, `chin`): the front 2mm of the head is now a separate **face plate** with the window and the nose. The screen slides in from the front onto 2 back stops (beside the board, clear of the header) and sits on the old ledge between the old side guides. The face plate then goes on with 2 M2 x 6 screws (the cheek dots) into M2 x 4 inserts pressed into 2 bosses from the front. The screen can come out without taking the head off. The ear holes in the head are 9mm, for the ear hubs. The chin has a boss over each underside insert, so the holes are 3.4mm deep (M2 x 3 insert, M2 x 5 screw from under the 2mm cover roof).
+- **Ears V3** (`dog-ears-v3.scad`, `left` and `right`): an 8mm hub on the inside of each ear reaches through the head wall and sits on the chin post. Its end is shaped to the post's slanted face (0.15mm gap). The M2 x 10 goes down a 5mm counterbore, so the head sits 3mm above the post on the axis, the screw passes through the whole M2 x 4 insert, and the tip stays 2mm off the bottom of the hole. The hubs also lock the head on.
+- Checked from the exported STLs, all in place with the body, deck and cover (trimesh + manifold): no part overlaps another, the screen (29.6 x 28.4 x 4 block) slides in from the front without touching the head, and the ear hubs pass through the head holes. OpenSCAD asserts and `validate_meshes.py` pass. Not printed.
