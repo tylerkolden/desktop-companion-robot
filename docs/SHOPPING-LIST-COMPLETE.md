@@ -1,10 +1,10 @@
 # Complete shopping list: the whole robot dog (2026-12-08)
 
 One list for everything the cordless dog needs: brains, motors, sensors, power, fasteners, wire and tools.
-Amazon only. **How the links were checked:** Claude cannot open Amazon product pages (Amazon blocks it), so
-each link below was matched by its Amazon search-result title on 2026-12-08, and sizes/ratings were taken from
-the seller spec copies noted in the last column. Before you click Buy, glance at the page for the size,
-connector and pack count. Prices are not listed (they change).
+Amazon only. **Link check (2026-12-08, 3:15 PM):** every link below is a direct product link (amazon.com/dp/...),
+and each one was found live in Amazon's own search results with the product title shown here. There are no
+search-page links left. Amazon blocks Claude from opening the product pages themselves, so stock, price and
+the exact pack variant were not visible: glance at each page before you click Buy.
 
 Status legend: **HAVE** = already in the project list / on the bench. **BUY** = new for the power belly.
 **IF NEEDED** = only if you don't have one.
@@ -14,7 +14,7 @@ Status legend: **HAVE** = already in the project list / on the bench. **BUY** = 
 | Status | Part | Qty used | Amazon | Check on arrival |
 |---|---|---:|---|---|
 | HAVE | Seeed XIAO ESP32C3, pre-soldered headers | 1 | [B0DRNSV5CS](https://www.amazon.com/dp/B0DRNSV5CS) | C3 model, antenna included |
-| HAVE | SG90 positional servos | 5 (4 legs + tail) + 1 spare | [B0C7KPXPQV](https://www.amazon.com/dp/B0C7KPXPQV) | 180-degree, not continuous; horn bags |
+| HAVE | WWZMDiB SG90 positional servos (12-pack) | 5 (4 legs + tail) + spares | [B0C7KPXPQV](https://www.amazon.com/dp/B0C7KPXPQV) | 180-degree, not continuous; horn bags |
 | HAVE | Teyleten PCA9685 16-ch servo driver (2-pack) | 1 | [B0CNVBWX2M](https://www.amazon.com/dp/B0CNVBWX2M) | header + green screw block installed |
 | HAVE | SSD1306 128x64 I2C OLED (the face) | 1 | [B0F5WPZJ92](https://www.amazon.com/dp/B0F5WPZJ92) | 4-pin header |
 | HAVE | Motion sensor (GY-521 MPU6050 / 10DOF board) | 1 | [B0D2TJVMNY](https://www.amazon.com/dp/B0D2TJVMNY) | header installed |
@@ -36,7 +36,7 @@ Moves **one leg at a time** (the battery listing says about 1.5A maximum). Full 
 | BUY | 100k ohm 1/4W metal film resistors (100-pack) | 2 | [B07DHGY3VG](https://www.amazon.com/dp/B07DHGY3VG) | battery-sense divider (halves the voltage) |
 | BUY | BNTECHGO 22AWG silicone wire, red + black, 10ft each | ~40cm each | [B01MFEV8SG](https://www.amazon.com/dp/B01MFEV8SG) | power harness |
 | BUY | Heat-shrink tubing kit, 2:1, 70 pcs | ~10 pieces | [B07D28N1FY](https://www.amazon.com/dp/B07D28N1FY) | every solder joint |
-| IF NEEDED | 1000uF 16V capacitor | 1 | [search](https://www.amazon.com/s?k=1000uF+16V+electrolytic+capacitor) | only if the can on your PCA9685 says less than 470uF |
+| IF NEEDED | Nichicon 1000uF 16V capacitors (10-pack) | 1 | [B00J0EBFBK](https://www.amazon.com/dp/B00J0EBFBK) | only if the can on your PCA9685 says less than 470uF |
 | RECOMMENDED | Zeee LiPo safe bag (2-pack) | 1 | [B08X2MSWBW](https://www.amazon.com/dp/B08X2MSWBW) | charge the pack in it |
 
 ## 3. Printed parts, fasteners and filament
@@ -44,7 +44,7 @@ Moves **one leg at a time** (the battery listing says about 1.5A maximum). Full 
 | Status | Part | Qty | Amazon | Notes |
 |---|---|---:|---|---|
 | HAVE | Your "2A" M2 brass heat-set insert kit (3.2mm OD; 2-6mm long) | see below | (already owned, no ASIN recorded) | power belly adds 2 x M2x4 inserts |
-| HAVE | VGBUY M2 screw/nut/washer assortment | see below | [B0FJ1XLMJT](https://www.amazon.com/dp/B0FJ1XLMJT) | power belly: 4 x M2x5 (tub) + 2 x M2x5 (tray) |
+| HAVE | VGBUY 840-pc M2 screw/nut/washer kit (4/6/8/10/12/16/20mm) | see below | [B0D472CPMY](https://www.amazon.com/dp/B0D472CPMY) | the M2x5 screws for the power belly (4 tub + 2 tray) come from your 2A insert kit, which has 5mm |
 | IF NEEDED | M2 insert + screw kit, if you run low | 1 | [B0FC1J7W9V](https://www.amazon.com/dp/B0FC1J7W9V) | 830 M2 screws + 200 M2 inserts |
 | HAVE | Black PETG (1.75mm) for the body; your printer (Bambu A1, [B0D17TMWFB](https://www.amazon.com/dp/B0D17TMWFB)) | ~1 roll total | - | whole dog is well under 1kg of plastic |
 
