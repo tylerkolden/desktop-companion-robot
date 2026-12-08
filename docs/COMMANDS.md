@@ -1,8 +1,32 @@
-# Workshop command reference
+﻿# Workshop command reference
 
 Wiring reference: [full pinout atlas and verification limits](wiring/README.md). Use the stage matching your lesson; do not connect every pictured module at once.
 
 Follow [one lesson at a time](../lessons/README.md). Commands below are for the new standalone course, not the archived Companion application.
+
+## Copy and paste: check every I2C part
+
+Unplug servo power first. Open PowerShell in `C:\Users\tyler\desktop-companion-robot` (or your own checkout folder). Run one line at a time.
+
+1. Find the XIAO's port. Look for the COM number that appears when the XIAO is plugged in:
+
+```powershell
+.\robot.ps1 ports
+```
+
+2. Put the Scanner on the board. Change COM7 to your number:
+
+```powershell
+.\robot.ps1 upload -Sketch Scanner -Port COM7 -ServoPowerDisconnected
+```
+
+3. Watch the scan. It repeats every 3 seconds. Ctrl+C closes it:
+
+```powershell
+.\robot.ps1 monitor -Port COM7 -ServoPowerDisconnected
+```
+
+Expected: `[OK]` for the servo driver (0x40), screen (0x3C or 0x3D) and motion sensor (0x68 or 0x69). A `--` means that part did not answer: unplug USB and check its VCC, GND, SDA (D4) and SCL (D5) wires. The scan only asks "are you there?"; it is not a full device test and never turns servo outputs on.
 
 ## PowerShell: talk to the computer
 
@@ -21,11 +45,13 @@ Setup is needed once (and after intentional dependency changes); build does not 
 | Sketch | Standalone purpose |
 |---|---|
 | Basics | USB and controller |
-| Accelerometer | Acceleration, m/s² |
+| Accelerometer | Acceleration, m/sÂ² |
 | Gyroscope | Rotation rate, deg/s |
-| Temperature | MPU6050 chip temperature, °C |
+| Temperature | MPU6050 chip temperature, Â°C |
 | Display | OLED expressions |
 | Servo | Driver + one unloaded channel-0 motor |
+| Leg | One-leg measuring program (Checkpoint 5) |
+| Scanner | Lists every I2C address that answers (legacy, still useful) |
 | Integration | All verified functions together |
 
 ## Serial monitor: talk to the robot
@@ -40,9 +66,9 @@ After `Connecting to COM...`, stay in the same terminal and type one command fol
 | `read` | One measurement/report; no motor start |
 | `start` | Repeat measurements/reports every 100ms for 60 seconds; no motor start |
 | `stop` | End streaming/test; motor sketches request outputs off |
-| `test` | 60-second observation in lessons 1–5; preparation only in lessons 6–7 |
-| `run` | Lessons 6–7 only: after test and adult preparation, one 60-second motor sequence |
-| `outputs` | Lessons 6–7 only: stopped driver output-register check |
+| `test` | 60-second observation in lessons 1â€“5; preparation only in lessons 6â€“7 |
+| `run` | Lessons 6â€“7 only: after test and adult preparation, one 60-second motor sequence |
+| `outputs` | Lessons 6â€“7 only: stopped driver output-register check |
 | `awake`, `happy`, `sleep`, `curious`, `surprised`, `cool`, `cheeky`, `clear` | Display and Integration only; [face gallery](faces/README.md) |
 
 Motor preparation expires after 60 seconds; repeat test to prepare again. A run consumes preparation. stop/scan cancel it. Long/invalid commands never arm motion. The servo course uses a fixed wider practice range, with no calibration required. Use the [quick motor test](SERVO-RANGE.md). Read the exact lesson before powering any motor.
@@ -61,7 +87,7 @@ Hello, Scanner, Face, Motion and Companion remain available for historical work.
 
 Current course sketches use a 60-second automatic deadline and 100ms scheduled rows for start/test/run as applicable. read is one snapshot. TIME_MS is board uptime; actual spacing can vary with I2C/serial work. There is no burst of catch-up rows. Headers print at the beginning of a run; units stay above the data instead of being repeated in every row.
 
-Accelerometer and Gyroscope show TIME_MS, X, Y, Z in matching fixed-width columns. Temperature shows TEMP_C. Display shows the requested expression. Servo shows CHANNEL and PULSE_US; 0 indicates requested pulse-off. Integration puts AX/AY/AZ, GX/GY/GZ, TEMP_C and PULSE_US in one row. Requested motor values are not shaft-position measurements. The one-minute motor test repeats seven eight-second sweeps through the fixed 500–2500us practice range, then rests at center for four seconds.
+Accelerometer and Gyroscope show TIME_MS, X, Y, Z in matching fixed-width columns. Temperature shows TEMP_C. Display shows the requested expression. Servo shows CHANNEL and PULSE_US; 0 indicates requested pulse-off. Integration puts AX/AY/AZ, GX/GY/GZ, TEMP_C and PULSE_US in one row. Requested motor values are not shaft-position measurements. The one-minute motor test repeats seven eight-second sweeps through the fixed 500â€“2500us practice range, then rests at center for four seconds.
 
 The archived legacy sketches and Companion retain their historical timing. Use the named current lesson sketches for these one-minute tests.
 
