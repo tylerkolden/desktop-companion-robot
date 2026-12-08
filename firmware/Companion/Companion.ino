@@ -12,6 +12,9 @@
 constexpr uint8_t PCA_ADDRESS = 0x40;
 constexpr uint32_t CAL_TIMEOUT = 15000;
 constexpr uint32_t IDLE_TIMEOUT = 30000;
+// Battery sense (power belly, docs/POWER-BELLY.md): battery + -> 100k -> A1 (GPIO3) -> 100k -> GND.
+// GPIO3 is not a boot-strapping pin, unlike A0/GPIO2.
+constexpr uint8_t BATTERY_PIN = 3;
 struct Calibration { int low = 1450; int center = 1500; int high = 1550; int direction = 1; bool saved = false; };
 Calibration calibration[4];
 // Use the display library's 400kHz transfer rate, restoring 100kHz afterwards.
@@ -43,6 +46,9 @@ uint32_t lastCommand = 0, lastInteraction = 0, lastMotion = 0, demoStart = 0;
 uint32_t lastSensor = 0, lastFace = 0, lastTelemetry = 0, lastHealth = 0;
 float ax = 0, ay = 0, az = 0;
 Mood mood = Mood::Awake;
+companion::Battery battery = companion::Battery::Absent;
+int batteryMillivolts = 0;
+uint32_t lastBattery = 0;
 char input[96];
 size_t used = 0;
 bool overflowed = false;
@@ -88,6 +94,27 @@ void scanBus() {
   Serial.println("Names assume our project's parts. An address reply is not a complete device test.");
   Serial.println("[X] is expected for parts set aside in your lesson; check only the parts you connected.");
   Serial.println("Next: type status and press Enter. After wiring changes, restart with output power off.");
+}
+
+const char *batteryName(companion::Battery b) {
+  return b == companion::Battery::Ok ? "OK" : b == companion::Battery::Low ? "LOW - charge me"
+       : b == companion::Battery::Empty ? "EMPTY - switch off and charge" : "not switched on (USB or wall power)";
+}
+int readBatteryMv() {
+  uint32_t sum = 0;
+  for (int i = 0; i < 8; ++i) sum += analogReadMilliVolts(BATTERY_PIN);
+  return companion::batteryMv(sum / 8);
+}
+void showBattery() {
+  Serial.printf("Battery: %d mV | %s\n", batteryMillivolts, batteryName(battery));
+  Serial.println("Full is about 4200 mV. Below 3500 mV no new movement starts; below 3300 mV everything stops.");
+}
+// Every command that can start servo pulses asks this first.
+bool powerAllowsMotion() {
+  if (companion::motionAllowed(battery)) return true;
+  Serial.printf("[NO] Battery %s (%d mV). Nothing will move. Switch off and plug the belly into USB to charge.\n",
+                batteryName(battery), batteryMillivolts);
+  return false;
 }
 
 bool sendPulse(uint8_t channel, int pulse) {
@@ -216,6 +243,7 @@ void showStatus() {
   showDevice("OLED screen", oledOK, oledAddress, "0x3C/0x3D");
   showDevice("Motion sensor", imuOK, imuAddress, "0x68/0x69");
   showDevice("Motor driver", pcaOK, PCA_ADDRESS, "0x40");
+  Serial.printf("[%s] Battery      %d mV - %s\n", companion::motionAllowed(battery) ? "OK" : "!!", batteryMillivolts, batteryName(battery));
   Serial.println("These are firmware readiness flags, not a fresh connection scan. Type scan for current replies.");
   Serial.println("A part set aside for this lesson is expected to show [X]. It does not mean you failed!");
   Serial.printf("Timed test: %s | Gesture: %s\n", benchTest ? "RUNNING" : "off", demo ? "RUNNING" : "off");
@@ -229,7 +257,7 @@ void printHelp() {
   Serial.println("wiggle : servo-only guide | wiggle start : three visible low/high pairs, then stop");
   Serial.println("show : personality-show guide | show start : prepared one-servo performance");
   Serial.println("Companion bench firmware 0.1.0 | 115200 baud | newline commands");
-  Serial.println("help | motor | hunt | status | scan | diagnose | details | stop | face awake/happy/sleep");
+  Serial.println("help | motor | hunt | status | scan | diagnose | details | stop | battery | face awake/happy/sleep");
   Serial.println("Type a command here, then press Enter. status = friendly report; scan = current address replies.");
   Serial.println("hunt        : instructions for checking all 16 channels, one at a time");
   Serial.println("test N      : unloaded servo; center 500ms, +10us 500ms, then pulses off");
@@ -289,6 +317,8 @@ void command(char *line) {
   if (!count) return;
   const char *op = tokens[0];
   if (!strcmp(op, "stop") && count == 1) { stopMotion(); Serial.println("Stopped."); return; }
+  if (!strcmp(op, "battery") && count == 1) { batteryMillivolts = readBatteryMv(); showBattery(); return; }
+  if ((!strcmp(op, "test") || !strcmp(op, "cal")) && count == 2 && !powerAllowsMotion()) return;
   if (!strcmp(op, "help") && count == 1) { printHelp(); return; }
   if (!strcmp(op, "status") && count == 1) { showStatus(); return; }
   if (!strcmp(op, "diagnose") && count == 1) { diagnosePca(); return; }
@@ -309,6 +339,7 @@ void command(char *line) {
     return;
   }
   if (!strcmp(op, "wiggle") && count == 2 && !strcmp(tokens[1], "start")) {
+    if (!powerAllowsMotion()) return;
     if (!wiggleReady || !pcaOK) { Serial.println("First type wiggle and read the preparation steps."); return; }
     stopMotion();
     if (!huntAllOff()) return;
@@ -330,6 +361,7 @@ void command(char *line) {
     return;
   }
   if (!strcmp(op, "show") && count == 2 && !strcmp(tokens[1], "start")) {
+    if (!powerAllowsMotion()) return;
     if (!showReady || !pcaOK || !oledOK || !imuOK || !imuSampleValid) {
       Serial.println("First type show. Screen, sensor and driver must all be ready."); return;
     }
@@ -355,6 +387,7 @@ void command(char *line) {
     return;
   }
   if (!strcmp(op, "hunt") && count == 2 && !strcmp(tokens[1], "start")) {
+    if (!powerAllowsMotion()) return;
     if (!huntReady || !pcaOK) { Serial.println("First type hunt and read the preparation steps."); return; }
     stopMotion();
     if (!huntAllOff()) return;
@@ -367,6 +400,7 @@ void command(char *line) {
   huntReady = false;
   if (!strcmp(op, "motor") && count == 1) { printMotorGuide(); return; }
   if (!strcmp(op, "go") && count == 1) {
+    if (!powerAllowsMotion()) return;
     if (!motorGuideReady || benchTest) { Serial.println("First type motor and follow its preparation steps. No new test started."); return; }
     motorGuideReady = false;
     char testCommand[] = "test 0";
@@ -382,6 +416,7 @@ void command(char *line) {
     lastInteraction = millis(); return;
   }
   if (!strcmp(op, "demo") && count == 1) {
+    if (!powerAllowsMotion()) return;
     stopMotion();
     for (const Calibration &c : calibration) if (!c.saved) { Serial.println("Save all four physically checked calibrations first."); return; }
     if (!pcaOK || !imuOK || !imuSampleValid || !upright) { Serial.println("Demo needs PCA and upright MPU (+Z up)."); return; }
@@ -480,6 +515,9 @@ void setup() {
     imu.setFilterBandwidth(MPU6050_BAND_21_HZ);
   }
   Wire.setClock(100000);
+  analogSetPinAttenuation(BATTERY_PIN, ADC_11db);   // reads up to about 2.5V at the pin = 5V battery
+  batteryMillivolts = readBatteryMv();
+  battery = companion::batteryState(companion::Battery::Absent, batteryMillivolts);
   lastInteraction = millis();
   printHelp(); showStatus();
 }
@@ -510,6 +548,22 @@ void loop() {
     if ((pcaOK && !probe(PCA_ADDRESS)) || (imuOK && !probe(0x68) && !probe(0x69))) {
       stopMotion(); pcaOK = false; imuOK = false; imuSampleValid = false;
       Serial.println("I2C health check failed. Remove servo power and reboot after repair.");
+    }
+  }
+  if (companion::elapsed(now, lastBattery) >= 500) {
+    lastBattery = now;
+    batteryMillivolts = readBatteryMv();
+    const companion::Battery next = companion::batteryState(battery, batteryMillivolts);
+    if (next != battery) {
+      battery = next;
+      Serial.printf("Battery now %s (%d mV)\n", batteryName(battery), batteryMillivolts);
+      if (battery == companion::Battery::Empty) {
+        stopMotion(); mood = Mood::Sleep;
+        Serial.println("[STOP] Battery empty. Pulses off. Switch the dog OFF and charge it.");
+      } else if (battery == companion::Battery::Low) {
+        mood = Mood::Concerned;
+        Serial.println("Battery low: the current move finishes, no new moves start.");
+      }
     }
   }
   advanceHunt(now);

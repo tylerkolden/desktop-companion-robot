@@ -50,4 +50,16 @@ static_assert(!companion::validLimits(500, 1500, 2500), "unsafe limits");
 static_assert(companion::validLimits(1450, 1500, 1550), "valid limits");
 static_assert(companion::uprightState(true, 5), "orientation hysteresis");
 static_assert(!companion::uprightState(false, 5), "orientation hysteresis");
+static_assert(companion::batteryMv(1850) == 3700, "divider halves the battery voltage");
+static_assert(companion::batteryState(companion::Battery::Ok, 200) == companion::Battery::Absent, "USB only reads as absent");
+static_assert(companion::batteryState(companion::Battery::Absent, 4100) == companion::Battery::Ok, "full battery ok");
+static_assert(companion::batteryState(companion::Battery::Ok, 3450) == companion::Battery::Low, "low threshold");
+static_assert(companion::batteryState(companion::Battery::Low, 3600) == companion::Battery::Low, "low hysteresis holds");
+static_assert(companion::batteryState(companion::Battery::Low, 3700) == companion::Battery::Ok, "recovers above hysteresis");
+static_assert(companion::batteryState(companion::Battery::Ok, 3200) == companion::Battery::Empty, "empty threshold");
+static_assert(companion::batteryState(companion::Battery::Empty, 3400) == companion::Battery::Empty, "empty hysteresis holds");
+static_assert(companion::batteryState(companion::Battery::Empty, 3500) == companion::Battery::Low, "empty recovers to low, not ok");
+static_assert(!companion::motionAllowed(companion::Battery::Low), "no new motion on low battery");
+static_assert(companion::motionAllowed(companion::Battery::Absent), "bench (wall supply) still works");
+static_assert(companion::mayStartMove(0) && !companion::mayStartMove(1), "one leg at a time");
 }
