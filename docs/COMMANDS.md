@@ -81,10 +81,10 @@ Quick report from whatever program is already on the board (no upload):
 Dog runs everything at once: face moods, motion sensor reactions, four legs (connectors 0 FL, 1 FR, 2 BL, 3 BR) and the tail (connector 4). Upload with servo power unplugged:
 
 ```powershell
-.obot.ps1 upload -Sketch Dog -Port COM3 -ServoPowerDisconnected
+.\robot.ps1 upload -Sketch Dog -Port COM3 -ServoPowerDisconnected
 ```
 ```powershell
-.obot.ps1 monitor -Port COM3 -ServoPowerDisconnected
+.\robot.ps1 monitor -Port COM3 -ServoPowerDisconnected
 ```
 
 Robot commands (type in the monitor):
