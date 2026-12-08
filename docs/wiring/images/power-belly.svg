@@ -1,45 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720" font-family="Arial, Helvetica, sans-serif">
-<rect width="1100" height="720" fill="#fffdf8"/>
-<text x="550" y="34" text-anchor="middle" font-size="24" font-weight="bold">2S power belly wiring (functional diagram)</text>
-<text x="550" y="58" text-anchor="middle" font-size="14" fill="#555">Boxes are not to scale and do not show real pad or pin positions. Read the labels and wire colours on YOUR parts.</text>
-<rect x="20" y="80" width="600" height="420" rx="30" fill="#fff1db" stroke="#d08a2c" stroke-width="3" stroke-dasharray="10 6"/>
-<text x="40" y="108" font-size="16" fill="#a0601a" font-weight="bold">IN THE BELLY (battery tub V4)</text>
-<rect x="650" y="80" width="430" height="420" rx="20" fill="#eef4ff" stroke="#5577bb" stroke-width="3" stroke-dasharray="10 6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" font-family="Arial, Helvetica, sans-serif">
+<rect width="1100" height="700" fill="#fffdf8"/>
+<text x="550" y="34" text-anchor="middle" font-size="24" font-weight="bold">Power belly wiring (functional diagram)</text>
+<text x="550" y="58" text-anchor="middle" font-size="14" fill="#555">Boxes are not to scale and do not show real pad positions. Read the printed labels on YOUR boards.</text>
+<!-- belly outline -->
+<rect x="20" y="80" width="600" height="400" rx="30" fill="#fff1db" stroke="#d08a2c" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="40" y="108" font-size="16" fill="#a0601a" font-weight="bold">IN THE BELLY (battery tub)</text>
+<!-- top body -->
+<rect x="650" y="80" width="430" height="400" rx="20" fill="#eef4ff" stroke="#5577bb" stroke-width="3" stroke-dasharray="10 6"/>
 <text x="670" y="108" font-size="16" fill="#334f8f" font-weight="bold">ON THE TOP PLATE (deck)</text>
 <!-- battery -->
-<rect x="45" y="135" width="160" height="110" rx="10" fill="#2e3d7a"/>
-<text x="125" y="168" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">2S BATTERY</text>
-<text x="125" y="190" text-anchor="middle" fill="#fff" font-size="13">7.4V 1000mAh</text>
-<text x="125" y="208" text-anchor="middle" fill="#fff" font-size="13">(6.0 empty - 8.4 full)</text>
-<text x="125" y="232" text-anchor="middle" fill="#cde" font-size="12">power plug: red JST</text>
-<!-- balance plug -->
-<rect x="35" y="262" width="190" height="44" rx="6" fill="#fff" stroke="#333"/>
-<text x="125" y="280" text-anchor="middle" font-size="12" font-weight="bold">white 3-pin balance plug</text>
-<text x="125" y="297" text-anchor="middle" font-size="11">parks at the CHARGE WINDOW</text>
-<rect x="45" y="314" width="160" height="34" rx="6" fill="#bbb"/>
-<text x="125" y="336" text-anchor="middle" font-size="12">USB 2S balance charger</text>
-<!-- JST pair -->
-<rect x="240" y="150" width="90" height="70" rx="6" fill="#c0392b"/>
-<text x="285" y="178" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">JST plug</text>
-<text x="285" y="196" text-anchor="middle" fill="#fff" font-size="12">matching half</text>
-<text x="285" y="212" text-anchor="middle" fill="#fff" font-size="12">(pigtail)</text>
+<rect x="45" y="140" width="150" height="90" rx="10" fill="#2e3d7a"/>
+<text x="120" y="175" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">BATTERY</text>
+<text x="120" y="197" text-anchor="middle" fill="#fff" font-size="13">3.7V 3000mAh</text>
+<text x="120" y="215" text-anchor="middle" fill="#fff" font-size="13">1.25mm plug</text>
+<!-- charger -->
+<rect x="250" y="130" width="150" height="110" rx="8" fill="#1f5fbf"/>
+<text x="325" y="160" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">CHARGER</text>
+<text x="325" y="180" text-anchor="middle" fill="#fff" font-size="13">TP4056 USB-C</text>
+<text x="262" y="215" fill="#fff" font-size="13">B+</text><text x="262" y="233" fill="#fff" font-size="13">B-</text>
+<text x="325" y="200" text-anchor="middle" fill="#cde" font-size="12">(OUT pads unused)</text>
+<!-- usb -->
+<rect x="260" y="250" width="130" height="30" rx="6" fill="#bbb"/><text x="325" y="270" text-anchor="middle" font-size="13">USB-C (charge here)</text>
 <!-- switch -->
 <rect x="250" y="320" width="110" height="70" rx="8" fill="#555"/>
 <text x="305" y="350" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">SWITCH</text>
 <text x="305" y="372" text-anchor="middle" fill="#fff" font-size="13">ON / OFF</text>
-<!-- UBEC -->
-<rect x="430" y="290" width="160" height="130" rx="8" fill="#7a2e8a"/>
-<text x="510" y="320" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">UBEC</text>
-<text x="510" y="340" text-anchor="middle" fill="#fff" font-size="13">7.4V in, 5V out (5A)</text>
+<!-- boost -->
+<rect x="430" y="300" width="160" height="120" rx="8" fill="#7a2e8a"/>
+<text x="510" y="330" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">BOOST</text>
+<text x="510" y="350" text-anchor="middle" fill="#fff" font-size="13">3.7V in, 5V out</text>
 <text x="440" y="385" fill="#fff" font-size="13">IN+</text><text x="440" y="405" fill="#fff" font-size="13">IN-</text>
-<text x="540" y="385" fill="#fff" font-size="13">OUT+</text><text x="540" y="405" fill="#fff" font-size="13">OUT-</text>
+<text x="545" y="385" fill="#fff" font-size="13">OUT+</text><text x="545" y="405" fill="#fff" font-size="13">OUT-</text>
 <!-- divider -->
-<rect x="60" y="370" width="170" height="110" rx="8" fill="#fff" stroke="#888"/>
-<text x="140" y="392" text-anchor="middle" font-size="13" font-weight="bold">SENSE DIVIDER</text>
-<text x="145" y="412" text-anchor="middle" font-size="12">3 x 100k in a row from SW+</text>
-<text x="140" y="430" text-anchor="middle" font-size="12">1 x 100k to GND</text>
-<text x="140" y="448" text-anchor="middle" font-size="12">middle = 1/4 of</text>
-<text x="140" y="466" text-anchor="middle" font-size="12">battery volts</text>
+<rect x="70" y="330" width="120" height="110" rx="8" fill="#fff" stroke="#888"/>
+<text x="130" y="352" text-anchor="middle" font-size="13" font-weight="bold">SENSE DIVIDER</text>
+<text x="130" y="372" text-anchor="middle" font-size="12">100k from SW+</text>
+<text x="130" y="390" text-anchor="middle" font-size="12">100k to GND</text>
+<text x="130" y="410" text-anchor="middle" font-size="12">middle = half</text>
+<text x="130" y="428" text-anchor="middle" font-size="12">battery volts</text>
 <!-- PCA -->
 <rect x="690" y="140" width="220" height="150" rx="8" fill="#1d6b3a"/>
 <text x="800" y="170" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">PCA9685</text>
@@ -47,39 +45,50 @@
 <rect x="700" y="205" width="95" height="60" rx="4" fill="#3fa35a"/><text x="747" y="228" text-anchor="middle" fill="#fff" font-size="12">green block</text><text x="747" y="246" text-anchor="middle" fill="#fff" font-size="12">V+ | GND</text>
 <text x="800" y="228" fill="#fff" font-size="11">header: V+ pin</text>
 <text x="800" y="248" fill="#fff" font-size="11">VCC GND SDA SCL</text>
+<rect x="700" y="268" width="80" height="18" rx="3" fill="#222"/><text x="740" y="281" text-anchor="middle" fill="#fff" font-size="11">1000uF cap</text>
 <!-- XIAO -->
 <rect x="930" y="140" width="130" height="150" rx="8" fill="#333"/>
 <text x="995" y="170" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">XIAO</text>
 <text x="995" y="188" text-anchor="middle" fill="#fff" font-size="12">ESP32C3</text>
-<text x="965" y="215" fill="#fff" font-size="13">5V</text>
+<text x="945" y="215" fill="#fff" font-size="13">5V</text>
 <text x="945" y="235" fill="#fff" font-size="13">D1 (A1)</text>
 <text x="945" y="255" fill="#fff" font-size="13">3V3 GND D4 D5</text>
 <text x="945" y="275" fill="#9cf" font-size="11">(already wired)</text>
 <!-- diode -->
 <polygon points="905,330 905,350 925,340" fill="#000"/><line x1="926" y1="330" x2="926" y2="350" stroke="#000" stroke-width="3"/>
 <text x="915" y="372" text-anchor="middle" font-size="12">1N5819</text><text x="915" y="388" text-anchor="middle" font-size="12">one-way valve</text>
-<rect x="690" y="420" width="220" height="50" rx="8" fill="#3a6fd8"/><text x="800" y="450" text-anchor="middle" fill="#fff" font-size="14">5 servos (4 legs + tail)</text>
+<!-- servos -->
+<rect x="690" y="400" width="220" height="50" rx="8" fill="#3a6fd8"/><text x="800" y="430" text-anchor="middle" fill="#fff" font-size="14">5 servos (4 legs + tail)</text>
+<!-- WIRES -->
 <g fill="none" stroke-width="5" stroke-linecap="round">
-<path d="M205,165 L240,170" stroke="#d22"/>
-<path d="M205,200 L240,200" stroke="#111"/>
-<path d="M330,170 L370,170 L370,300 L230,300 L230,345 L250,345" stroke="#d22"/>
+<!-- battery to charger -->
+<path d="M195,165 L250,210" stroke="#d22"/>
+<path d="M195,205 L250,228" stroke="#111"/>
+<!-- charger B+ to switch -->
+<path d="M250,212 L230,212 L230,345 L250,345" stroke="#d22"/>
+<!-- switch to boost IN+ -->
 <path d="M360,355 L400,355 L400,380 L430,380" stroke="#d22"/>
-<path d="M330,205 L345,205 L345,285 L415,285 L415,400 L430,400" stroke="#111"/>
+<!-- charger B- to boost IN- -->
+<path d="M250,230 L215,230 L215,460 L415,460 L415,400 L430,400" stroke="#111"/>
+<!-- boost OUT+ to PCA V+ -->
 <path d="M590,380 L640,380 L640,225 L700,225" stroke="#d22"/>
+<!-- boost OUT- to PCA GND -->
 <path d="M590,400 L655,400 L655,250 L700,250" stroke="#111"/>
-<path d="M800,290 L800,420" stroke="#888" stroke-width="3"/>
+<!-- servos -->
+<path d="M800,290 L800,400" stroke="#888" stroke-width="3"/>
 </g>
 <g fill="none" stroke-width="3" stroke-linecap="round">
-<path d="M125,245 L125,262" stroke="#333"/>
-<path d="M125,306 L125,314" stroke="#333" stroke-dasharray="4 3"/>
-<path d="M380,355 L380,510 L140,510 L140,480" stroke="#e08a00"/>
-<path d="M230,460 L415,460 L415,400" stroke="#111"/>
-<path d="M60,425 L45,425 L45,580 L1075,580 L1075,229 L1012,229" stroke="#e08a00" stroke-dasharray="8 5"/>
+<!-- sense -->
+<path d="M380,355 L380,500 L130,500 L130,440" stroke="#e08a00"/>
+<path d="M190,420 L215,420" stroke="#111"/>
+<path d="M70,385 L50,385 L50,560 L1075,560 L1075,229 L1012,229" stroke="#e08a00" stroke-dasharray="8 5"/>
+<!-- xiao 5V via diode -->
 <path d="M870,232 L880,232 L880,340 L905,340" stroke="#d22"/>
-<path d="M926,340 L926,305 L921,305 L921,210 L958,210" stroke="#d22"/>
+<path d="M926,340 L940,340 L940,215 L960,215" stroke="#d22"/>
 </g>
-<text x="30" y="615" font-size="15"><tspan fill="#d22" font-weight="bold">Red thick</tspan> = + power, 22AWG.  <tspan font-weight="bold">Black thick</tspan> = GND, 22AWG.  <tspan fill="#e08a00" font-weight="bold">Orange</tspan> = battery-sense wire (thin).  Thin red = XIAO 5V jumper.</text>
-<text x="30" y="640" font-size="15">Ground is shared: UBEC OUT- goes to PCA GND, and PCA GND already joins XIAO GND through the 4 logic wires.</text>
-<text x="30" y="665" font-size="15">Charge with the switch OFF: pull the balance plug out of the charge window and plug in the USB 2S charger.</text>
-<text x="30" y="690" font-size="15" fill="#555">Functional diagram for Tyler and Andrew, 2026-12-08. Not a physical layout; not tested on the real parts yet.</text>
+<!-- legend / labels -->
+<text x="30" y="600" font-size="15"><tspan fill="#d22" font-weight="bold">Red thick</tspan> = + power, 22AWG.  <tspan font-weight="bold">Black thick</tspan> = GND, 22AWG.  <tspan fill="#e08a00" font-weight="bold">Orange</tspan> = battery-sense wire (thin).  Thin red = XIAO 5V jumper.</text>
+<text x="30" y="625" font-size="15">Ground is shared: the boost OUT- goes to PCA GND, and the PCA GND already joins XIAO GND through the 4 logic wires.</text>
+<text x="30" y="650" font-size="15">Switch OFF before plugging USB into the belly OR the XIAO. Charge with the switch OFF.</text>
+<text x="30" y="675" font-size="15" fill="#555">Functional diagram for Tyler and Andrew, 2026-12-08. Not a physical layout; not tested on the real parts yet.</text>
 </svg>

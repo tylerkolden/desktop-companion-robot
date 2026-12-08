@@ -40,19 +40,17 @@ struct TapDetector {
 constexpr bool uprightState(bool previous, float z) {
   return previous ? z > 3.0f : z > 7.0f;
 }
-// --- Battery (cordless 2S power belly, 2026-12-08) ---
-// Battery: 2S 7.4V LiPo (8.4V full, 6.0V flat). Its voltage reaches pin A1 (GPIO3) through a divider:
-// three 100k resistors in a row on top, one 100k to GND, so the pin sees a quarter (8.4V -> 2.1V, under the
-// ~2.5V the ESP32-C3 ADC reads at 11dB). A reading under 2000mV (500mV at the pin) means no battery is switched on.
-constexpr int batteryMv(int pinMv) { return pinMv * 4; }
+// --- Battery (cordless power belly, 2026-12-08) ---
+// The battery voltage reaches pin A1 (GPIO3) through two equal 100k resistors, so the pin sees half.
+// A reading under 500mV at the pin means no battery is switched on (USB only, or the divider is absent).
+constexpr int batteryMv(int pinMv) { return pinMv * 2; }
 enum class Battery : uint8_t { Absent, Ok, Low, Empty };
-// Thresholds for 2 cells, measured while the dog is working (voltage sags under load):
-// Low = 3.5V per cell: no NEW movement starts. Empty = 3.3V per cell: everything stops.
-// Going back up needs 300mV more (hysteresis), so a sag during one step doesn't flicker the state.
-// This pack has NO protection board: never leave it switched on when EMPTY.
-constexpr int BATTERY_LOW_MV = 7000, BATTERY_EMPTY_MV = 6600, BATTERY_HYSTERESIS_MV = 300;
+// Thresholds are for the JLJLUP 3.7V pack measured while the dog is working (voltage sags under load).
+// Low: no NEW movement starts; Empty: everything stops. Going back up needs 150mV more (hysteresis),
+// so a sag during one step doesn't flicker the state.
+constexpr int BATTERY_LOW_MV = 3500, BATTERY_EMPTY_MV = 3300, BATTERY_HYSTERESIS_MV = 150;
 constexpr Battery batteryState(Battery previous, int mv) {
-  return mv < 2000 ? Battery::Absent
+  return mv < 1000 ? Battery::Absent
        : mv < BATTERY_EMPTY_MV ? Battery::Empty
        : (previous == Battery::Empty && mv < BATTERY_EMPTY_MV + BATTERY_HYSTERESIS_MV) ? Battery::Empty
        : mv < BATTERY_LOW_MV ? Battery::Low
@@ -60,8 +58,8 @@ constexpr Battery batteryState(Battery previous, int mv) {
        : Battery::Ok;
 }
 constexpr bool motionAllowed(Battery b) { return b == Battery::Absent || b == Battery::Ok; }
-// Current budget: the 5V 5A UBEC (6A for 20s) feeds the servos. Four SG90 legs moving under load draw
-// roughly 2-3A, so all four legs may move at once (plus the tail). Only stalled servos (~0.7A each) come near the limit.
-constexpr int MAX_LEGS_MOVING = 4;
+// Current budget: the battery's listing gives about 1.5A maximum. Standing (all legs holding) plus
+// ONE leg moving fits; two legs moving at once does not. Walking code must move one leg at a time.
+constexpr int MAX_LEGS_MOVING = 1;
 constexpr bool mayStartMove(int legsMovingNow) { return legsMovingNow < MAX_LEGS_MOVING; }
 }
