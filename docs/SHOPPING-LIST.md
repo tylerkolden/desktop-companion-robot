@@ -1,5 +1,7 @@
 # Amazon-only shopping list
 
+> **Newest complete list (2026-12-08, includes the 2S power belly): [SHOPPING-LIST-COMPLETE.md](SHOPPING-LIST-COMPLETE.md).**
+
 Wiring reference: [full pinout atlas and verification limits](wiring/README.md). Use the stage matching your lesson; do not connect every pictured module at once.
 <!-- wiring:start -->
 **Parts for this power checkpoint:** a regulated 5V wall supply, its low-voltage connector and prepared wires, and a multimeter. For the motor connection, also identify the SG90 servo and PCA9685 driver. The supply powers the motor through the driver; the meter checks its output before connection. Identify these parts before following the diagram.

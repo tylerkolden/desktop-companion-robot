@@ -12,7 +12,7 @@
 constexpr uint8_t PCA_ADDRESS = 0x40;
 constexpr uint32_t CAL_TIMEOUT = 15000;
 constexpr uint32_t IDLE_TIMEOUT = 30000;
-// Battery sense (power belly, docs/POWER-BELLY.md): battery + -> 100k -> A1 (GPIO3) -> 100k -> GND.
+// Battery sense (2S power belly, docs/POWER-BELLY.md): switched battery + -> 3 x 100k in a row -> A1 (GPIO3) -> 100k -> GND.
 // GPIO3 is not a boot-strapping pin, unlike A0/GPIO2.
 constexpr uint8_t BATTERY_PIN = 3;
 struct Calibration { int low = 1450; int center = 1500; int high = 1550; int direction = 1; bool saved = false; };
@@ -515,7 +515,7 @@ void setup() {
     imu.setFilterBandwidth(MPU6050_BAND_21_HZ);
   }
   Wire.setClock(100000);
-  analogSetPinAttenuation(BATTERY_PIN, ADC_11db);   // reads up to about 2.5V at the pin = 5V battery
+  analogSetPinAttenuation(BATTERY_PIN, ADC_11db);   // reads up to about 2.5V at the pin = 10V battery (divider /4)
   batteryMillivolts = readBatteryMv();
   battery = companion::batteryState(companion::Battery::Absent, batteryMillivolts);
   lastInteraction = millis();

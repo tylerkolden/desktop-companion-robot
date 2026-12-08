@@ -94,3 +94,10 @@ Do not improvise series/parallel combinations of the two existing batteries.
 boost converter, a toggle switch and a battery-sense divider, in Battery tub V3 + Power tray V1. It needs an
 adult to solder the power harness (the boards have pads only), and firmware limits motion to one leg at a time
 because of the pack's 1.5A rating. Designed, not tested. See [POWER-BELLY.md](POWER-BELLY.md).
+
+2026-12-08 (Tyler, second round): "one leg at a time" was not good enough, so the V2 power design changed to a
+**2S 7.4V 1000mAh LiPo + 5V 5A UBEC (step-down) + 2S USB balance charger**, in Battery tub V4 + Power tray V2.
+The UBEC pulls about 2.2A from the pack for 3A of servo current, so firmware now allows all four legs to move
+(`MAX_LEGS_MOVING = 4`). The pack has no protection board: firmware LOW/EMPTY limits plus a plug-in LiPo alarm.
+Tub V3 + Tray V1 (1S boost design) are superseded. Designed, not tested. See [POWER-BELLY.md](POWER-BELLY.md)
+and the whole-project list [SHOPPING-LIST-COMPLETE.md](SHOPPING-LIST-COMPLETE.md).
