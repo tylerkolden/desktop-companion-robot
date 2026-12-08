@@ -100,6 +100,14 @@ Robot commands (type in the monitor):
 | `cal` | Show each leg's center, direction and limits |
 | `cal 2 center 1480` / `cal 2 dir -1` / `cal 2 limits -40 40` / `cal save` / `cal reset` | Set one channel's numbers (motors off), then save them |
 
+### Phone control: the RobotDog hotspot
+
+1. In the monitor, type `wifi`. It prints the hotspot name (`RobotDog`) and its password. The password is made by the board the first time it starts and lives only on the board, never in this repository. `wifi new` makes a new one (restart the board after).
+2. On the phone, join the `RobotDog` Wi-Fi with that password.
+3. Open `http://192.168.4.1` (most phones open it by themselves). The page has a big STOP, Motors on/off, action buttons, mood buttons and live status.
+
+Motors turned on from the phone stay on only while the page is open: if the phone leaves or the page closes for 4 seconds, every servo output turns off. Calibration and Wi-Fi changes work over USB only.
+
 Compiled only so far; leg directions, centers and limits must be measured on the assembled dog before trusting the poses.
 
 ## PowerShell: talk to the computer

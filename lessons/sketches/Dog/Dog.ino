@@ -44,6 +44,9 @@ bool streaming=false; uint32_t streamStart=0, lastStream=0;
 uint32_t faceStarted=0, lastFrame=0; int shownFrame=-1;
 
 char line[64]; size_t used=0; bool overflow=false;
+char lastEvent[96]="";
+extern bool armedByWeb;   // defined in Web.ino
+void setEvent(const char *e) { strncpy(lastEvent,e,sizeof lastEvent-1); lastEvent[sizeof lastEvent-1]=0; }
 
 bool probe(uint8_t a) { Wire.beginTransmission(a); return Wire.endTransmission()==0; }
 
@@ -57,7 +60,7 @@ bool allOff() {
 void halt(const char *why) {
   armed=moving=wagging=wagAfterMove=false; pose=-1;
   allOff();
-  if(why) Serial.println(why);
+  if(why) { Serial.println(why); setEvent(why); }
 }
 
 // ---------- calibration ----------
@@ -122,7 +125,7 @@ void writeServos() {
   outputsLive=true;
 }
 bool canMove(bool quiet=false) {
-  if(!armed) { if(!quiet) Serial.println("Motors are off. Type 'motors on' first (face changes still work)."); return false; }
+  if(!armed) { if(!quiet) Serial.println("Motors are off. Type 'motors on' first (face changes still work)."); setEvent("Motors are off. Press Motors on first."); return false; }
   if(!driverReady) { if(!quiet) Serial.println("Servo driver not ready. Type status."); return false; }
   return true;
 }
@@ -130,6 +133,7 @@ bool goPose(int p, bool quiet=false) {
   if(!canMove(quiet)) return false;
   if(p==LIE && !poseFits(cal,LIE)) {
     if(!quiet) Serial.println("Lie down is blocked until each leg is measured and allowed to +90 deg. Sitting instead.");
+    setEvent("Lie down needs each leg measured first; sitting instead.");
     p=SIT;
   }
   if(!poseFits(cal,p)) { if(!quiet) Serial.printf("Pose %s is outside a leg's limits; not moving.\n",poseName(p)); return false; }
@@ -172,6 +176,7 @@ void setMood(int m, bool move, const char *reason) {
   mood=m; faceStarted=lastFrame=millis(); renderFace(0);
   sleeping=(m==SLEEPY);
   Serial.printf("Mood: %s%s%s\n",faceName(m),reason ? " - " : "",reason ? reason : "");
+  char e[96]; snprintf(e,sizeof e,"Mood %s%s%s",faceName(m),reason ? ": " : "",reason ? reason : ""); setEvent(e);
   if(move && armed) {
     if(MOOD_PLAN[m].pose>=0) goPose(MOOD_PLAN[m].pose,true);
     if(MOOD_PLAN[m].wag) { if(moving) wagAfterMove=true; else if(outputsLive) { wagging=true; wagStart=millis(); } }
@@ -238,6 +243,7 @@ void help() {
   Serial.println("Info  : status | state | read | start (sensor rows 60s) | scan | cal");
   Serial.println("Setup : reactions on|off | cal <ch> center <1000-2000> | cal <ch> dir <1|-1>");
   Serial.println("        cal <ch> limits <min> <max> | cal save | cal reset   (ch 0-3 legs, 4 tail)");
+  Serial.println("Phone : wifi (hotspot name, password, address) | wifi new");
   Serial.println("stop turns every servo output off. It is not a power switch: unplug servo power to be sure.");
 }
 
@@ -250,6 +256,7 @@ void command(char *cmd) {
   const char *op=tok[0];
   if(!strcmp(op,"stop") || (!strcmp(op,"motors") && n==2 && !strcmp(tok[1],"off"))) { streaming=false; halt("Stopped: all servo outputs off."); return; }
   if(!strcmp(op,"help")) { help(); return; }
+  if(wifiCommand(n,tok)) return;
   if(!strcmp(op,"status")) { status(); return; }
   if(!strcmp(op,"state")) { sample(); state(); return; }
   if(!strcmp(op,"read")) { readRow(true); return; }
@@ -262,7 +269,8 @@ void command(char *cmd) {
   if(!strcmp(op,"motors") && n==2 && !strcmp(tok[1],"on")) {
     if(!driverReady || !probe(0x40)) { Serial.println("Servo driver not answering; motors stay off."); return; }
     if(tipped) { Serial.println("The dog looks tipped over. Set it upright first."); return; }
-    armed=true; armedAt=millis();
+    armed=true; armedAt=millis(); armedByWeb=false;
+    setEvent("Motors armed for 5 minutes. Pick a pose or mood.");
     Serial.println("Motors ARMED for 5 minutes. Nothing moves until you pick a pose or mood. stop = all off.");
     return;
   }
@@ -305,6 +313,7 @@ void setup() {
   loadCal();
   lastAttention=millis();
   setMood(AWAKE,false,"booted");
+  webBegin();
   Serial.println("[BOOT] Dog program. Motors are OFF. Type help.");
   status();
 }
@@ -327,5 +336,6 @@ void loop() {
     if(lesson::finished(now,streamStart,lesson::TEST_MS)) { streaming=false; Serial.println("DONE: 60 seconds of rows."); }
     else if(lesson::finished(now,lastStream,lesson::SAMPLE_MS)) { lastStream=now; readRow(false); }
   }
+  webTick(now);
   animateFace(now);
 }

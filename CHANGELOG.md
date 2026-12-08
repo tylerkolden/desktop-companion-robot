@@ -2,7 +2,7 @@
 
 ## Checkpoint 6 (in progress): dog body and electronics deck — 2026-11-27
 
-- Added the Dog program (`lessons/sketches/Dog`, logic in `DogLogic.h`): seven moods on the OLED, stand/sit/bow/lie poses for legs on PCA 0-3, tail wag on 4, pat/pick-up/tip-over/idle reactions from the MPU6050, per-channel center/direction/limits saved in flash, motors armed only by `motors on` for 5 minutes, outputs off at boot. Lie down blocked until limits are measured. Compiled only.
+- Added the Dog program (`lessons/sketches/Dog`, logic in `DogLogic.h`, phone page in `Web.ino`): RobotDog hotspot with a phone control page (password generated on the board, never in git; phone-armed motors stop if the page stops checking in for 4 s), seven moods on the OLED, stand/sit/bow/lie poses for legs on PCA 0-3, tail wag on 4, pat/pick-up/tip-over/idle reactions from the MPU6050, per-channel center/direction/limits saved in flash, motors armed only by `motors on` for 5 minutes, outputs off at boot. Lie down blocked until limits are measured. Compiled only.
 - Scanner sketch now names each I2C address it finds (servo driver, screen, motion sensor, possible 10DOF compass/barometer) and prints an OK/-- checklist. It still only probes for acknowledgements and never enables PCA outputs. Compiled only; not yet run on hardware.
 - Added Dog body V1 (four servos, deck posts, MPU6050 floor mount).
 - Owner asked for a cute look: added Puppy V1 parts (deck V2 with neck, round body shell with tail, round head with screen window and nose, chin plate with OLED slot and breadboard, floppy ears, Leg V7 with paws). Deck V1 was replaced before printing. Nothing printed yet.
