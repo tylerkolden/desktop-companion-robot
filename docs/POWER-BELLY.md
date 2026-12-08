@@ -27,6 +27,8 @@ charger, a 5V boost converter and an ON/OFF switch. A USB-C port and the switch 
 
 ## 2. What to buy (Amazon)
 
+Whole-project list (brains, servos, power, fasteners, tools): [SHOPPING-LIST-COMPLETE.md](SHOPPING-LIST-COMPLETE.md).
+
 | Part | Link | What I designed for | Notes |
 |---|---|---|---|
 | USB-C charger board, TP4056 (3 pack) | [HiLetgo B07PKND8KG](https://www.amazon.com/dp/B07PKND8KG) | 28 x 17 mm board, USB-C at one short end | Pads B+ B- (battery) and OUT+ OUT- (not used). Charges at up to 1A. These USB-C boards need a **USB-A to USB-C cable**; a USB-C to USB-C charger may give no power. |
