@@ -59,7 +59,7 @@ module head_outer3() difference() { head_solid(0); shell_solid(-skirt_clr); }
 face_t=wall;                                // face plate thickness: the old front wall
 cut_x=hx1-face_t;                           // the head stops here, the face plate starts here
 stop=[1.5,1.2];                             // back stops behind the screen: thickness (x), overlap onto the board edge
-fboss_y=19.3; fboss_r=2.75; fboss_z=win_z; fboss_l=6.5;   // face plate bosses (cheeks), inserts from the front
+fboss_y=19.3; fboss_r=3.25; fboss_z=win_z; fboss_l=6.5;   // face plate bosses (cheeks), inserts from the front
 module holder() intersection() {
   head_solid(wall/2);                     // merge into the wall, never poke out
   difference() {
@@ -122,6 +122,7 @@ assert(oled_bot-wig>=face_z[0]+wall,"Screen above the face's bottom edge");
 assert(oled_bot+oled[1]+wig<=face_z[1]-wall-2,"Screen below the face's top edge");
 assert(win[0]<=oled[0]-3 && win[1]<=oled[1]-6,"Window smaller than the board, so it can't fall out the front");
 assert(fboss_y-fboss_r>=oled[0]/2+wig-0.01,"Face bosses beside the screen, not in front of it");
+assert(fboss_r-1.7>=1.5,"1.5mm+ of plastic around each face insert");
 assert(fboss_y+2.0<=face_w/2-0.5,"M2 screw head (about 4 across) stays on the face plate");
 assert(stop[1]<=1.5,"Back stops only touch the board edge");
 assert(cboss_h+1<=chin_t+2 && 5-2<=cboss_h,"M2 x 5 from under the 2mm cover roof stays inside the 3.4mm chin hole");

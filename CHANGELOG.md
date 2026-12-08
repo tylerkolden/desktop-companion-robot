@@ -1,5 +1,7 @@
 # Changelog
 
+- Full-dog check + Body V9 (2026-12-08): every hole, screw reach, insert wall, motion sweep and load checked from the STLs. Body V9: tail servo holes back to 1.7 pilots for M2 x 6 (the 3.4 insert holes left 0.7mm beside the servo opening). Head V4 face bosses widened to leave 1.55mm around the inserts. Not printed.
+
 - Head V4 + Ears V3 (2026-12-08): the screen now slides in from the FRONT and is held by a separate face plate with 2 screws from the front (the V3 keeper bar could not be screwed in: the screwdriver had no way in). Ears get a hub that passes through the head wall onto the chin post, so the M2 x 10 grabs the whole insert (V2/V3: about 1.4mm). Chin insert holes 3.4mm deep (were 2.0 for a 3mm insert). Checked from the STLs: no overlaps, screen insertion path clear, every screw length checked. Not printed.
 
 - Fit fixes: Head V3 (screen held in the head cover, chin cut to the head opening), Body V8, Deck V7, battery tub V2 with more wiggle room and M2 inserts.
