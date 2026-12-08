@@ -8,6 +8,8 @@ charger, a 5V boost converter and an ON/OFF switch. A USB-C port and the switch 
 
 ![Power belly wiring, functional diagram](wiring/images/power-belly.png)
 
+Whole-dog schematic (every board, I2C bus, servo channels and the power belly): [puppy-schematic.png](wiring/images/puppy-schematic.png)
+
 ## 1. The big idea (read this with Andrew first)
 
 - **The battery is too low for the motors.** It gives 3.0 to 4.2 volts (3.7V is the middle). The servos and
