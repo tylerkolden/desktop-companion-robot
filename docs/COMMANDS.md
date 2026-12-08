@@ -88,7 +88,7 @@ At the `PS ...>` prompt, from the repository root:
 .\robot.ps1 monitor -Port COM3 -ServoPowerDisconnected
 ```
 
-Setup is needed once (and after intentional dependency changes); build does not open a port. Upload also builds, replaces the board's program and requires motor power physically disconnected. COM3 is the XIAO's port on Tyler's PC; on another PC use the port `ports` shows. Run each line separately. Close any monitor with Ctrl+C before upload or another port-opening command. The default build sketch is Basics.
+Setup is needed once (and after intentional dependency changes); build does not open a port. Upload also builds, replaces the board's program and requires motor power physically disconnected. COM3 is the XIAO's port on Tyler's PC; on another PC use the port `ports` shows. Run each line separately. Close any monitor with Ctrl+C before upload or another port-opening command. The default build sketch is Basics. Run each line separately. Close any monitor with Ctrl+C before upload or another port-opening command. The default build sketch is Basics.
 
 | Sketch | Standalone purpose |
 |---|---|
