@@ -88,4 +88,9 @@ Begin only after V1 current, mass and motion requirements are measured. The exis
 - [ ] Revise removable power compartment and center of mass.
 - [ ] Test runtime, temperature, peak-load stability and charging independently.
 
-Do not improvise series/parallel combinations of the two existing batteries. No V2 battery or charger is approved in this plan yet.
+Do not improvise series/parallel combinations of the two existing batteries.
+
+2026-12-08 (Tyler's request): a first V2 power design uses ONE JLJLUP pack with a TP4056 USB-C charger, a 5V 3A
+boost converter, a toggle switch and a battery-sense divider, in Battery tub V3 + Power tray V1. It needs an
+adult to solder the power harness (the boards have pads only), and firmware limits motion to one leg at a time
+because of the pack's 1.5A rating. Designed, not tested. See [POWER-BELLY.md](POWER-BELLY.md).

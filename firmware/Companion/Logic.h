@@ -40,4 +40,26 @@ struct TapDetector {
 constexpr bool uprightState(bool previous, float z) {
   return previous ? z > 3.0f : z > 7.0f;
 }
+// --- Battery (cordless power belly, 2026-12-08) ---
+// The battery voltage reaches pin A1 (GPIO3) through two equal 100k resistors, so the pin sees half.
+// A reading under 500mV at the pin means no battery is switched on (USB only, or the divider is absent).
+constexpr int batteryMv(int pinMv) { return pinMv * 2; }
+enum class Battery : uint8_t { Absent, Ok, Low, Empty };
+// Thresholds are for the JLJLUP 3.7V pack measured while the dog is working (voltage sags under load).
+// Low: no NEW movement starts; Empty: everything stops. Going back up needs 150mV more (hysteresis),
+// so a sag during one step doesn't flicker the state.
+constexpr int BATTERY_LOW_MV = 3500, BATTERY_EMPTY_MV = 3300, BATTERY_HYSTERESIS_MV = 150;
+constexpr Battery batteryState(Battery previous, int mv) {
+  return mv < 1000 ? Battery::Absent
+       : mv < BATTERY_EMPTY_MV ? Battery::Empty
+       : (previous == Battery::Empty && mv < BATTERY_EMPTY_MV + BATTERY_HYSTERESIS_MV) ? Battery::Empty
+       : mv < BATTERY_LOW_MV ? Battery::Low
+       : ((previous == Battery::Low || previous == Battery::Empty) && mv < BATTERY_LOW_MV + BATTERY_HYSTERESIS_MV) ? Battery::Low
+       : Battery::Ok;
+}
+constexpr bool motionAllowed(Battery b) { return b == Battery::Absent || b == Battery::Ok; }
+// Current budget: the battery's listing gives about 1.5A maximum. Standing (all legs holding) plus
+// ONE leg moving fits; two legs moving at once does not. Walking code must move one leg at a time.
+constexpr int MAX_LEGS_MOVING = 1;
+constexpr bool mayStartMove(int legsMovingNow) { return legsMovingNow < MAX_LEGS_MOVING; }
 }
