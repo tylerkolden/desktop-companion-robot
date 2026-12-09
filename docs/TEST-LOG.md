@@ -225,3 +225,12 @@ Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new p
 - Accelerometer, sensor lying still: X 0.08 to 0.10, Y 0.23 to 0.25, Z -9.60 to -9.64 m/s2 (three reads). Z is negative, so the sensor's +Z pointed down as it sat.
 - Integration: MPU6050, OLED and PCA9685 all `[OK]`; fresh scan 0x3C/0x40/0x68; `outputs` showed all 16 channels full-off; one row AX 0.01 AY 0.31 AZ -9.59, GX -2.87 GY 1.76 GZ -0.74 deg/s, chip 25.78 C. No servo moved (no servo power).
 - Dog program: compiled with all static checks (438,048 bytes flash, 33%). Not yet run on the board.
+
+## 2026-12-09: Dog program on the board (servo power unplugged)
+
+- Uploaded Dog (commit bcf558b) to COM3 after the owner confirmed servo power unplugged.
+- `status`: MPU6050 0x68, OLED 0x3C and PCA9685 0x40 all `[OK]`; motors OFF (all outputs full-off).
+- `wifi`: hotspot `RobotDog` started on the board (password generated on the board; not recorded here).
+- `cal`: defaults (center 1500us, dir +1, legs -40..+40, tail -30..+30); lie down blocked as designed.
+- `state`: AZ -9.61 m/s2, chip 25.9 C. `happy` changed the mood; `stand` with motors off was refused as designed.
+- The PC's Wi-Fi list did not show RobotDog right after boot (cached list or antenna; check from a phone). No servo moved.
