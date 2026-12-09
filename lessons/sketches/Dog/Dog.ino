@@ -46,6 +46,7 @@ uint32_t faceStarted=0, lastFrame=0; int shownFrame=-1;
 char line[64]; size_t used=0; bool overflow=false;
 char lastEvent[96]="";
 extern bool armedByWeb;   // defined in Web.ino
+extern int swingCh;       // Web.ino calibration swing, cancelled by any pose
 void setEvent(const char *e) { strncpy(lastEvent,e,sizeof lastEvent-1); lastEvent[sizeof lastEvent-1]=0; }
 
 bool probe(uint8_t a) { Wire.beginTransmission(a); return Wire.endTransmission()==0; }
@@ -140,7 +141,7 @@ bool goPose(int p, bool quiet=false) {
   for(int ch=0;ch<CHANNELS;ch++) { fromDeg[ch]=nowDeg[ch]; toDeg[ch]=ch<4 ? POSE_DEG[p][ch] : 0; }
   // First move after arming: positions are unknown, so the servos go there at their own speed.
   moveMs=outputsLive ? (p==LIE ? LIE_RAMP_MS : POSE_RAMP_MS) : 0;
-  moveStart=millis(); moving=true; wagging=wagAfterMove=false; pose=p;
+  moveStart=millis(); moving=true; wagging=wagAfterMove=false; swingCh=-1; pose=p;
   Serial.printf("Pose: %s%s\n",poseName(p),outputsLive ? "" : " (first move: servos jump to it)");
   return true;
 }
