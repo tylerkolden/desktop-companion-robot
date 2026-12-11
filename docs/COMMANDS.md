@@ -96,6 +96,7 @@ Robot commands (type in the monitor):
 | `stand` `sit` `bow` `lie` `wag` | Poses from the 3D model (sit: back legs +70, play bow: front legs -60, lie flat: all +90) and tail wag (motors on only). Each leg stops at what its calibration can reach; left and right are matched so the dog stays level |
 | `shake` `scratch` `pee` `walk` | Tricks from the 3D model (untested on the real dog). Tummy rub is left out: the dog can't roll itself over |
 | `heading zero` | Sets the current direction as heading 0. Heading comes from the gyro alone (no compass), so it drifts |
+| `cal` / `cal <ch> center <us>` / `cal <ch> dir <1\|-1>` / `cal <ch> ends <lo> <hi>` / `cal save` | Show or change a leg's calibration (motors off). Ends are the shortest and longest pulse that leg may get, 400-2600us; wider ends give more reach if the servo has it. The phone page does the same with buttons |
 | `stop` or `motors off` | All servo outputs off. Not a power switch: unplug servo power to be sure |
 | `status` `state` `read` `start` `scan` | Reports. `state` prints one JSON line for a future remote |
 | `reactions on` / `reactions off` | Pat = happy (and wag), pick up/turn = surprised, tipped over = motors off, 2 minutes alone = sleepy |

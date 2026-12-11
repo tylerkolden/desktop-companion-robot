@@ -5,6 +5,7 @@
 - Poses now match the Puppy V2 3D viewer: sit back legs +70, play bow front legs -60, lie flat all +90. Added the viewer's tricks: shake hands, sit and scratch, pee, walk (tummy rub left out: the dog can't roll itself over). Moods map to these actions.
 - Design change: leg limits default to +/-90 (the CAD range) instead of +/-40, and lie is no longer blocked. Limits saved as +/-40 by earlier builds are upgraded on load. Each leg is clamped to what its straight-down point can reach in 500-2500us, and left/right legs are matched. Not tested on the robot yet.
 - Pose moves take 0.6 s (lie 0.9 s) instead of 1.5 s.
+- Calibration: each leg now also has its own pulse ends (default 500/2500us, adjustable 400-2600us, `cal <ch> ends <lo> <hi>` or Low/High buttons with Test on the phone), so a servo with more travel can use it. Phone calibration adds Full sweep (furthest back to furthest forward in 4 s). Code comments explain the calibration model and program layout.
 - Motion sensor: tilt from gravity and a relative heading from the gyro (drifts; `heading zero`).
 - Phone page: a live 3D dog drawn without any library (the hotspot has no internet) that shows sensor tilt/heading, the commanded leg angles and the actual OLED face; calibration collapsed by default with Swing back and per-leg reach; touch reactions explained.
 

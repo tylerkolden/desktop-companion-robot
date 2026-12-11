@@ -1,4 +1,11 @@
 // RobotDog hotspot and phone page. Uses only libraries that ship with the ESP32 core.
+// Routes: /          the page (HTML+JS below, stored in flash)
+//         /state     JSON status, polled 4x a second (also the dead-man check-in)
+//         /cmd?c=    run one command, same words as the USB monitor (not cal/wifi)
+//         /face?i=   one 128x64 OLED face picture, so the page shows the real face
+//         /cal       calibration JSON (?save=1 saves to flash, ?reload=1 undoes unsaved changes)
+//         /calset    change one leg: ch, and any of center, dir, lo, hi
+//         /calswing  move one leg to test it: fwd (default), back=1, full=1, end=lo|hi
 // The hotspot password is made on the board the first time it starts and saved in its flash,
 // so no password is ever written in this repository. Type "wifi" in the monitor to see it.
 // Safety: motors armed from the page stay on only while the page keeps checking in (every second);
@@ -54,13 +61,15 @@ details{margin:18px 16px}summary{font-size:15px;color:#aaa;text-transform:upperc
 &bull; <b>Nobody touches it for 2 minutes</b>: sleepy face, lies down.<br>
 Pats and turns are ignored while the legs are moving. Turn reactions <b>off</b> while the dog is held upside down (for example to calibrate), or tipped-over will keep stopping the motors.</p>
 <details><summary>Calibrate legs</summary><div class="note" style="padding:8px 0">
+Every leg keeps its own numbers: straight down, direction, and two ends. Nothing is saved until you press Save.<br>
 1. Legs in the air. Press <b>Motors on</b>, then <b>stand</b> (all legs go to their straight-down point).<br>
 2. For each leg: slide or tap &minus;/+ until the leg points <b>straight down</b>.<br>
 3. Press <b>Swing fwd</b>: the foot should go toward the head. If it goes toward the tail, press <b>Flip</b>.<br>
 4. Press <b>Swing back</b>: the foot should go toward the tail.<br>
 &bull; <b>Full sweep</b> moves the leg as far back as it can, then as far forward, in 4 seconds. Legs in the air only; press STOP if it hits anything.<br>
 5. Press <b>Save calibration</b>. Saved values survive power-off.<br>
-<b>Reach</b> is how far each leg can turn. Under 70 forward means sit and lie can't go all the way: move that leg one notch on the servo so straight down lands nearer 1500.</div>
+<b>Reach</b> is how far each leg can turn. Under 70 means sit and lie can't go all the way.<br>
+<b>Getting the most range:</b> (a) move the leg one notch on its servo so straight down lands near 1500; (b) widen the <b>ends</b>: press Low &minus;50 or High +50, then <b>Test</b> that end. If the servo buzzes or the leg stops moving or hits the body, go back 50. Ends can go from 400 to 2600.</div>
 <div id="cal"></div>
 <div class="grid" style="padding:0;margin-top:8px"><button class="on" onclick="calSave()">Save calibration</button>
 <button class="off" onclick="calLoad()">Undo unsaved</button></div></details><div style="height:40px"></div>
@@ -73,15 +82,23 @@ function calSet(ch,center,dir){calGet('/calset?ch='+ch+'&center='+center+'&dir='
 function drawCal(c){document.getElementById('msg').textContent=c.event||'';const box=document.getElementById('cal');box.innerHTML='';
 c.legs.forEach((l,ch)=>{const d=document.createElement('div');d.style.cssText='background:#1b2430;border-radius:12px;padding:10px;margin:8px 0';
 d.innerHTML='<b>'+LEGS[ch]+'</b> (connector '+ch+') &middot; straight down = <b id="v'+ch+'">'+l.center+'</b> us &middot; direction '+(l.dir>0?'+':'&minus;')+
-'<br><small style="color:'+(l.hi<70?'#ffd54f':'#9ab')+'">reach '+l.lo+'&deg; back to +'+l.hi+'&deg; forward</small>'+
-'<input type="range" min="600" max="2400" step="5" value="'+l.center+'" style="width:100%;margin:10px 0" id="r'+ch+'">'+
+'<br><small style="color:'+(l.fwd<70||l.back>-70?'#ffd54f':'#9ab')+'">reach '+(-l.back)+'&deg; back, '+l.fwd+'&deg; forward</small>'+
+'<input type="range" min="400" max="2600" step="5" value="'+l.center+'" style="width:100%;margin:10px 0" id="r'+ch+'">'+
 '<div class="grid" style="padding:0;grid-template-columns:repeat(5,1fr)"><button id="m'+ch+'">&minus;10</button><button id="p'+ch+'">+10</button>'+
 '<button id="f'+ch+'">Flip</button><button id="s'+ch+'">Swing fwd</button><button id="b'+ch+'">Swing back</button></div>'+
-'<button id="w'+ch+'" style="width:100%;margin-top:8px">Full sweep (all the way back, then all the way forward)</button>';box.appendChild(d);
+'<button id="w'+ch+'" style="width:100%;margin-top:8px">Full sweep (all the way back, then all the way forward)</button>'+
+'<div style="margin-top:10px;font-size:14px">Ends (the furthest this servo may be driven): low <b>'+l.lo+'</b> us, high <b>'+l.hi+'</b> us</div>'+
+'<div class="grid" style="padding:0;margin-top:6px;grid-template-columns:repeat(4,1fr)"><button id="la'+ch+'">Low &minus;50</button><button id="lb'+ch+'">Low +50</button>'+
+'<button id="ha'+ch+'">High &minus;50</button><button id="hb'+ch+'">High +50</button><button id="lt'+ch+'" style="grid-column:span 2">Test low end</button>'+
+'<button id="ht'+ch+'" style="grid-column:span 2">Test high end</button></div>';box.appendChild(d);
 const r=d.querySelector('#r'+ch);r.oninput=()=>{d.querySelector('#v'+ch).textContent=r.value};r.onchange=()=>calSet(ch,r.value,l.dir);
 d.querySelector('#m'+ch).onclick=()=>calSet(ch,l.center-10,l.dir);d.querySelector('#p'+ch).onclick=()=>calSet(ch,l.center+10,l.dir);
 d.querySelector('#f'+ch).onclick=()=>calSet(ch,l.center,-l.dir);d.querySelector('#s'+ch).onclick=()=>calGet('/calswing?ch='+ch);
-d.querySelector('#b'+ch).onclick=()=>calGet('/calswing?back=1&ch='+ch);d.querySelector('#w'+ch).onclick=()=>calGet('/calswing?full=1&ch='+ch)})}
+d.querySelector('#b'+ch).onclick=()=>calGet('/calswing?back=1&ch='+ch);d.querySelector('#w'+ch).onclick=()=>calGet('/calswing?full=1&ch='+ch);
+const ends=(lo,hi)=>calGet('/calset?ch='+ch+'&lo='+lo+'&hi='+hi);
+d.querySelector('#la'+ch).onclick=()=>ends(l.lo-50,l.hi);d.querySelector('#lb'+ch).onclick=()=>ends(l.lo+50,l.hi);
+d.querySelector('#ha'+ch).onclick=()=>ends(l.lo,l.hi-50);d.querySelector('#hb'+ch).onclick=()=>ends(l.lo,l.hi+50);
+d.querySelector('#lt'+ch).onclick=()=>calGet('/calswing?end=lo&ch='+ch);d.querySelector('#ht'+ch).onclick=()=>calGet('/calswing?end=hi&ch='+ch)})}
 calGet('/cal');
 </script>
 <script>
@@ -178,8 +195,10 @@ void sendState() {
 // ---------- calibration from the phone ----------
 int swingCh=-1, swingDeg=20; bool swingFull=false; uint32_t swingStart=0, lastSwingWrite=0;
 void sendCal() {
-  char j[520]; int n=snprintf(j,sizeof j,"{\"legs\":[");
-  for(int ch=0;ch<4;ch++) n+=snprintf(j+n,sizeof j-n,"%s{\"center\":%d,\"dir\":%d,\"lo\":%d,\"hi\":%d}",ch ? "," : "",cal[ch].center,cal[ch].dir,reachLow(cal[ch]),reachHigh(cal[ch]));
+  char j[700]; int n=snprintf(j,sizeof j,"{\"legs\":[");
+  // Per leg: straight-down pulse, direction, pulse ends, and the reach those give (degrees).
+  for(int ch=0;ch<4;ch++) n+=snprintf(j+n,sizeof j-n,"%s{\"center\":%d,\"dir\":%d,\"lo\":%d,\"hi\":%d,\"back\":%d,\"fwd\":%d}",ch ? "," : "",
+    cal[ch].center,cal[ch].dir,cal[ch].lo,cal[ch].hi,reachLow(cal[ch]),reachHigh(cal[ch]));
   snprintf(j+n,sizeof j-n,"],\"event\":\"%s\"}",lastEvent);
   web.sendHeader("Cache-Control","no-store");
   web.send(200,"application/json",j);
@@ -240,11 +259,16 @@ void webBegin() {
     lastWebPoll=millis();
     const int ch=web.arg("ch").toInt();
     if(ch<0 || ch>3 || !web.hasArg("ch")) { setEvent("Pick leg 0-3."); sendCal(); return; }
-    Cal c=cal[ch]; c.center=web.arg("center").toInt(); c.dir=web.arg("dir").toInt();
-    if(!validCal(ch,c)) { setEvent("Rejected: straight-down point must be 600-2400us."); sendCal(); return; }
+    // Any of center, dir, lo, hi may be sent; the rest keep their current values.
+    Cal c=cal[ch];
+    if(web.hasArg("center")) c.center=web.arg("center").toInt();
+    if(web.hasArg("dir")) c.dir=web.arg("dir").toInt();
+    if(web.hasArg("lo")) c.lo=web.arg("lo").toInt();
+    if(web.hasArg("hi")) c.hi=web.arg("hi").toInt();
+    if(!validCal(ch,c)) { setEvent("Rejected: ends must be 400-2600us and 200us apart, with straight down between them."); sendCal(); return; }
     cal[ch]=c; calHold();
-    const bool edge=c.center<1100 || c.center>1900;
-    char e[160]; snprintf(e,sizeof e,"%s: straight down %dus, direction %+d (not saved yet)%s%s",channelName(ch),c.center,c.dir,edge ? ". Near the end: less swing on one side" : "",
+    const bool edge=reachHigh(c)<70 || reachLow(c)>-70;
+    char e[160]; snprintf(e,sizeof e,"%s: down %dus, dir %+d, ends %d-%dus (not saved yet)%s%s",channelName(ch),c.center,c.dir,c.lo,c.hi,edge ? ". Short reach on one side" : "",
       armed && outputsLive ? "" : ". Motors on + stand to see it");
     setEvent(e); sendCal();
   });
@@ -256,9 +280,13 @@ void webBegin() {
     else if(moving || wagging || trick!=T_NONE || swingCh>=0) setEvent("Wait for the current move to finish.");
     else {
       const bool back=web.hasArg("back"); swingDeg=back ? -20 : 20; swingFull=web.hasArg("full");
+      // "Test end": go to the lo or hi pulse end, hold 1s, come back (shows where that end is).
+      const bool endLo=web.arg("end")=="lo", endHi=web.arg("end")=="hi";
+      if(endLo || endHi) swingDeg=reachDeg(cal[ch],degForPulse(cal[ch],endLo ? cal[ch].lo : cal[ch].hi));
       for(int i=0;i<CHANNELS;i++) nowDeg[i]=0;
       swingCh=ch; swingStart=millis(); char e[96];
-      if(swingFull) snprintf(e,sizeof e,"%s full sweep: %d deg back to +%d deg forward, 4 seconds.",channelName(ch),reachLow(cal[ch]),reachHigh(cal[ch]));
+      if(endLo || endHi) snprintf(e,sizeof e,"%s goes to its %s end (%dus), holds 1 second, comes back.",channelName(ch),endLo ? "low" : "high",endLo ? cal[ch].lo : cal[ch].hi);
+      else if(swingFull) snprintf(e,sizeof e,"%s full sweep: %d deg back to +%d deg forward, 4 seconds.",channelName(ch),reachLow(cal[ch]),reachHigh(cal[ch]));
       else snprintf(e,sizeof e,"%s swings 20 degrees: the foot should go toward the %s.",channelName(ch),back ? "tail" : "head");
       setEvent(e);
     }

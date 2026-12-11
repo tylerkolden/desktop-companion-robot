@@ -12,43 +12,62 @@ constexpr int CHANNELS=5;                 // 0 FL, 1 FR, 2 BL, 3 BR legs; 4 tail
 constexpr int TAIL=lesson::DOG_TAIL_CHANNEL;
 static_assert(TAIL==4 && lesson::DOG_LEGS==4, "legs 0-3, tail 4");
 
+// ===================== Calibration model (one per servo channel) =====================
+// A servo is told where to go by a pulse 0.5-2.5 ms long, 50 times a second. Longer pulse = horn
+// turns further one way. Each leg saves these numbers (Preferences "dogcal"):
+//   center  pulse (us) at which the leg points straight down          -> angle 0
+//   dir     +1 if a longer pulse swings the foot toward the head, else -1
+//   lo, hi  shortest and longest pulse this leg may ever get (its "ends"). Default 500/2500us.
+//           Widen them (down to 400, up to 2600) to get more travel from a servo that has it;
+//           narrow them if the leg hits the body. They are the hard safety stops in software.
+//   minDeg, maxDeg  angle limits; legs default to the full +/-90 the Puppy V2 CAD allows.
+// Angle -> pulse:  pulse = center + dir * angle * US_PER_10_DEG/10, then clamped to [lo, hi].
+// So how far a leg can turn each way ("reach") is set by how far center is from lo and hi:
+// a leg with center 1500 and ends 500/2500 reaches 90 both ways; center 2100 only reaches ~36
+// one way. Re-seating the leg one spline notch on its servo moves center back toward 1500.
+
 // One-leg bench report 2026-11-27: 1000-2000us moved about +/-45 degrees, so about 11us per degree.
-// Approximate; each leg's straight-down point and direction are calibrated and saved separately.
+// Approximate; it is the same for every leg.
 constexpr int US_PER_10_DEG=111;
-constexpr int PULSE_MIN=500, PULSE_MAX=2500;   // never request outside this, whatever the calibration says
+constexpr int PULSE_HARD_MIN=400, PULSE_HARD_MAX=2600;   // no calibration may go past these
+constexpr int PULSE_MIN=500, PULSE_MAX=2500;             // default ends
+constexpr int MIN_SPAN_US=200;                           // ends at least this far apart
 constexpr int HARD_LEG_DEG=90, HARD_TAIL_DEG=lesson::DOG_TAIL_MAX_DEG;
-// Legs may use the full +/-90 degrees the Puppy V2 CAD allows (lie flat = +90). A leg whose
-// straight-down point is far from 1500us reaches less on one side; reachDeg() reports that.
 constexpr int DEFAULT_LEG_DEG=HARD_LEG_DEG, DEFAULT_TAIL_DEG=lesson::DOG_TAIL_MAX_DEG;
 // Limits saved by earlier builds (+/-40) are upgraded to the new default when loaded.
 constexpr int OLD_DEFAULT_LEG_DEG=40;
 
-struct Cal { int center; int dir; int minDeg; int maxDeg; };
-// Straight-down point range. Widened 2026-12-10 because back-right calibrated at the old 2000us end.
-constexpr int CENTER_MIN=600, CENTER_MAX=2400;
+struct Cal { int center; int dir; int minDeg; int maxDeg; int lo; int hi; };
 constexpr Cal defaultCal(int ch) {
-  return ch==TAIL ? Cal{1500,1,-DEFAULT_TAIL_DEG,DEFAULT_TAIL_DEG} : Cal{1500,1,-DEFAULT_LEG_DEG,DEFAULT_LEG_DEG};
+  return ch==TAIL ? Cal{1500,1,-DEFAULT_TAIL_DEG,DEFAULT_TAIL_DEG,PULSE_MIN,PULSE_MAX}
+                  : Cal{1500,1,-DEFAULT_LEG_DEG,DEFAULT_LEG_DEG,PULSE_MIN,PULSE_MAX};
 }
 constexpr int hardDeg(int ch) { return ch==TAIL ? HARD_TAIL_DEG : HARD_LEG_DEG; }
+// A calibration is accepted only if: ends inside 400-2600 and 200us apart, straight-down point
+// between the ends, direction +/-1, and angle limits that include 0 and stay within +/-90.
 constexpr bool validCal(int ch, Cal c) {
-  return c.center>=CENTER_MIN && c.center<=CENTER_MAX && (c.dir==1 || c.dir==-1)
+  return c.lo>=PULSE_HARD_MIN && c.hi<=PULSE_HARD_MAX && c.hi-c.lo>=MIN_SPAN_US
+    && c.center>=c.lo && c.center<=c.hi && (c.dir==1 || c.dir==-1)
     && c.minDeg<=0 && c.maxDeg>=0 && c.minDeg>=-hardDeg(ch) && c.maxDeg<=hardDeg(ch);
 }
-// Furthest angle each way that this leg can reach: its limits, and the 500-2500us pulse range.
+// Reach: furthest angle each way this leg can go, from its angle limits and its pulse ends.
 constexpr int pulseRoomDeg(int us) { return us*10/US_PER_10_DEG; }
 constexpr int reachHigh(Cal c) {   // most forward (+) angle
-  const int room=pulseRoomDeg(c.dir>0 ? PULSE_MAX-c.center : c.center-PULSE_MIN);
+  const int room=pulseRoomDeg(c.dir>0 ? c.hi-c.center : c.center-c.lo);
   return room<c.maxDeg ? room : c.maxDeg;
 }
 constexpr int reachLow(Cal c) {    // most backward (-) angle
-  const int room=-pulseRoomDeg(c.dir>0 ? c.center-PULSE_MIN : PULSE_MAX-c.center);
+  const int room=-pulseRoomDeg(c.dir>0 ? c.center-c.lo : c.hi-c.center);
   return room>c.minDeg ? room : c.minDeg;
 }
 constexpr int reachDeg(Cal c, int deg) { return deg>reachHigh(c) ? reachHigh(c) : deg<reachLow(c) ? reachLow(c) : deg; }
+// Angle (degrees, + = foot forward) -> pulse (us), never outside this leg's ends.
 constexpr int pulseFor(Cal c, int deg) {
   const int p=c.center+c.dir*reachDeg(c,deg)*US_PER_10_DEG/10;
-  return p<PULSE_MIN ? PULSE_MIN : p>PULSE_MAX ? PULSE_MAX : p;
+  return p<c.lo ? c.lo : p>c.hi ? c.hi : p;
 }
+// The angle a leg is at when it gets pulse 'us' (used to turn an end into an angle for "test end").
+constexpr int degForPulse(Cal c, int us) { return c.dir*(us-c.center)*10/US_PER_10_DEG; }
 constexpr uint16_t ticksFor(int pulse) { return static_cast<uint16_t>((pulse*4096L+10000)/20000); }  // 50Hz
 
 // Poses: leg angles FL, FR, BL, BR; + = foot forward. Tail is centred in every pose.
@@ -121,13 +140,16 @@ constexpr float GRAVITY=9.81f, PAT_JOLT=3.0f, TURN_RATE=90.0f;
 constexpr uint32_t QUIET_AFTER_MOVE_MS=800, REACT_GAP_MS=2500, IDLE_SLEEP_MS=2UL*60UL*1000UL, TIP_MS=400;
 
 static_assert(validCal(0,defaultCal(0)) && validCal(TAIL,defaultCal(TAIL)), "defaults valid");
-static_assert(validCal(0,Cal{2100,1,-90,90}) && !validCal(0,Cal{500,1,-40,40}) && !validCal(0,Cal{2500,1,-40,40})
-  && !validCal(0,Cal{1500,2,-40,40}) && !validCal(TAIL,Cal{1500,1,-40,40}), "calibration checks");
+static_assert(validCal(0,Cal{2100,1,-90,90,500,2500}) && !validCal(0,Cal{450,1,-40,40,500,2500}) && validCal(0,Cal{2550,1,-40,40,400,2600})
+  && !validCal(0,Cal{1500,1,-40,40,300,2500}) && !validCal(0,Cal{1500,1,-40,40,1450,1550})
+  && !validCal(0,Cal{1500,2,-40,40,500,2500}) && !validCal(TAIL,Cal{1500,1,-40,40,500,2500}), "calibration checks");
 static_assert(pulseFor(defaultCal(0),0)==1500 && pulseFor(defaultCal(0),90)==1500+90*US_PER_10_DEG/10, "centred leg reaches 90");
-static_assert(pulseFor(Cal{1500,-1,-90,90},45)==1500-45*US_PER_10_DEG/10, "direction flips the pulse");
-static_assert(reachHigh(Cal{1875,1,-90,90})==56 && reachDeg(Cal{1875,1,-90,90},70)==56, "a leg calibrated at 1875us reaches only 56 deg forward");
-static_assert(reachHigh(Cal{2000,-1,-90,90})==90 && reachLow(Cal{2000,-1,-90,90})==-45, "direction -1 at 2000us: full forward, 45 back");
-static_assert(pulseFor(Cal{2400,1,-90,90},90)<=PULSE_MAX && pulseFor(Cal{600,1,-90,90},-90)>=PULSE_MIN, "pulse never leaves 500-2500us");
+static_assert(pulseFor(Cal{1500,-1,-90,90,500,2500},45)==1500-45*US_PER_10_DEG/10, "direction flips the pulse");
+static_assert(reachHigh(Cal{1875,1,-90,90,500,2500})==56 && reachDeg(Cal{1875,1,-90,90,500,2500},70)==56, "a leg calibrated at 1875us reaches only 56 deg forward");
+static_assert(reachHigh(Cal{2000,-1,-90,90,500,2500})==90 && reachLow(Cal{2000,-1,-90,90,500,2500})==-45, "direction -1 at 2000us: full forward, 45 back");
+static_assert(pulseFor(Cal{2400,1,-90,90,500,2500},90)<=2500 && pulseFor(Cal{600,1,-90,90,500,2500},-90)>=500, "pulse never leaves the ends");
+static_assert(reachLow(Cal{2100,-1,-90,90,500,2600})==-45 && reachLow(Cal{2100,-1,-90,90,500,2500})==-36, "wider ends give more reach");
+static_assert(degForPulse(Cal{1500,1,-90,90,500,2500},2500)==90 && degForPulse(Cal{1500,-1,-90,90,500,2500},2500)==-90, "end to angle");
 static_assert(ticksFor(1500)==307, "1500us at 50Hz");
 static_assert(tailWag(200)==lesson::DOG_TAIL_WAG_DEG && tailWag(WAG_MS)==0, "tail wag then rest");
 }

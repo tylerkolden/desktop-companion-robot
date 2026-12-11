@@ -4,6 +4,17 @@
 // Servo outputs are OFF at boot. Nothing moves until "motors on"; arming expires after 5 minutes.
 // Wiring: XIAO D4=SDA (GPIO6), D5=SCL (GPIO7). PCA9685 0x40 (legs 0 FL, 1 FR, 2 BL, 3 BR, tail 4),
 // SSD1306 0x3C/0x3D, MPU6050 0x68/0x69. Compiled only until tested on the robot.
+//
+// How the program is laid out (Arduino joins Dog.ino, then Web.ino, into one program):
+//   calibration  load/save each leg's numbers (see DogLogic.h for what they mean)
+//   face         draws the current mood's animation on the OLED
+//   motion       poses ramp every leg from where it is to the target; tricks animate on top of a
+//                base pose; the tail wags. tickMotion() runs every 20ms and writes all servos.
+//   moods        change the face and, when motors are on, run that mood's pose/trick/wag
+//   sensors      MPU6050 sample every 50ms -> tilt, heading, and pat/turn/tip-over reactions
+//   commands     the same words work in the USB monitor and from the phone page (/cmd)
+// Safety: outputs start full-off; nothing moves until 'motors on' (5-minute limit); 'stop' and
+// faults turn every output off; the phone page must check in every 4s or motors turn off.
 #include <Arduino.h>
 #include <Wire.h>
 #include <math.h>
@@ -57,6 +68,7 @@ void setEvent(const char *e) { strncpy(lastEvent,e,sizeof lastEvent-1); lastEven
 
 bool probe(uint8_t a) { Wire.beginTransmission(a); return Wire.endTransmission()==0; }
 
+// Full-off on all 16 PCA9685 outputs: servos get no pulse at all and go limp.
 bool allOff() {
   bool ok=true;
   if(driverReady) for(int ch=0;ch<16;ch++) if(driver.setPWM(ch,0,4096)!=0) ok=false;
@@ -64,6 +76,7 @@ bool allOff() {
   outputsLive=false;
   return ok;
 }
+// Emergency/normal stop: disarm, cancel every move and trick, outputs off, say why.
 void halt(const char *why) {
   armed=moving=wagging=wagAfterMove=false; pose=-1; trick=T_NONE;
   allOff();
@@ -71,6 +84,7 @@ void halt(const char *why) {
 }
 
 // ---------- calibration ----------
+// Read each channel's calibration from flash; anything invalid falls back to the default.
 void loadCal() {
   store.begin("dogcal",true);
   for(int ch=0;ch<CHANNELS;ch++) {
@@ -80,12 +94,15 @@ void loadCal() {
     snprintf(k,sizeof k,"d%d",ch); c.dir=store.getInt(k,c.dir);
     snprintf(k,sizeof k,"n%d",ch); c.minDeg=store.getInt(k,c.minDeg);
     snprintf(k,sizeof k,"x%d",ch); c.maxDeg=store.getInt(k,c.maxDeg);
+    snprintf(k,sizeof k,"a%d",ch); c.lo=store.getInt(k,c.lo);        // pulse ends (added 2026-12-10;
+    snprintf(k,sizeof k,"b%d",ch); c.hi=store.getInt(k,c.hi);        // older saves get 500/2500)
     // Earlier builds saved +/-40 for every leg; upgrade those to the new full default.
     if(ch!=TAIL && c.minDeg==-OLD_DEFAULT_LEG_DEG && c.maxDeg==OLD_DEFAULT_LEG_DEG) { c.minDeg=-DEFAULT_LEG_DEG; c.maxDeg=DEFAULT_LEG_DEG; }
     cal[ch]=validCal(ch,c) ? c : defaultCal(ch);
   }
   store.end();
 }
+// Write every channel's calibration to flash (survives power-off and new uploads).
 bool saveCal() {
   if(!store.begin("dogcal",false)) return false;
   for(int ch=0;ch<CHANNELS;ch++) {
@@ -94,6 +111,8 @@ bool saveCal() {
     snprintf(k,sizeof k,"d%d",ch); store.putInt(k,cal[ch].dir);
     snprintf(k,sizeof k,"n%d",ch); store.putInt(k,cal[ch].minDeg);
     snprintf(k,sizeof k,"x%d",ch); store.putInt(k,cal[ch].maxDeg);
+    snprintf(k,sizeof k,"a%d",ch); store.putInt(k,cal[ch].lo);
+    snprintf(k,sizeof k,"b%d",ch); store.putInt(k,cal[ch].hi);
   }
   store.end(); return true;
 }
@@ -104,8 +123,8 @@ const char *channelName(int ch) {
 void showCal() {
   Serial.println("Calibration (saved in flash; 'cal save' to keep changes):");
   for(int ch=0;ch<CHANNELS;ch++)
-    Serial.printf("  %d %-11s center %4dus  dir %+d  limits %+3d..%+3d deg  reach %+3d..%+3d deg\n",ch,channelName(ch),
-      cal[ch].center,cal[ch].dir,cal[ch].minDeg,cal[ch].maxDeg,reachLow(cal[ch]),reachHigh(cal[ch]));
+    Serial.printf("  %d %-11s center %4dus  dir %+d  ends %4d..%4dus  limits %+3d..%+3d deg  reach %+3d..%+3d deg\n",ch,channelName(ch),
+      cal[ch].center,cal[ch].dir,cal[ch].lo,cal[ch].hi,cal[ch].minDeg,cal[ch].maxDeg,reachLow(cal[ch]),reachHigh(cal[ch]));
   Serial.println("  reach = how far the leg can really go from its straight-down point (500-2500us pulses).");
 }
 
@@ -126,6 +145,7 @@ void animateFace(uint32_t now) {
 }
 
 // ---------- motion ----------
+// Send nowDeg[] to all five servos, converted through each channel's calibration.
 void writeServos() {
   if(!driverReady) return;
   for(int ch=0;ch<CHANNELS;ch++) {
@@ -133,6 +153,7 @@ void writeServos() {
   }
   outputsLive=true;
 }
+// Movement needs 'motors on' and a working servo driver.
 bool canMove(bool quiet=false) {
   if(!armed) { if(!quiet) Serial.println("Motors are off. Type 'motors on' first (face changes still work)."); setEvent("Motors are off. Press Motors on first."); return false; }
   if(!driverReady) { if(!quiet) Serial.println("Servo driver not ready. Type status."); return false; }
@@ -185,6 +206,7 @@ void trickFrame(uint32_t t) {
   if(trick==T_WALK) { const int a=int(WALK_SWING*sinf(ph/WALK_PERIOD_MS)); off[0]=a; off[3]=a; off[1]=-a; off[2]=-a; }
   for(int ch=0;ch<4;ch++) nowDeg[ch]=reachDeg(cal[ch],toDeg[ch]+int(env*off[ch]));
 }
+// Wag the tail a few times (the tail is channel 4).
 bool startWag(bool quiet=false) {
   if(!canMove(quiet)) return false;
   if(!outputsLive) { if(!quiet) Serial.println("Choose a pose first (stand), then wag."); return false; }
@@ -192,6 +214,8 @@ bool startWag(bool quiet=false) {
   if(!quiet) Serial.println("Wagging.");
   return true;
 }
+// Every 20ms: advance the current pose ramp, trick or wag and write the servos.
+// Also ends the 5-minute arming window.
 void tickMotion(uint32_t now) {
   if(armed && lesson::finished(now,armedAt,ARM_MS)) { halt("Motors off: the 5-minute arming ended. Type 'motors on' to continue."); return; }
   if(!armed || !lesson::finished(now,lastServo,20)) return;
@@ -218,6 +242,7 @@ void tickMotion(uint32_t now) {
 }
 
 // ---------- moods ----------
+// Change the face; if 'move' and motors are on, also run the mood's pose/trick/wag (DogLogic MOOD_PLAN).
 void setMood(int m, bool move, const char *reason) {
   mood=m; faceStarted=lastFrame=millis(); renderFace(0);
   sleeping=(m==SLEEPY);
@@ -241,6 +266,8 @@ void startImu(bool retry) {
   tipSince=0; tipped=false; lastReaction=millis();
   if(retry) { Serial.println("[OK] Motion sensor is back."); setEvent("Motion sensor is back."); }
 }
+// Read the MPU6050 once: acceleration (m/s2), rotation (deg/s), chip temperature.
+// Also updates tilt (from gravity) and heading (added-up gyro turning).
 bool sample() {
   if(!imuReady) return false;
   sensors_event_t a,g,t;
@@ -261,6 +288,8 @@ bool sample() {
   }
   return isfinite(ax)&&isfinite(ay)&&isfinite(az)&&isfinite(gx)&&isfinite(gy)&&isfinite(gz);
 }
+// Touch reactions from the motion sensor: tip-over stop, pat = happy, pick-up = surprised,
+// 2 minutes alone = sleepy. Pats and turns are ignored while the dog's own legs move.
 void react(uint32_t now) {
   if(!reactions || !imuReady) return;
   // Tip-over: gravity has left the sensor's Z axis (sensor assumed flat in the body). Always stops motors.
@@ -311,13 +340,15 @@ void help() {
   Serial.println("Poses : stand | sit | bow | lie | wag     Tricks: shake | scratch | pee | walk");
   Serial.println("Sensor: heading zero (sets the current direction as 0)");
   Serial.println("Info  : status | state | read | start (sensor rows 60s) | scan | cal");
-  Serial.println("Setup : reactions on|off | cal <ch> center <600-2400> | cal <ch> dir <1|-1>");
-  Serial.println("        cal <ch> limits <min> <max> | cal save | cal reset   (ch 0-3 legs, 4 tail)");
+  Serial.println("Setup : reactions on|off | cal <ch> center <us> | cal <ch> dir <1|-1>");
+  Serial.println("        cal <ch> ends <lo> <hi> (400-2600us) | cal <ch> limits <min> <max>");
+  Serial.println("        cal save | cal reset   (ch 0-3 legs, 4 tail)");
   Serial.println("Phone : wifi (hotspot name, password, address) | wifi new");
   Serial.println("stop turns every servo output off. It is not a power switch: unplug servo power to be sure.");
 }
 
 // ---------- commands ----------
+// One text command from USB or the phone. Words are split on spaces: op, then arguments.
 void command(char *cmd) {
   lastAttention=millis();
   char *tok[5]; int n=0;
@@ -369,8 +400,10 @@ void command(char *cmd) {
     if(n==4 && !strcmp(tok[2],"center")) c.center=atoi(tok[3]);
     else if(n==4 && !strcmp(tok[2],"dir")) c.dir=atoi(tok[3]);
     else if(n==5 && !strcmp(tok[2],"limits")) { c.minDeg=atoi(tok[3]); c.maxDeg=atoi(tok[4]); }
-    else { Serial.println("Use: cal <ch> center <us> | cal <ch> dir <1|-1> | cal <ch> limits <min> <max>"); return; }
-    if(!validCal(ch,c)) { Serial.printf("Rejected: center 600-2400, dir 1 or -1, limits within +/-%d and including 0.\n",hardDeg(ch)); return; }
+    else if(n==5 && !strcmp(tok[2],"ends")) { c.lo=atoi(tok[3]); c.hi=atoi(tok[4]); }
+    else { Serial.println("Use: cal <ch> center <us> | dir <1|-1> | ends <lo> <hi> | limits <min> <max>"); return; }
+    if(!validCal(ch,c)) { Serial.printf("Rejected: ends within %d-%dus and %dus apart, center between the ends, dir 1 or -1, limits within +/-%d and including 0.\n",
+      PULSE_HARD_MIN,PULSE_HARD_MAX,MIN_SPAN_US,hardDeg(ch)); return; }
     cal[ch]=c; showCal(); return;
   }
   Serial.println("Unknown command. Type help.");
