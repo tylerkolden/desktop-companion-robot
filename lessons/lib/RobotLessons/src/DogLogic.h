@@ -12,8 +12,9 @@ constexpr int CHANNELS=5;                 // 0 FL, 1 FR, 2 BL, 3 BR legs; 4 tail
 constexpr int TAIL=lesson::DOG_TAIL_CHANNEL;
 // Which PCA9685 connector each leg/tail is plugged into. Calibration stays with the LEG (0 FL,
 // 1 FR, 2 BL, 3 BR, 4 tail), so moving a plug only needs this table changed.
-// 2026-12-11: front left moved from connector 0 to connector 5 (connector 0 suspected faulty).
-constexpr uint8_t PCA_PIN[5]={5,1,2,3,4};
+// 2026-12-11: front left was tried on connector 5 and still did not move, so connector 0 is not the
+// fault (the servo or its cable is); it is back on connector 0. Connector 5 is a known-good spare.
+constexpr uint8_t PCA_PIN[5]={0,1,2,3,4};
 static_assert(TAIL==4 && lesson::DOG_LEGS==4, "legs 0-3, tail 4");
 
 // ===================== Calibration model (one per servo channel) =====================

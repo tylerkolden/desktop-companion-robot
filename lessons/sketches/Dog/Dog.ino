@@ -2,7 +2,7 @@
 // (shake, scratch, pee, walk) matching the Puppy V2 3D viewer, tail wag, tilt/roll/heading,
 // pat / pick-up / tip-over reactions from the MPU6050, per-leg calibration saved in flash.
 // Servo outputs are OFF at boot. Nothing moves until "motors on"; arming expires after 5 minutes.
-// Wiring: XIAO D4=SDA (GPIO6), D5=SCL (GPIO7). PCA9685 0x40 (connectors: FL 5, FR 1, BL 2, BR 3, tail 4; see PCA_PIN),
+// Wiring: XIAO D4=SDA (GPIO6), D5=SCL (GPIO7). PCA9685 0x40 (connectors: FL 0, FR 1, BL 2, BR 3, tail 4; see PCA_PIN),
 // SSD1306 0x3C/0x3D, MPU6050 0x68/0x69. Compiled only until tested on the robot.
 //
 // How the program is laid out (Arduino joins Dog.ino, then Web.ino, into one program):
