@@ -44,7 +44,7 @@ bool streaming=false; uint32_t streamStart=0, lastStream=0;
 uint32_t faceStarted=0, lastFrame=0; int shownFrame=-1;
 
 char line[64]; size_t used=0; bool overflow=false;
-char lastEvent[96]="";
+char lastEvent[160]="";
 extern bool armedByWeb;   // defined in Web.ino
 extern int swingCh;       // Web.ino calibration swing, cancelled by any pose
 void setEvent(const char *e) { strncpy(lastEvent,e,sizeof lastEvent-1); lastEvent[sizeof lastEvent-1]=0; }
@@ -242,7 +242,7 @@ void help() {
   Serial.println("Motors: motors on (5 min, then off by itself) | motors off | stop");
   Serial.println("Poses : stand | sit | bow | lie | wag");
   Serial.println("Info  : status | state | read | start (sensor rows 60s) | scan | cal");
-  Serial.println("Setup : reactions on|off | cal <ch> center <1000-2000> | cal <ch> dir <1|-1>");
+  Serial.println("Setup : reactions on|off | cal <ch> center <600-2400> | cal <ch> dir <1|-1>");
   Serial.println("        cal <ch> limits <min> <max> | cal save | cal reset   (ch 0-3 legs, 4 tail)");
   Serial.println("Phone : wifi (hotspot name, password, address) | wifi new");
   Serial.println("stop turns every servo output off. It is not a power switch: unplug servo power to be sure.");
@@ -295,7 +295,7 @@ void command(char *cmd) {
     else if(n==4 && !strcmp(tok[2],"dir")) c.dir=atoi(tok[3]);
     else if(n==5 && !strcmp(tok[2],"limits")) { c.minDeg=atoi(tok[3]); c.maxDeg=atoi(tok[4]); }
     else { Serial.println("Use: cal <ch> center <us> | cal <ch> dir <1|-1> | cal <ch> limits <min> <max>"); return; }
-    if(!validCal(ch,c)) { Serial.printf("Rejected: center 1000-2000, dir 1 or -1, limits within +/-%d and including 0.\n",hardDeg(ch)); return; }
+    if(!validCal(ch,c)) { Serial.printf("Rejected: center 600-2400, dir 1 or -1, limits within +/-%d and including 0.\n",hardDeg(ch)); return; }
     cal[ch]=c; showCal(); return;
   }
   Serial.println("Unknown command. Type help.");

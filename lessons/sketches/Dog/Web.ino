@@ -53,7 +53,7 @@ function calSet(ch,center,dir){calGet('/calset?ch='+ch+'&center='+center+'&dir='
 function drawCal(c){document.getElementById('msg').textContent=c.event||'';const box=document.getElementById('cal');box.innerHTML='';
 c.legs.forEach((l,ch)=>{const d=document.createElement('div');d.style.cssText='background:#1b2430;border-radius:12px;padding:10px;margin:8px 0';
 d.innerHTML='<b>'+LEGS[ch]+'</b> (connector '+ch+') &middot; straight down = <b id="v'+ch+'">'+l.center+'</b> us &middot; direction '+(l.dir>0?'+':'&minus;')+
-'<input type="range" min="1000" max="2000" step="5" value="'+l.center+'" style="width:100%;margin:10px 0" id="r'+ch+'">'+
+'<input type="range" min="600" max="2400" step="5" value="'+l.center+'" style="width:100%;margin:10px 0" id="r'+ch+'">'+
 '<div class="grid" style="padding:0;grid-template-columns:repeat(5,1fr)"><button id="m'+ch+'">&minus;10</button><button id="p'+ch+'">+10</button>'+
 '<button id="f'+ch+'">Flip</button><button id="s'+ch+'" style="grid-column:span 2">Swing forward</button></div>';box.appendChild(d);
 const r=d.querySelector('#r'+ch);r.oninput=()=>{d.querySelector('#v'+ch).textContent=r.value};r.onchange=()=>calSet(ch,r.value,l.dir);
@@ -90,7 +90,7 @@ void printWifi() {
 }
 void sendState() {
   sample();
-  char j[360];
+  char j[560];
   const unsigned long left=armed ? (ARM_MS-lesson::elapsed(millis(),armedAt))/1000 : 0;
   snprintf(j,sizeof j,"{\"mood\":\"%s\",\"pose\":\"%s\",\"armed\":%s,\"left\":%lu,\"moving\":%s,\"ax\":%.1f,\"ay\":%.1f,\"az\":%.1f,\"temp\":%.1f,"
     "\"imu\":%s,\"oled\":%s,\"pca\":%s,\"event\":\"%s\"}",
@@ -152,9 +152,10 @@ void webBegin() {
     const int ch=web.arg("ch").toInt();
     if(ch<0 || ch>3 || !web.hasArg("ch")) { setEvent("Pick leg 0-3."); sendCal(); return; }
     Cal c=cal[ch]; c.center=web.arg("center").toInt(); c.dir=web.arg("dir").toInt();
-    if(!validCal(ch,c)) { setEvent("Rejected: straight-down point must be 1000-2000us."); sendCal(); return; }
+    if(!validCal(ch,c)) { setEvent("Rejected: straight-down point must be 600-2400us."); sendCal(); return; }
     cal[ch]=c; calHold();
-    char e[96]; snprintf(e,sizeof e,"%s: straight down %dus, direction %+d (not saved yet)%s",channelName(ch),c.center,c.dir,
+    const bool edge=c.center<1100 || c.center>1900;
+    char e[160]; snprintf(e,sizeof e,"%s: straight down %dus, direction %+d (not saved yet)%s%s",channelName(ch),c.center,c.dir,edge ? ". Near the end: less swing on one side" : "",
       armed && outputsLive ? "" : ". Motors on + stand to see it");
     setEvent(e); sendCal();
   });

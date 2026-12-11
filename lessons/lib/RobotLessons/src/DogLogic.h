@@ -17,12 +17,15 @@ constexpr int HARD_LEG_DEG=90, HARD_TAIL_DEG=lesson::DOG_TAIL_MAX_DEG;
 constexpr int DEFAULT_LEG_DEG=lesson::DOG_MAX_DEG, DEFAULT_TAIL_DEG=lesson::DOG_TAIL_MAX_DEG;
 
 struct Cal { int center; int dir; int minDeg; int maxDeg; };
+// Straight-down point range. Widened 2026-12-10 because back-right calibrated at the old 2000us end.
+// Near the ends a leg has less room on one side: pulses are still clamped to 500-2500us.
+constexpr int CENTER_MIN=600, CENTER_MAX=2400;
 constexpr Cal defaultCal(int ch) {
   return ch==TAIL ? Cal{1500,1,-DEFAULT_TAIL_DEG,DEFAULT_TAIL_DEG} : Cal{1500,1,-DEFAULT_LEG_DEG,DEFAULT_LEG_DEG};
 }
 constexpr int hardDeg(int ch) { return ch==TAIL ? HARD_TAIL_DEG : HARD_LEG_DEG; }
 constexpr bool validCal(int ch, Cal c) {
-  return c.center>=1000 && c.center<=2000 && (c.dir==1 || c.dir==-1)
+  return c.center>=CENTER_MIN && c.center<=CENTER_MAX && (c.dir==1 || c.dir==-1)
     && c.minDeg<=0 && c.maxDeg>=0 && c.minDeg>=-hardDeg(ch) && c.maxDeg<=hardDeg(ch);
 }
 constexpr int clampDeg(Cal c, int deg) { return deg<c.minDeg ? c.minDeg : deg>c.maxDeg ? c.maxDeg : deg; }
@@ -83,7 +86,7 @@ constexpr float GRAVITY=9.81f, PAT_JOLT=3.0f, TURN_RATE=90.0f;
 constexpr uint32_t QUIET_AFTER_MOVE_MS=800, REACT_GAP_MS=2500, IDLE_SLEEP_MS=2UL*60UL*1000UL, TIP_MS=400;
 
 static_assert(validCal(0,defaultCal(0)) && validCal(TAIL,defaultCal(TAIL)), "defaults valid");
-static_assert(!validCal(0,Cal{900,1,-40,40}) && !validCal(0,Cal{1500,2,-40,40}) && !validCal(TAIL,Cal{1500,1,-40,40}), "bad cal rejected");
+static_assert(validCal(0,Cal{2100,1,-40,40}) && !validCal(0,Cal{500,1,-40,40}) && !validCal(0,Cal{2500,1,-40,40}) && !validCal(0,Cal{1500,2,-40,40}) && !validCal(TAIL,Cal{1500,1,-40,40}), "bad cal rejected");
 static_assert(pulseFor(defaultCal(0),0)==1500 && pulseFor(defaultCal(0),90)==1500+40*US_PER_10_DEG/10, "default limits clamp to 40 deg");
 static_assert(pulseFor(Cal{1500,-1,-45,45},45)==1500-45*US_PER_10_DEG/10, "direction flips the pulse");
 static_assert(pulseFor(Cal{2000,1,-90,90},90)==PULSE_MAX, "pulse never leaves 500-2500us");
