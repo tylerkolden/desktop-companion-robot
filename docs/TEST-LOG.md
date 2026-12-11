@@ -249,3 +249,8 @@ Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new p
 
 - Uploaded Dog with the 600-2400us straight-down range (commit 995913f). Saved calibration survived the upload (1720/-1, 1355/+1, 1875/+1, 2000/-1).
 - After boot, the MPU6050 did not answer (scan found only 0x3C and 0x40). The owner reseated its wires; the next scan found 0x68 again. The sensor stays "not ready" until a restart, so the next build retries sensor setup every 2 seconds while it is missing.
+
+## 2026-12-10: 3D-model poses, tricks and live 3D page uploaded (commit e88c9e9)
+
+- Upload OK on COM3 with servo power unplugged. Boot status: MPU6050, OLED and PCA9685 all OK, motors off. Saved +/-40 limits were upgraded to +/-90 on load.
+- Owner's recalibrated values: FL 1800/-1 (reach -63..+90), FR 1355/+1 (-77..+90), BL 1910/+1 (-90..+53), BR 2100/-1 (-36..+90). Sit is limited to +53 on both back legs by back-left. Poses, tricks and the 3D page are not yet observed on the robot.
