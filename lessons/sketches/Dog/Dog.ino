@@ -1,4 +1,5 @@
-// Dog: the whole robot in one program. Moods (faces), poses (stand, sit, bow, lie), tail wag,
+// Dog: the whole robot in one program. Moods (faces), poses (stand, sit, bow, lie), tricks
+// (shake, scratch, pee, walk) matching the Puppy V2 3D viewer, tail wag, tilt/roll/heading,
 // pat / pick-up / tip-over reactions from the MPU6050, per-leg calibration saved in flash.
 // Servo outputs are OFF at boot. Nothing moves until "motors on"; arming expires after 5 minutes.
 // Wiring: XIAO D4=SDA (GPIO6), D5=SCL (GPIO7). PCA9685 0x40 (legs 0 FL, 1 FR, 2 BL, 3 BR, tail 4),
@@ -33,11 +34,15 @@ uint32_t moveStart=0, moveMs=0; bool moving=false;
 bool wagging=false, wagAfterMove=false; uint32_t wagStart=0;
 uint32_t lastServo=0, lastMotionEnd=0;
 int pose=-1;
+int trick=T_NONE; uint32_t trickStart=0; bool trickWaits=false;
 
 // Behaviour state
 int mood=AWAKE; bool reactions=true;
 uint32_t lastAttention=0, lastReaction=0, tipSince=0; bool tipped=false, sleeping=false;
 float ax=0,ay=0,az=0,gx=0,gy=0,gz=0,temp=0; uint32_t lastSample=0, lastHealth=0;
+// Orientation: tiltX/tiltY from gravity (degrees, smoothed). Heading is the gyro's vertical
+// rate added up over time: there is no compass, so it drifts and is relative to 'heading zero'.
+float tiltX=0, tiltY=0, heading=0, gzBias=0; uint32_t lastOrient=0;
 bool streaming=false; uint32_t streamStart=0, lastStream=0;
 
 // Face animation
@@ -47,6 +52,7 @@ char line[64]; size_t used=0; bool overflow=false;
 char lastEvent[160]="";
 extern bool armedByWeb;   // defined in Web.ino
 extern int swingCh;       // Web.ino calibration swing, cancelled by any pose
+void webBegin(); void webTick(uint32_t now); bool wifiCommand(int n, char **tok);   // Web.ino
 void setEvent(const char *e) { strncpy(lastEvent,e,sizeof lastEvent-1); lastEvent[sizeof lastEvent-1]=0; }
 
 bool probe(uint8_t a) { Wire.beginTransmission(a); return Wire.endTransmission()==0; }
@@ -59,7 +65,7 @@ bool allOff() {
   return ok;
 }
 void halt(const char *why) {
-  armed=moving=wagging=wagAfterMove=false; pose=-1;
+  armed=moving=wagging=wagAfterMove=false; pose=-1; trick=T_NONE;
   allOff();
   if(why) { Serial.println(why); setEvent(why); }
 }
@@ -74,6 +80,8 @@ void loadCal() {
     snprintf(k,sizeof k,"d%d",ch); c.dir=store.getInt(k,c.dir);
     snprintf(k,sizeof k,"n%d",ch); c.minDeg=store.getInt(k,c.minDeg);
     snprintf(k,sizeof k,"x%d",ch); c.maxDeg=store.getInt(k,c.maxDeg);
+    // Earlier builds saved +/-40 for every leg; upgrade those to the new full default.
+    if(ch!=TAIL && c.minDeg==-OLD_DEFAULT_LEG_DEG && c.maxDeg==OLD_DEFAULT_LEG_DEG) { c.minDeg=-DEFAULT_LEG_DEG; c.maxDeg=DEFAULT_LEG_DEG; }
     cal[ch]=validCal(ch,c) ? c : defaultCal(ch);
   }
   store.end();
@@ -96,9 +104,9 @@ const char *channelName(int ch) {
 void showCal() {
   Serial.println("Calibration (saved in flash; 'cal save' to keep changes):");
   for(int ch=0;ch<CHANNELS;ch++)
-    Serial.printf("  %d %-11s center %4dus  dir %+d  limits %+3d..%+3d deg\n",ch,channelName(ch),
-      cal[ch].center,cal[ch].dir,cal[ch].minDeg,cal[ch].maxDeg);
-  Serial.printf("  lie down: %s\n",poseFits(cal,LIE) ? "allowed" : "blocked until all 4 legs allow +90 deg");
+    Serial.printf("  %d %-11s center %4dus  dir %+d  limits %+3d..%+3d deg  reach %+3d..%+3d deg\n",ch,channelName(ch),
+      cal[ch].center,cal[ch].dir,cal[ch].minDeg,cal[ch].maxDeg,reachLow(cal[ch]),reachHigh(cal[ch]));
+  Serial.println("  reach = how far the leg can really go from its straight-down point (500-2500us pulses).");
 }
 
 // ---------- face ----------
@@ -130,20 +138,52 @@ bool canMove(bool quiet=false) {
   if(!driverReady) { if(!quiet) Serial.println("Servo driver not ready. Type status."); return false; }
   return true;
 }
+// Leg targets for a pose. Each leg is clamped to what it can reach; left and right legs of a
+// pair are then matched to the smaller angle so the dog stays level. Returns true if clamped.
+bool legTargets(const int *want, int *out) {
+  bool clamped=false;
+  for(int ch=0;ch<4;ch++) { out[ch]=reachDeg(cal[ch],want[ch]); if(out[ch]!=want[ch]) clamped=true; }
+  for(int a=0;a<4;a+=2) {
+    const int l=out[a], r=out[a+1];
+    if(want[a]==want[a+1] && l!=r) { const int m=abs(l)<abs(r) ? l : r; out[a]=out[a+1]=m; }
+  }
+  return clamped;
+}
 bool goPose(int p, bool quiet=false) {
   if(!canMove(quiet)) return false;
-  if(p==LIE && !poseFits(cal,LIE)) {
-    if(!quiet) Serial.println("Lie down is blocked until each leg is measured and allowed to +90 deg. Sitting instead.");
-    setEvent("Lie down needs each leg measured first; sitting instead.");
-    p=SIT;
-  }
-  if(!poseFits(cal,p)) { if(!quiet) Serial.printf("Pose %s is outside a leg's limits; not moving.\n",poseName(p)); return false; }
-  for(int ch=0;ch<CHANNELS;ch++) { fromDeg[ch]=nowDeg[ch]; toDeg[ch]=ch<4 ? POSE_DEG[p][ch] : 0; }
+  int tgt[4]; const bool clamped=legTargets(POSE_DEG[p],tgt);
+  for(int ch=0;ch<CHANNELS;ch++) { fromDeg[ch]=nowDeg[ch]; toDeg[ch]=ch<4 ? tgt[ch] : 0; }
   // First move after arming: positions are unknown, so the servos go there at their own speed.
   moveMs=outputsLive ? (p==LIE ? LIE_RAMP_MS : POSE_RAMP_MS) : 0;
-  moveStart=millis(); moving=true; wagging=wagAfterMove=false; swingCh=-1; pose=p;
-  Serial.printf("Pose: %s%s\n",poseName(p),outputsLive ? "" : " (first move: servos jump to it)");
+  moveStart=millis(); moving=true; wagging=wagAfterMove=false; swingCh=-1; pose=p; trick=T_NONE;
+  Serial.printf("Pose: %s%s%s\n",poseName(p),outputsLive ? "" : " (first move: servos jump to it)",clamped ? " - a leg can't reach the full angle" : "");
+  if(clamped) {
+    char e[120]; snprintf(e,sizeof e,"%s: legs at %d/%d/%d/%d deg (a leg can't reach the full angle).",poseName(p),tgt[0],tgt[1],tgt[2],tgt[3]);
+    setEvent(e);
+  }
   return true;
+}
+bool startTrick(int t, bool quiet=false) {
+  if(t<=T_NONE || t>=TRICK_COUNT) return false;
+  if(!goPose(TRICK_PLAN[t].base,quiet)) return false;
+  trick=t; trickWaits=true;   // starts when the base pose is reached
+  Serial.printf("Trick: %s\n",trickName(t));
+  char e[80]; snprintf(e,sizeof e,"Trick %s (untested on the real dog: watch it).",trickName(t)); setEvent(e);
+  return true;
+}
+// One trick frame: legs = base pose + an offset that fades in and out over TRICK_RAMP_MS.
+void trickFrame(uint32_t t) {
+  const uint32_t dur=TRICK_PLAN[trick].ms;
+  float env=1;
+  if(t<TRICK_RAMP_MS) env=float(t)/TRICK_RAMP_MS;
+  if(t+TRICK_RAMP_MS>dur) env=t>=dur ? 0 : float(dur-t)/TRICK_RAMP_MS;
+  int off[4]={0,0,0,0};
+  const float ph=2*PI*t;
+  if(trick==T_SHAKE) off[0]=SHAKE_LIFT+int(SHAKE_WAVE*sinf(ph/SHAKE_PERIOD_MS));
+  if(trick==T_SCRATCH) off[2]=SCRATCH_LIFT-toDeg[2]+int(SCRATCH_KICK*sinf(ph/SCRATCH_PERIOD_MS));
+  if(trick==T_PEE) off[2]=PEE_LIFT-toDeg[2];
+  if(trick==T_WALK) { const int a=int(WALK_SWING*sinf(ph/WALK_PERIOD_MS)); off[0]=a; off[3]=a; off[1]=-a; off[2]=-a; }
+  for(int ch=0;ch<4;ch++) nowDeg[ch]=reachDeg(cal[ch],toDeg[ch]+int(env*off[ch]));
 }
 bool startWag(bool quiet=false) {
   if(!canMove(quiet)) return false;
@@ -160,7 +200,12 @@ void tickMotion(uint32_t now) {
   if(moving) {
     const uint32_t age=lesson::elapsed(now,moveStart);
     for(int ch=0;ch<CHANNELS;ch++) nowDeg[ch]= age>=moveMs ? toDeg[ch] : ramp(fromDeg[ch],toDeg[ch],age,moveMs);
-    if(age>=moveMs) { moving=false; if(wagAfterMove) { wagAfterMove=false; wagging=true; wagStart=now; } }
+    if(age>=moveMs) { moving=false; if(wagAfterMove) { wagAfterMove=false; wagging=true; wagStart=now; } if(trickWaits) { trickWaits=false; trickStart=now; } }
+    active=true;
+  } else if(trick!=T_NONE && !trickWaits) {
+    const uint32_t t=lesson::elapsed(now,trickStart);
+    trickFrame(t);
+    if(t>=TRICK_PLAN[trick].ms) { trick=T_NONE; setEvent("Trick done."); }
     active=true;
   }
   if(wagging) {
@@ -179,7 +224,8 @@ void setMood(int m, bool move, const char *reason) {
   Serial.printf("Mood: %s%s%s\n",faceName(m),reason ? " - " : "",reason ? reason : "");
   char e[96]; snprintf(e,sizeof e,"Mood %s%s%s",faceName(m),reason ? ": " : "",reason ? reason : ""); setEvent(e);
   if(move && armed) {
-    if(MOOD_PLAN[m].pose>=0) goPose(MOOD_PLAN[m].pose,true);
+    if(MOOD_PLAN[m].trick!=T_NONE) startTrick(MOOD_PLAN[m].trick,true);
+    else if(MOOD_PLAN[m].pose>=0) goPose(MOOD_PLAN[m].pose,true);
     if(MOOD_PLAN[m].wag) { if(moving) wagAfterMove=true; else if(outputsLive) { wagging=true; wagStart=millis(); } }
   }
 }
@@ -202,6 +248,17 @@ bool sample() {
   ax=a.acceleration.x; ay=a.acceleration.y; az=a.acceleration.z;
   gx=lesson::degreesPerSecond(g.gyro.x); gy=lesson::degreesPerSecond(g.gyro.y); gz=lesson::degreesPerSecond(g.gyro.z);
   temp=t.temperature;
+  if(isfinite(ax)&&isfinite(ay)&&isfinite(az)&&isfinite(gz)) {
+    const uint32_t now=millis(); const float dt=lastOrient ? lesson::elapsed(now,lastOrient)/1000.0f : 0; lastOrient=now;
+    // The sensor reads about -9.8 on Z when the dog is upright (its Z axis points down).
+    const float x=atan2f(ax,-az)*180/PI, y=atan2f(ay,-az)*180/PI;
+    tiltX+=0.25f*(x-tiltX); tiltY+=0.25f*(y-tiltY);
+    const bool still=fabsf(gz-gzBias)<2.0f && !moving && trick==T_NONE;
+    if(still) gzBias+=0.02f*(gz-gzBias);                 // learn the gyro's resting offset
+    const float rate=gz-gzBias;
+    if(fabsf(rate)>1.0f && dt<0.5f) heading-=rate*dt;    // minus: Z points down, so this is turning left/right
+    while(heading>180) heading-=360; while(heading<-180) heading+=360;
+  }
   return isfinite(ax)&&isfinite(ay)&&isfinite(az)&&isfinite(gx)&&isfinite(gy)&&isfinite(gz);
 }
 void react(uint32_t now) {
@@ -216,7 +273,7 @@ void react(uint32_t now) {
     lastAttention=lastReaction=now; return;
   }
   // The dog's own servos shake the sensor: ignore pats and turns while moving and just after.
-  if(moving || wagging || !lesson::finished(now,lastMotionEnd,QUIET_AFTER_MOVE_MS)) return;
+  if(moving || wagging || trick!=T_NONE || !lesson::finished(now,lastMotionEnd,QUIET_AFTER_MOVE_MS)) return;
   if(!lesson::finished(now,lastReaction,REACT_GAP_MS)) return;
   const float jolt=fabsf(sqrtf(ax*ax+ay*ay+az*az)-GRAVITY);
   const float turn=fmaxf(fmaxf(fabsf(gx),fabsf(gy)),fabsf(gz));
@@ -231,7 +288,8 @@ void status() {
   Serial.printf("%s MPU6050 at 0x%02X\n",imuReady ? "[OK]" : "[X]",imuAddress ? imuAddress : 0x68);
   Serial.printf("%s OLED at 0x%02X\n",displayReady ? "[OK]" : "[X]",displayAddress ? displayAddress : 0x3C);
   Serial.printf("%s PCA9685 at 0x40\n",driverReady ? "[OK]" : "[X]");
-  Serial.printf("Mood: %s | pose: %s | reactions: %s\n",faceName(mood),poseName(pose),reactions ? "on" : "off");
+  Serial.printf("Mood: %s | pose: %s | trick: %s | reactions: %s\n",faceName(mood),poseName(pose),trickName(trick),reactions ? "on" : "off");
+  Serial.printf("Tilt X %.0f deg, tilt Y %.0f deg, heading %.0f deg (relative; drifts)\n",tiltX,tiltY,heading);
   if(armed) Serial.printf("Motors: ON, %lu s left | moving: %s | wagging: %s\n",
     static_cast<unsigned long>((ARM_MS-lesson::elapsed(millis(),armedAt))/1000),moving ? "yes" : "no",wagging ? "yes" : "no");
   else Serial.println("Motors: OFF (all outputs full-off)");
@@ -250,7 +308,8 @@ void help() {
   Serial.println("Moods : awake | happy | sleepy | curious | surprised | cool | cheeky");
   Serial.println("        (face always changes; the body follows only while motors are on)");
   Serial.println("Motors: motors on (5 min, then off by itself) | motors off | stop");
-  Serial.println("Poses : stand | sit | bow | lie | wag");
+  Serial.println("Poses : stand | sit | bow | lie | wag     Tricks: shake | scratch | pee | walk");
+  Serial.println("Sensor: heading zero (sets the current direction as 0)");
   Serial.println("Info  : status | state | read | start (sensor rows 60s) | scan | cal");
   Serial.println("Setup : reactions on|off | cal <ch> center <600-2400> | cal <ch> dir <1|-1>");
   Serial.println("        cal <ch> limits <min> <max> | cal save | cal reset   (ch 0-3 legs, 4 tail)");
@@ -290,7 +349,13 @@ void command(char *cmd) {
   if(!strcmp(op,"sit")) { goPose(SIT); return; }
   if(!strcmp(op,"bow")) { goPose(BOW); return; }
   if(!strcmp(op,"lie")) { goPose(LIE); return; }
+  if(!strcmp(op,"lean")) { goPose(LEAN); return; }
   if(!strcmp(op,"wag")) { startWag(); return; }
+  if(!strcmp(op,"shake")) { startTrick(T_SHAKE); return; }
+  if(!strcmp(op,"scratch")) { startTrick(T_SCRATCH); return; }
+  if(!strcmp(op,"pee")) { startTrick(T_PEE); return; }
+  if(!strcmp(op,"walk")) { startTrick(T_WALK); return; }
+  if(!strcmp(op,"heading") && n==2 && !strcmp(tok[1],"zero")) { heading=0; setEvent("Heading set to 0."); Serial.println("Heading set to 0."); return; }
   const char *moods[MOOD_COUNT]={"awake","happy","sleepy","curious","surprised","cool","cheeky"};
   for(int m=0;m<MOOD_COUNT;m++) if(!strcmp(op,moods[m]) || (m==SLEEPY && !strcmp(op,"sleep"))) { setMood(m,true,nullptr); return; }
   if(!strcmp(op,"cal")) {

@@ -1,5 +1,13 @@
 # Changelog
 
+## Dog program: 3D-model parity and live 3D phone page — 2026-12-10
+
+- Poses now match the Puppy V2 3D viewer: sit back legs +70, play bow front legs -60, lie flat all +90. Added the viewer's tricks: shake hands, sit and scratch, pee, walk (tummy rub left out: the dog can't roll itself over). Moods map to these actions.
+- Design change: leg limits default to +/-90 (the CAD range) instead of +/-40, and lie is no longer blocked. Limits saved as +/-40 by earlier builds are upgraded on load. Each leg is clamped to what its straight-down point can reach in 500-2500us, and left/right legs are matched. Not tested on the robot yet.
+- Pose moves take 0.6 s (lie 0.9 s) instead of 1.5 s.
+- Motion sensor: tilt from gravity and a relative heading from the gyro (drifts; `heading zero`).
+- Phone page: a live 3D dog drawn without any library (the hotspot has no internet) that shows sensor tilt/heading, the commanded leg angles and the actual OLED face; calibration collapsed by default with Swing back and per-leg reach; touch reactions explained.
+
 ## Checkpoint 6 (in progress): dog body and electronics deck — 2026-11-27
 
 - Added the Dog program (`lessons/sketches/Dog`, logic in `DogLogic.h`, phone page in `Web.ino`): RobotDog hotspot with a phone control page (password generated on the board, never in git; phone-armed motors stop if the page stops checking in for 4 s), seven moods on the OLED, stand/sit/bow/lie poses for legs on PCA 0-3, tail wag on 4, pat/pick-up/tip-over/idle reactions from the MPU6050, per-channel center/direction/limits saved in flash, motors armed only by `motors on` for 5 minutes, outputs off at boot. Lie down blocked until limits are measured. Compiled only.
