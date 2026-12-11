@@ -234,3 +234,13 @@ Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new p
 - `cal`: defaults (center 1500us, dir +1, legs -40..+40, tail -30..+30); lie down blocked as designed.
 - `state`: AZ -9.61 m/s2, chip 25.9 C. `happy` changed the mood; `stand` with motors off was refused as designed.
 - The PC's Wi-Fi list did not show RobotDog right after boot (cached list or antenna; check from a phone). No servo moved.
+
+## 2026-12-10: four-leg calibration on the phone page (owner)
+
+- Owner calibrated all four legs on the Dog phone page (screenshot, 22:13 local) and saved:
+  - 0 front-left: straight down 1720us, direction -1
+  - 1 front-right: straight down 1355us, direction +1
+  - 2 back-left: straight down 1875us, direction +1
+  - 3 back-right: straight down 2000us, direction -1
+- Back-right sits at the slider's 2000us maximum, so its true straight-down point may be beyond 2000us (not yet checked).
+- Limits unchanged (-40..+40 deg); lie down still blocked. Pose behaviour after calibration not yet reported.
