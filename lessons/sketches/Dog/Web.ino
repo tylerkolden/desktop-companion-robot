@@ -58,6 +58,7 @@ Pats and turns are ignored while the legs are moving. Turn reactions <b>off</b> 
 2. For each leg: slide or tap &minus;/+ until the leg points <b>straight down</b>.<br>
 3. Press <b>Swing fwd</b>: the foot should go toward the head. If it goes toward the tail, press <b>Flip</b>.<br>
 4. Press <b>Swing back</b>: the foot should go toward the tail.<br>
+&bull; <b>Full sweep</b> moves the leg as far back as it can, then as far forward, in 4 seconds. Legs in the air only; press STOP if it hits anything.<br>
 5. Press <b>Save calibration</b>. Saved values survive power-off.<br>
 <b>Reach</b> is how far each leg can turn. Under 70 forward means sit and lie can't go all the way: move that leg one notch on the servo so straight down lands nearer 1500.</div>
 <div id="cal"></div>
@@ -75,11 +76,12 @@ d.innerHTML='<b>'+LEGS[ch]+'</b> (connector '+ch+') &middot; straight down = <b 
 '<br><small style="color:'+(l.hi<70?'#ffd54f':'#9ab')+'">reach '+l.lo+'&deg; back to +'+l.hi+'&deg; forward</small>'+
 '<input type="range" min="600" max="2400" step="5" value="'+l.center+'" style="width:100%;margin:10px 0" id="r'+ch+'">'+
 '<div class="grid" style="padding:0;grid-template-columns:repeat(5,1fr)"><button id="m'+ch+'">&minus;10</button><button id="p'+ch+'">+10</button>'+
-'<button id="f'+ch+'">Flip</button><button id="s'+ch+'">Swing fwd</button><button id="b'+ch+'">Swing back</button></div>';box.appendChild(d);
+'<button id="f'+ch+'">Flip</button><button id="s'+ch+'">Swing fwd</button><button id="b'+ch+'">Swing back</button></div>'+
+'<button id="w'+ch+'" style="width:100%;margin-top:8px">Full sweep (all the way back, then all the way forward)</button>';box.appendChild(d);
 const r=d.querySelector('#r'+ch);r.oninput=()=>{d.querySelector('#v'+ch).textContent=r.value};r.onchange=()=>calSet(ch,r.value,l.dir);
 d.querySelector('#m'+ch).onclick=()=>calSet(ch,l.center-10,l.dir);d.querySelector('#p'+ch).onclick=()=>calSet(ch,l.center+10,l.dir);
 d.querySelector('#f'+ch).onclick=()=>calSet(ch,l.center,-l.dir);d.querySelector('#s'+ch).onclick=()=>calGet('/calswing?ch='+ch);
-d.querySelector('#b'+ch).onclick=()=>calGet('/calswing?back=1&ch='+ch)})}
+d.querySelector('#b'+ch).onclick=()=>calGet('/calswing?back=1&ch='+ch);d.querySelector('#w'+ch).onclick=()=>calGet('/calswing?full=1&ch='+ch)})}
 calGet('/cal');
 </script>
 <script>
@@ -174,7 +176,7 @@ void sendState() {
   web.send(200,"application/json",j);
 }
 // ---------- calibration from the phone ----------
-int swingCh=-1, swingDeg=20; uint32_t swingStart=0, lastSwingWrite=0;
+int swingCh=-1, swingDeg=20; bool swingFull=false; uint32_t swingStart=0, lastSwingWrite=0;
 void sendCal() {
   char j[520]; int n=snprintf(j,sizeof j,"{\"legs\":[");
   for(int ch=0;ch<4;ch++) n+=snprintf(j+n,sizeof j-n,"%s{\"center\":%d,\"dir\":%d,\"lo\":%d,\"hi\":%d}",ch ? "," : "",cal[ch].center,cal[ch].dir,reachLow(cal[ch]),reachHigh(cal[ch]));
@@ -194,6 +196,13 @@ void swingTick(uint32_t now) {   // one leg: 0 -> +/-20 deg (0.5s) -> hold 1s ->
   if(!lesson::finished(now,lastSwingWrite,20)) return;
   lastSwingWrite=now;
   const uint32_t a=lesson::elapsed(now,swingStart);
+  if(swingFull) {   // full sweep: 0 -> furthest back (0.8s) -> furthest forward (1.6s) -> 0 (0.8s), short holds at the ends
+    const int lo=reachLow(cal[swingCh]), hi=reachHigh(cal[swingCh]);
+    nowDeg[swingCh]= a<800 ? ramp(0,lo,a,800) : a<1200 ? lo : a<2800 ? ramp(lo,hi,a-1200,1600) : a<3200 ? hi : a<4000 ? ramp(hi,0,a-3200,800) : 0;
+    writeServos(); lastMotionEnd=now;
+    if(a>=4000) swingCh=-1;
+    return;
+  }
   nowDeg[swingCh]= a<500 ? ramp(0,swingDeg,a,500) : a<1500 ? swingDeg : a<2000 ? ramp(swingDeg,0,a-1500,500) : 0;
   writeServos(); lastMotionEnd=now;
   if(a>=2000) swingCh=-1;
@@ -246,10 +255,12 @@ void webBegin() {
     else if(!armed || !outputsLive) setEvent("Press Motors on, then stand, before Swing forward.");
     else if(moving || wagging || trick!=T_NONE || swingCh>=0) setEvent("Wait for the current move to finish.");
     else {
-      const bool back=web.hasArg("back"); swingDeg=back ? -20 : 20;
+      const bool back=web.hasArg("back"); swingDeg=back ? -20 : 20; swingFull=web.hasArg("full");
       for(int i=0;i<CHANNELS;i++) nowDeg[i]=0;
       swingCh=ch; swingStart=millis(); char e[96];
-      snprintf(e,sizeof e,"%s swings 20 degrees: the foot should go toward the %s.",channelName(ch),back ? "tail" : "head"); setEvent(e);
+      if(swingFull) snprintf(e,sizeof e,"%s full sweep: %d deg back to +%d deg forward, 4 seconds.",channelName(ch),reachLow(cal[ch]),reachHigh(cal[ch]));
+      else snprintf(e,sizeof e,"%s swings 20 degrees: the foot should go toward the %s.",channelName(ch),back ? "tail" : "head");
+      setEvent(e);
     }
     sendCal();
   });
