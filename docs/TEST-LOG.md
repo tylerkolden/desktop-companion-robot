@@ -216,3 +216,50 @@ Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new p
 
 - Owner printed stand V1 and photographed it with Leg V6 on the servo: the mount "slides all around" in the slot and leans at a bad angle. Supply idle at 5.00V, 0.003A.
 - Stand V2: 6.0mm slot, 4mm walls, two tapered end wedges (0.8 to 3.8mm) to clamp plates of unknown thickness. Mesh checks pass. Not printed.
+
+## 2026-12-08: I2C bus and Integration on the bench (servo power unplugged)
+
+- Board: XIAO ESP32C3 on COM3 (`ESP32 Family Device`). Servo power confirmed unplugged by the owner before each serial session.
+- Scanner (labelled version): 0x3C, 0x40 and 0x68 acknowledged (owner screenshot). No magnetometer or barometer address seen.
+- Display: owner saw faces on the OLED and changed them from the monitor (`sleep` worked).
+- Accelerometer, sensor lying still: X 0.08 to 0.10, Y 0.23 to 0.25, Z -9.60 to -9.64 m/s2 (three reads). Z is negative, so the sensor's +Z pointed down as it sat.
+- Integration: MPU6050, OLED and PCA9685 all `[OK]`; fresh scan 0x3C/0x40/0x68; `outputs` showed all 16 channels full-off; one row AX 0.01 AY 0.31 AZ -9.59, GX -2.87 GY 1.76 GZ -0.74 deg/s, chip 25.78 C. No servo moved (no servo power).
+- Dog program: compiled with all static checks (438,048 bytes flash, 33%). Not yet run on the board.
+
+## 2026-12-09: Dog program on the board (servo power unplugged)
+
+- Uploaded Dog (commit bcf558b) to COM3 after the owner confirmed servo power unplugged.
+- `status`: MPU6050 0x68, OLED 0x3C and PCA9685 0x40 all `[OK]`; motors OFF (all outputs full-off).
+- `wifi`: hotspot `RobotDog` started on the board (password generated on the board; not recorded here).
+- `cal`: defaults (center 1500us, dir +1, legs -40..+40, tail -30..+30); lie down blocked as designed.
+- `state`: AZ -9.61 m/s2, chip 25.9 C. `happy` changed the mood; `stand` with motors off was refused as designed.
+- The PC's Wi-Fi list did not show RobotDog right after boot (cached list or antenna; check from a phone). No servo moved.
+
+## 2026-12-10: four-leg calibration on the phone page (owner)
+
+- Owner calibrated all four legs on the Dog phone page (screenshot, 22:13 local) and saved:
+  - 0 front-left: straight down 1720us, direction -1
+  - 1 front-right: straight down 1355us, direction +1
+  - 2 back-left: straight down 1875us, direction +1
+  - 3 back-right: straight down 2000us, direction -1
+- Back-right sits at the slider's 2000us maximum, so its true straight-down point may be beyond 2000us (not yet checked).
+- Limits unchanged (-40..+40 deg); lie down still blocked. Pose behaviour after calibration not yet reported.
+
+## 2026-12-10: wider calibration range uploaded; motion sensor dropped out
+
+- Uploaded Dog with the 600-2400us straight-down range (commit 995913f). Saved calibration survived the upload (1720/-1, 1355/+1, 1875/+1, 2000/-1).
+- After boot, the MPU6050 did not answer (scan found only 0x3C and 0x40). The owner reseated its wires; the next scan found 0x68 again. The sensor stays "not ready" until a restart, so the next build retries sensor setup every 2 seconds while it is missing.
+
+## 2026-12-10: 3D-model poses, tricks and live 3D page uploaded (commit e88c9e9)
+
+- Upload OK on COM3 with servo power unplugged. Boot status: MPU6050, OLED and PCA9685 all OK, motors off. Saved +/-40 limits were upgraded to +/-90 on load.
+- Owner's recalibrated values: FL 1800/-1 (reach -63..+90), FR 1355/+1 (-77..+90), BL 1910/+1 (-90..+53), BR 2100/-1 (-36..+90). Sit is limited to +53 on both back legs by back-left. Poses, tricks and the 3D page are not yet observed on the robot.
+
+## 2026-12-11: first real ground-station session; front left moved to connector 5
+
+- Session 20261211-001431 (3.7 min, firmware "Dog Dec 11 2026 00:04:23"): all 42 commands reached the dog; poses started within ~0.2 s; no sensor faults; 5 single missed polls; heading drift ~7 deg/min while still.
+- Sit sent back legs only to 34 deg (back right calibrated 2120 with direction +1, reach 34 forward). Sit/lie changed pitch by -0.1/+1.2 deg but rolled the body ~3.5 deg; owner saw back legs moving in opposite directions -> back right direction suspected wrong.
+- Front left (connector 0) never moved. Owner moved its plug to PCA connector 5; firmware now maps FL to connector 5 (PCA_PIN). Not yet verified.
+- Session 20261211-003017 (firmware "Dog Dec 11 2026 00:22:02", FL mapped to connector 5): owner reports front left still did not move on connector 5, so connector 0 is not the fault; the front-left servo or its cable is. FL mapped back to connector 0. In this session back right was still direction +1 (2120us, 34 deg forward reach); sit again rolled the body ~3.5 deg with ~0 pitch change, and bow changed pitch by ~0 deg. No sensor faults; 1 missed poll; mean reply 40 ms.
+- Uploaded the connector-0 build (commit 1c5d12a) on COM3 with servo power unplugged; status: MPU6050, OLED, PCA9685 OK; motors off. Over serial: `cal 3 dir -1`, `cal save`. Saved calibration: FL 1480us dir -1; FR 1270 +1; BL 1910 +1 (reach -90..+53); BR 2120 -1 (reach -34..+90); all ends 500..2500us. Sit is now limited to about 53 deg by back left's reach.
+- Owner observed afterwards: the back legs move in the right direction together. Full sweep did nothing on any leg. The page sends /calswing?full=1 (checked against the stand-in dog); the cause on the real dog is not yet known (it may be a refusal message). Next: repeat Full sweep with the ground station recording.

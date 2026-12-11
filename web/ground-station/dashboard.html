@@ -1,0 +1,188 @@
+<!doctype html>
+<!-- RobotDog ground station dashboard. Served by groundstation.py; no internet needed.
+     Three modes (top right), remembered on this computer:
+       Kid          big buttons, the dog's face, one plain sentence about how the dog is.
+       High school  the dog's control page + live readings and charts, each explained.
+       College      everything above + raw data, session analysis, command timing, calibration,
+                    downloads and the session report (which Claude can read). -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RobotDog ground station</title><style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#161b22;border-bottom:1px solid #30363d;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1}
+.pill{padding:4px 10px;border-radius:999px;background:#30363d;font-size:14px}
+.ok{background:#1f6f3a}.bad{background:#8b1d1d}.warn{background:#7a5a00}
+#stop{font-size:20px;padding:10px 28px;border:0;border-radius:10px;background:#c62828;color:#fff;font-weight:700}
+.modes button{border:0;padding:8px 12px;background:#30363d;color:#e6edf3;font-size:14px}
+.modes button:first-child{border-radius:8px 0 0 8px}.modes button:last-child{border-radius:0 8px 8px 0}
+.modes button.sel{background:#1f6feb}
+main{display:grid;grid-template-columns:minmax(360px,440px) 1fr;gap:12px;padding:12px;height:calc(100vh - 70px);box-sizing:border-box}
+iframe{width:100%;height:100%;border:1px solid #30363d;border-radius:12px;background:#111}
+#right{overflow:auto;display:flex;flex-direction:column;gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tile{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:8px 10px}
+.tile small{display:block;color:#8b949e;font-size:12px}.tile b{font-size:20px}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px}
+.chart{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:8px}
+.chart h3{margin:0 0 4px;font-size:13px;color:#8b949e;font-weight:600}
+.chart canvas{width:100%;height:150px;display:block}.why{font-size:12px;color:#8b949e;margin-top:4px}
+.legend span{font-size:12px;margin-right:10px}
+.panel{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:10px}
+#log{font:13px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px solid #30363d;padding:4px 6px;text-align:left}
+pre{white-space:pre-wrap;font-size:12px;margin:0;max-height:320px;overflow:auto}
+a,.link{color:#58a6ff;cursor:pointer}
+/* Kid mode */
+#kid{display:none;padding:16px;text-align:center}
+#kid canvas{width:min(90vw,640px);height:auto;image-rendering:pixelated;border:6px solid #30363d;border-radius:18px;background:#000}
+#kidsay{font-size:32px;margin:16px 0}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:1000px;margin:0 auto}
+.big button{font-size:26px;padding:22px 8px;border:0;border-radius:18px;background:#1f6feb;color:#fff}
+.big button span{display:block;font-size:44px}
+body.kid main{display:none}body.kid #kid{display:block}
+body.hs .college{display:none}
+</style></head><body>
+<header><h1>RobotDog ground station</h1>
+<span id="conn" class="pill bad">not connected</span><span id="lat" class="pill hidekid">-</span>
+<span id="mot" class="pill">motors off</span>
+<span class="modes"><button data-m="kid">Kid</button><button data-m="hs">High school</button><button data-m="college">College</button></span>
+<button id="stop" onclick="cmd('stop')">STOP</button></header>
+
+<!-- ===== Kid mode ===== -->
+<section id="kid">
+<canvas id="kidface" width="128" height="64"></canvas>
+<div id="kidsay">Looking for the dog...</div>
+<div class="big">
+<button onclick="cmd('motors on')" style="background:#1f6f3a"><span>⚡</span>Wake up legs</button>
+<button onclick="cmd('stand')"><span>🐕</span>Stand</button><button onclick="cmd('sit')"><span>🪑</span>Sit</button>
+<button onclick="cmd('lie')"><span>🛏️</span>Lie down</button><button onclick="cmd('bow')"><span>🙇</span>Play bow</button>
+<button onclick="cmd('shake')"><span>🤝</span>Shake</button><button onclick="cmd('wag')"><span>〰️</span>Wag</button>
+<button onclick="cmd('happy')" style="background:#8957e5"><span>😀</span>Happy</button>
+<button onclick="cmd('sleepy')" style="background:#8957e5"><span>😴</span>Sleepy</button>
+<button onclick="cmd('surprised')" style="background:#8957e5"><span>😮</span>Surprised</button>
+<button onclick="cmd('cool')" style="background:#8957e5"><span>😎</span>Cool</button>
+</div></section>
+
+<!-- ===== High school and College ===== -->
+<main><iframe src="/phone" title="Dog controls"></iframe>
+<div id="right">
+<div class="tiles" id="tiles"></div>
+<div class="charts" id="charts"></div>
+<div class="panel college"><b>Session analysis</b> <span class="why">(whole session so far; refreshes every 5 s)</span>
+<div id="analysis">waiting...</div></div>
+<div class="panel college"><b>Calibration on the dog</b><div id="cal">waiting...</div></div>
+<div class="panel college"><b>Latest raw reading</b><pre id="raw"></pre></div>
+<div class="panel college"><b>Session files</b>: <span id="folder"></span> &middot;
+<a href="/api/csv" download="telemetry.csv">telemetry.csv</a> &middot; <a href="/api/events" download="events.jsonl">events.jsonl</a> &middot;
+<span class="link" onclick="report()">Make report</span>
+<div class="why">To have Claude study this session, ask Claude: "analyze the latest ground-station session".</div><pre id="report"></pre></div>
+<div class="panel"><b>Event log</b><div id="log"></div></div>
+<p class="why">Leg angles are what the dog is <i>sending</i> to the servos; the servos cannot report where they really are. The tilt readings are the real evidence of what the body did. Heading comes from the gyro alone and drifts; use <b>Heading = 0</b> on the left to reset it.</p>
+</div></main>
+<script>
+// ---------- mode ----------
+let mode=localStorage.gsMode||'hs';
+function setMode(m){mode=m;localStorage.gsMode=m;document.body.className=m;
+  document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('sel',b.dataset.m==m));if(m=='college')loadAnalysis()}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode(mode);
+// ---------- commands (the dashboard counts as a control page: it keeps phone-armed motors alive
+// only while it is open, via the dog's normal /state check-in below) ----------
+async function cmd(c){try{await fetch('/cmd?c='+encodeURIComponent(c))}catch(e){}}
+async function heartbeat(){if(mode=='kid'){try{await fetch('/state')}catch(e){}}setTimeout(heartbeat,1000)}heartbeat();
+// ---------- data from the ground station ----------
+let H=[],since=0;
+const WINDOW=60;   // seconds shown on each chart
+async function tick(){
+  try{
+    const r=await fetch('/api/live?since='+since),d=await r.json();
+    document.getElementById('stop').style.display=d.control?'':'none';
+    document.getElementById('folder').textContent=d.folder;
+    H=H.concat(d.history).filter(h=>h.time>d.now-WINDOW-2);
+    if(d.history.length)since=d.history[d.history.length-1].time;
+    const log=document.getElementById('log');
+    d.events.forEach(e=>{log.insertAdjacentHTML('afterbegin','<div>'+new Date(e.t*1000).toLocaleTimeString()+'  '+esc(e.text)+'</div>')});
+    if(d.events.length)since=Math.max(since,d.events[d.events.length-1].t);
+    show(d.latest);if(mode!='kid')draw(d.now);if(d.cal)showCal(d.cal);
+  }catch(e){const c=document.getElementById('conn');c.className='pill bad';c.textContent='ground station stopped'}
+  setTimeout(tick,250);
+}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// ---------- the OLED face (same picture the dog shows) ----------
+const faces={};let faceNow=-1;
+async function face(i){if(i===faceNow)return;faceNow=i;const cv=document.getElementById('kidface'),g=cv.getContext('2d');
+  if(!faces[i]){try{const b=new Uint8Array(await (await fetch('/face?i='+i)).arrayBuffer()),im=g.createImageData(128,64);
+    for(let k=0;k<1024;k++)for(let bit=0;bit<8;bit++){const on=b[k]&(128>>bit),p=((k>>4)*128+(k&15)*8+bit)*4;
+      im.data[p]=on?120:0;im.data[p+1]=on?220:0;im.data[p+2]=on?255:0;im.data[p+3]=255}faces[i]=im}catch(e){faceNow=-1;return}}
+  if(i===faceNow)g.putImageData(faces[i],0,0)}
+// ---------- top bar, kid sentence, tiles ----------
+function kidSentence(s){
+  if(!s.connected)return 'The dog is not connected. Is it switched on?';
+  if(s.tipped)return 'Uh oh, the dog fell over! Ask a grown-up to stand it up.';
+  const pose={stand:'standing',sit:'sitting',bow:'doing a play bow',lie:'lying down',lean:'leaning',none:'resting'}[s.pose]||s.pose;
+  let t='The dog feels '+s.mood.toLowerCase()+' and is '+pose+'.';
+  if(s.trick!='none')t+=' Watch it '+s.trick+'!';
+  if(!s.armed)t+=' Press ⚡ to wake up its legs.';
+  return t}
+function show(s){
+  const c=document.getElementById('conn');c.className='pill '+(s.connected?'ok':'bad');c.textContent=s.connected?'dog connected':'dog not connected';
+  document.getElementById('lat').textContent=s.connected?('reply '+s.latency_ms+' ms'):'-';
+  const m=document.getElementById('mot');m.className='pill '+(s.armed?'warn':'');m.textContent=s.armed?('MOTORS ON '+s.left+' s'):'motors off';
+  document.getElementById('kidsay').textContent=kidSentence(s);
+  if(!s.connected)return;
+  face(s.face);
+  document.getElementById('raw').textContent=JSON.stringify(s,null,1);
+  const yes=v=>v?'OK':'X';
+  const tiles=[['Mood',s.mood,'The face on the screen'],['Pose',s.pose,'Where the legs were told to go'],['Trick',s.trick,''],['Moving',s.moving?'yes':'no',''],
+    ['Nose up/down',s.tx.toFixed(0)+'°','Measured from gravity'],['Lean',s.ty.toFixed(0)+'°','Measured from gravity'],['Heading',s.hd.toFixed(0)+'°','Turning, from the gyro (drifts)'],['Chip temp',s.temp+'°C','Inside the motion sensor'],
+    ['Motion sensor',yes(s.imu),''],['Face screen',yes(s.oled),''],['Servo driver',yes(s.pca),''],['Reactions',s.react?'on':'off','Pat, pick-up, tip-over'],
+    ['Tipped over',s.tipped?'YES':'no',''],['Legs FL FR',s.deg[0]+' / '+s.deg[1]+'°','Sent, not measured'],['Legs BL BR',s.deg[2]+' / '+s.deg[3]+'°','Sent, not measured'],['Last message',s.event||'-','']];
+  document.getElementById('tiles').innerHTML=tiles.map(([k,v,w])=>'<div class="tile" title="'+w+'"><small>'+k+'</small><b>'+esc(v)+'</b></div>').join('');
+}
+function showCal(legs){const n=['Front left','Front right','Back left','Back right'];
+  document.getElementById('cal').innerHTML='<table><tr><th>Leg</th><th>Straight down (us)</th><th>Dir</th><th>Ends (us)</th><th>Reach back / fwd</th></tr>'+
+  legs.map((l,i)=>'<tr><td>'+n[i]+'</td><td>'+l.center+'</td><td>'+(l.dir>0?'+':'-')+'</td><td>'+(l.lo||'')+'-'+(l.hi||'')+'</td><td>'+(l.back!=null?(-l.back)+'° / '+l.fwd+'°':'')+'</td></tr>').join('')+'</table>'}
+// ---------- College: analysis ----------
+async function loadAnalysis(){if(mode!='college')return;try{const a=await (await fetch('/api/analysis')).json();
+  if(a.empty){document.getElementById('analysis').textContent='No readings yet.'}else{
+  const f=v=>v==null?'-':(typeof v=='object'?v.mean+' (min '+v.min+', max '+v.max+', sd '+v.sd+')':v);
+  let h='<table><tr><td>Length</td><td>'+a.duration_s+' s, '+a.samples+' readings, connected '+a.connected_pct+'%</td></tr>'+
+   '<tr><td>Reply time (ms)</td><td>'+f(a.latency_ms)+(a.latency_ms?', 95% under '+a.latency_ms.p95:'')+'</td></tr>'+
+   '<tr><td>Link drops / restarts</td><td>'+a.link_drops+' / '+a.reboots+'</td></tr>'+
+   '<tr><td>Not OK (motion / face / servos)</td><td>'+a.faults_pct.imu+'% / '+a.faults_pct.oled+'% / '+a.faults_pct.pca+'%</td></tr>'+
+   '<tr><td>Heading drift while still</td><td>'+(a.heading_drift_deg_per_min??'-')+' deg/min</td></tr>'+
+   '<tr><td>Motors on / moving</td><td>'+a.armed_s+' s / '+a.moving_s+' s</td></tr></table>';
+  h+='<p><b>What each pose did to the body</b> (tilt measured while still)</p><table><tr><th>Pose</th><th>s</th><th>Legs sent</th><th>Nose</th><th>vs stand</th><th>Lean</th><th>vs stand</th></tr>'+
+   Object.entries(a.tilt_by_pose).map(([p,d])=>'<tr><td>'+p+'</td><td>'+d.seconds+'</td><td>'+d.legs_sent.join('/')+'</td><td>'+(d.nose_up_down?d.nose_up_down.mean:'-')+'</td><td>'+(d.nose_change_vs_stand??'-')+'</td><td>'+(d.lean?d.lean.mean:'-')+'</td><td>'+(d.lean_change_vs_stand??'-')+'</td></tr>').join('')+'</table>';
+  h+='<p><b>Command timing</b> (commands sent from this dashboard)</p><table><tr><th>Time</th><th>Command</th><th>Start (s)</th><th>Moved (s)</th><th>Result</th></tr>'+
+   a.command_timing.slice(-15).reverse().map(t=>'<tr><td>'+t.time.slice(11,19)+'</td><td>'+esc(t.command)+'</td><td>'+(t.start_s??'-')+'</td><td>'+(t.moving_s??'-')+'</td><td>'+esc(t.result)+'</td></tr>').join('')+'</table>';
+  document.getElementById('analysis').innerHTML=h}}catch(e){}setTimeout(loadAnalysis,5000)}
+async function report(){document.getElementById('report').textContent='writing...';try{document.getElementById('report').textContent=await (await fetch('/api/report')).text()}catch(e){}}
+// ---------- charts (drawn by hand: no internet, no chart library) ----------
+const CHARTS=[
+  {title:'Tilt (degrees, from gravity)',why:'The real evidence of what the body did: sitting should raise the nose, a play bow should lower it.',lines:[['tx','#58a6ff','nose up/down'],['ty','#f0883e','lean']]},
+  {title:'Heading (degrees, relative)',why:'Which way the dog faces, added up from the gyro. It slowly drifts even when still.',lines:[['hd','#a371f7','heading']]},
+  {title:'Acceleration (m/s²)',why:'Gravity is about 9.8. Spikes are bumps, pats or the legs jerking.',lines:[['ax','#58a6ff','X'],['ay','#3fb950','Y'],['az','#f85149','Z']]},
+  {title:'Leg angles sent (degrees)',why:'What the board told each servo. Plus = foot toward the head.',lines:[[0,'#58a6ff','FL'],[1,'#3fb950','FR'],[2,'#f0883e','BL'],[3,'#f85149','BR'],[4,'#a371f7','tail']]},
+  {title:'Chip temperature (°C)',why:'Measured inside the motion sensor. It warms a little while the board runs.',lines:[['temp','#f0883e','temp']]},
+  {title:'Reply time (ms)',why:'How long the dog takes to answer over Wi-Fi. High or jumpy means a weak link.',lines:[['latency_ms','#8b949e','ms']]}];
+const box=document.getElementById('charts');
+CHARTS.forEach((c,i)=>{box.insertAdjacentHTML('beforeend','<div class="chart"><h3>'+c.title+'</h3><canvas id="c'+i+'"></canvas><div class="legend">'+
+  c.lines.map(l=>'<span style="color:'+l[1]+'">&#9632; '+l[2]+'</span>').join('')+'</div><div class="why">'+c.why+'</div></div>')});
+const val=(h,k)=>typeof k=='number'?(h.deg?h.deg[k]:null):h[k];
+function draw(now){
+  CHARTS.forEach((c,i)=>{
+    const cv=document.getElementById('c'+i),g=cv.getContext('2d'),dpr=devicePixelRatio||1,W=cv.clientWidth*dpr,Hh=cv.clientHeight*dpr;
+    if(!W)return;if(cv.width!=W){cv.width=W;cv.height=Hh}g.clearRect(0,0,W,Hh);
+    const pts=H.filter(h=>h.connected);let lo=Infinity,hi=-Infinity;
+    pts.forEach(h=>c.lines.forEach(l=>{const v=val(h,l[0]);if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));
+    if(lo==Infinity){g.fillStyle='#8b949e';g.font=13*dpr+'px sans-serif';g.fillText('waiting for data',10*dpr,20*dpr);return}
+    if(hi-lo<2){hi+=1;lo-=1}const pad=(hi-lo)*0.1;hi+=pad;lo-=pad;
+    const X=t=>(1-(now-t)/WINDOW)*W,Y=v=>Hh-(v-lo)/(hi-lo)*Hh;
+    g.strokeStyle='#30363d';g.lineWidth=1;g.fillStyle='#8b949e';g.font=11*dpr+'px sans-serif';
+    [lo+pad,(lo+hi)/2,hi-pad].forEach(v=>{g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.fillText(v.toFixed(1),4*dpr,Y(v)-3*dpr)});
+    c.lines.forEach(l=>{g.strokeStyle=l[1];g.lineWidth=2*dpr;g.beginPath();let first=true;
+      pts.forEach(h=>{const v=val(h,l[0]);if(v==null)return;first?g.moveTo(X(h.time),Y(v)):g.lineTo(X(h.time),Y(v));first=false});g.stroke()});
+  });
+}
+tick();
+</script></body></html>

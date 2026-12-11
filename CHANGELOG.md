@@ -1,7 +1,33 @@
 # Changelog
 
+## Ground station modes and session analysis — 2026-12-11
+
+- The dashboard has Kid, High school and College modes. Kid mode has big buttons, the real face and a plain sentence about the dog. High school mode has charts, each explained. College mode adds raw readings, analysis, the calibration table and a report.
+- Each run records a session folder: session.json, telemetry.csv, events.jsonl, calibration.jsonl and report.md. The report shows how each pose changed the measured body tilt, how long each command took to start and finish, sensor and link faults, and heading drift. It ends with a section for Claude.
+- Dog firmware: `/state` now reports a firmware tag (build date and time) and the uptime. `/cal?watch=1` reads the calibration without counting as a control-page check-in.
+- Checked against a stand-in dog. Not yet run against the real dog.
+
+## Ground station — 2026-12-10
+
+- `web/ground-station/groundstation.py`: a laptop dashboard (Python standard library only) for the club. It shows live telemetry tiles, 60 s charts, an event log and CSV recording to `build/telemetry/`, alongside the dog's own control page. Other computers get view-only access with `--share`, or control with `--share-control`.
+- Dog firmware: `/state?watch=1` reads status without counting as a control-page check-in, so the 4 s motor stop still works. The hotspot now allows 4 devices instead of 2. A refused Motors on (dog tipped over, or the servo driver not answering) is now explained on the phone page, where before nothing happened.
+- Joining the hotspot now opens the control page by itself (captive portal: DHCP option 114 plus redirects). `start-groundstation.ps1` joins the PC to RobotDog, starts the ground station and opens the dashboard.
+- Design change (owner's choice): the RobotDog hotspot is now open, with no password. Anyone in range can join and use the controls. The motor safety limits are unchanged: Motors on, the 5-minute limit, STOP, and the 4-second page stop. `wifi new` is removed.
+- Checked against a stand-in dog on the PC. Not yet run against the real dog.
+
+## Dog program: 3D-model parity and live 3D phone page — 2026-12-10
+
+- Poses now match the Puppy V2 3D viewer: sit back legs +70, play bow front legs -60, lie flat all +90. Added the viewer's tricks: shake hands, sit and scratch, pee, walk (tummy rub left out: the dog can't roll itself over). Moods map to these actions.
+- Design change: leg limits default to +/-90 (the CAD range) instead of +/-40, and lie is no longer blocked. Limits saved as +/-40 by earlier builds are upgraded on load. Each leg is clamped to what its straight-down point can reach in 500-2500us, and left/right legs are matched. Not tested on the robot yet.
+- Pose moves take 0.6 s (lie 0.9 s) instead of 1.5 s.
+- Calibration: each leg now also has its own pulse ends (default 500/2500us, adjustable 400-2600us, `cal <ch> ends <lo> <hi>` or Low/High buttons with Test on the phone), so a servo with more travel can use it. Phone calibration adds Full sweep (furthest back to furthest forward in 4 s). Code comments explain the calibration model and program layout.
+- Motion sensor: tilt from gravity and a relative heading from the gyro (drifts; `heading zero`).
+- Phone page: a live 3D dog drawn without any library (the hotspot has no internet) that shows sensor tilt/heading, the commanded leg angles and the actual OLED face; calibration collapsed by default with Swing back and per-leg reach; touch reactions explained.
+
 ## Checkpoint 6 (in progress): dog body and electronics deck — 2026-11-27
 
+- Added the Dog program (`lessons/sketches/Dog`, logic in `DogLogic.h`, phone page in `Web.ino`): RobotDog hotspot with a phone control page (password generated on the board, never in git; phone-armed motors stop if the page stops checking in for 4 s), seven moods on the OLED, stand/sit/bow/lie poses for legs on PCA 0-3, tail wag on 4, pat/pick-up/tip-over/idle reactions from the MPU6050, per-channel center/direction/limits saved in flash, motors armed only by `motors on` for 5 minutes, outputs off at boot. Lie down blocked until limits are measured. Compiled only.
+- Scanner sketch now names each I2C address it finds (servo driver, screen, motion sensor, possible 10DOF compass/barometer) and prints an OK/-- checklist. It still only probes for acknowledgements and never enables PCA outputs. Compiled only; not yet run on hardware.
 - Added Dog body V1 (four servos, deck posts, MPU6050 floor mount).
 - Owner asked for a cute look: added Puppy V1 parts (deck V2 with neck, round body shell with tail, round head with screen window and nose, chin plate with OLED slot and breadboard, floppy ears, Leg V7 with paws). Deck V1 was replaced before printing. Nothing printed yet.
 - Owner asked for lie-flat (legs 90 deg) and a cuter face: added Puppy V2 (body V2, deck V3 with breadboard, slim shell V2 with gear slots, small head V2 with big screen window, round ears V2, Leg V8 with round thighs). Legs now sit outside the shell. Puppy V1 replaced before printing. Nothing printed yet.
