@@ -13,6 +13,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
+#include <esp_netif.h>
 
 WebServer web(80);
 DNSServer dns;
@@ -232,6 +233,11 @@ void webBegin() {
   wifiUp=WiFi.softAP(wifiName,wifiPass,6,0,4);   // channel 6, visible, at most 4 devices (phones + ground station)
   if(!wifiUp) { Serial.println("[X] Hotspot did not start. Serial commands still work."); return; }
   dns.start(53,"*",WiFi.softAPIP());               // any web address opens the dog page
+  // Captive portal: tell joining phones/laptops "sign in at this page" so it opens by itself.
+  // (DHCP option 114, RFC 8910, for newer Android/iOS; the redirects below cover older checks.)
+  static char portal[]="http://192.168.4.1/";
+  esp_netif_t *ap=esp_netif_get_handle_from_ifkey("WIFI_AP_DEF");
+  if(ap) { esp_netif_dhcps_stop(ap); esp_netif_dhcps_option(ap,ESP_NETIF_OP_SET,ESP_NETIF_CAPTIVEPORTAL_URI,portal,strlen(portal)); esp_netif_dhcps_start(ap); }
   web.on("/",[]{ web.send_P(200,"text/html",PAGE); });
   // /state?watch=1 is the ground station's telemetry: it reads but does not count as a check-in,
   // so closing the control page still stops phone-armed motors after 4 seconds.
@@ -294,7 +300,10 @@ void webBegin() {
     }
     sendCal();
   });
-  web.onNotFound([]{ web.sendHeader("Location","http://192.168.4.1/"); web.send(302,"text/plain",""); });
+  // Phones and laptops check these addresses right after joining. Any answer other than the
+  // one they expect makes them show "Sign in to network", which opens the dog's page.
+  // Android: /generate_204  Apple: /hotspot-detect.html  Windows: /connecttest.txt, /ncsi.txt
+  web.onNotFound([]{ web.sendHeader("Location","http://192.168.4.1/"); web.send(302,"text/html","<a href='http://192.168.4.1/'>RobotDog controls</a>"); });
   web.begin();
   printWifi();
 }

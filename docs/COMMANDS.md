@@ -106,7 +106,7 @@ Robot commands (type in the monitor):
 ### Phone control: the RobotDog hotspot
 
 1. In the monitor, type `wifi`. It prints the hotspot name (`RobotDog`) and its password. The password is made by the board the first time it starts and lives only on the board, never in this repository. `wifi new` makes a new one (restart the board after).
-2. On the phone, join the `RobotDog` Wi-Fi with that password.
+2. On the phone, join the `RobotDog` Wi-Fi with that password. Most phones then pop up "Sign in to network" and open the dog's control page by themselves. If yours doesn't, open http://192.168.4.1.
 3. Open `http://192.168.4.1` (most phones open it by themselves). The page has a big STOP, Motors on/off, action buttons, mood buttons and live status.
 
 Motors turned on from the phone stay on only while the page is open: if the phone leaves or the page closes for 4 seconds, every servo output turns off. Calibration and Wi-Fi changes work over USB only.
@@ -182,6 +182,16 @@ Face commands animate eyes and mouth in four-second loops for up to 60 seconds; 
 ## Ground station: the club's big screen
 
 The ground station runs on a laptop. It shows all the dog's live readings, charts, an event log, and the same controls as the phone page. It also records everything to a CSV file.
+
+**One click (Windows):** this joins the RobotDog Wi-Fi, starts the ground station and opens the dashboard:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File web\ground-station\start-groundstation.ps1
+```
+
+The hotspot password lives only on that computer, in `.tools\robotdog-wifi.txt`. Git ignores this file. The first run asks for the password if the file is missing. After `wifi new`, delete the file and run the command again.
+
+**By hand:**
 
 1. Join the laptop to the **RobotDog** Wi-Fi. Use the same password as the phone. The hotspot allows up to 4 devices.
 2. In PowerShell, from the repository folder, type:
