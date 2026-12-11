@@ -1,5 +1,12 @@
 # Changelog
 
+## Ground station modes and session analysis — 2026-12-11
+
+- The dashboard has Kid, High school and College modes. Kid mode has big buttons, the real face and a plain sentence about the dog. High school mode has charts, each explained. College mode adds raw readings, analysis, the calibration table and a report.
+- Each run records a session folder: session.json, telemetry.csv, events.jsonl, calibration.jsonl and report.md. The report shows how each pose changed the measured body tilt, how long each command took to start and finish, sensor and link faults, and heading drift. It ends with a section for Claude.
+- Dog firmware: `/state` now reports a firmware tag (build date and time) and the uptime. `/cal?watch=1` reads the calibration without counting as a control-page check-in.
+- Checked against a stand-in dog. Not yet run against the real dog.
+
 ## Ground station — 2026-12-10
 
 - `web/ground-station/groundstation.py`: a laptop dashboard (Python standard library only) for the club. It shows live telemetry tiles, 60 s charts, an event log and CSV recording to `build/telemetry/`, alongside the dog's own control page. Other computers get view-only access with `--share`, or control with `--share-control`.

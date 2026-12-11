@@ -208,7 +208,24 @@ What it shows:
 - tiles and 60-second charts on the right, for tilt, heading, acceleration, the leg angles being sent, chip temperature and reply time;
 - an event log of every change and command.
 
-Recordings are saved in `build\telemetry\` and can be downloaded from the page.
+**Modes** (top right; the dashboard remembers your choice on that computer):
+- **Kid:** the dog's face, one plain sentence about how the dog is doing, and big picture buttons.
+- **High school:** the control page, plus live readings and charts, each with a short note explaining it.
+- **College:** everything above, plus:
+  - raw readings;
+  - a session analysis: how each pose really tilted the body, how long each command took to start and finish, sensor and link faults, and how far the heading drifts;
+  - the calibration on the dog;
+  - downloads;
+  - a **Make report** button.
+
+**Session recordings:** each run makes a folder `build\telemetry\<date-time>\` that holds:
+- `session.json`: when the session ran, and which dog and firmware;
+- `telemetry.csv`: every reading;
+- `events.jsonl`: commands, changes and link drops;
+- `calibration.jsonl`: the calibration history;
+- `report.md`: written when you press Ctrl+C or **Make report**.
+
+To have Claude study a session, ask: "analyze the latest ground-station session".
 
 Extra options:
 - `--share` lets other computers on the laptop's other network (for example its wired network) view the dashboard. They can't move the dog.

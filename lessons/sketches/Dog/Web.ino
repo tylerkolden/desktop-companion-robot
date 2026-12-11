@@ -16,6 +16,8 @@
 #include <DNSServer.h>
 #include <esp_netif.h>
 
+// Firmware tag sent with every status, so each recorded session says which build it ran.
+const char FIRMWARE[]="Dog " __DATE__ " " __TIME__;
 WebServer web(80);
 DNSServer dns;
 char wifiName[]="RobotDog";
@@ -175,10 +177,10 @@ void sendState() {
   const int face=pgm_read_word(&FACE_SEQUENCE[mood][shownFrame<0 ? 0 : shownFrame]);
   snprintf(j,sizeof j,"{\"mood\":\"%s\",\"pose\":\"%s\",\"trick\":\"%s\",\"armed\":%s,\"left\":%lu,\"moving\":%s,"
     "\"deg\":[%d,%d,%d,%d,%d],\"tx\":%.1f,\"ty\":%.1f,\"hd\":%.1f,\"ax\":%.1f,\"ay\":%.1f,\"az\":%.1f,\"temp\":%.1f,"
-    "\"imu\":%s,\"oled\":%s,\"pca\":%s,\"react\":%s,\"tipped\":%s,\"face\":%d,\"event\":\"%s\"}",
+    "\"imu\":%s,\"oled\":%s,\"pca\":%s,\"react\":%s,\"tipped\":%s,\"face\":%d,\"up\":%lu,\"fw\":\"%s\",\"event\":\"%s\"}",
     faceName(mood),poseName(pose),trickName(trick),armed ? "true" : "false",left,(moving||wagging||trick!=T_NONE) ? "true" : "false",
     deg[0],deg[1],deg[2],deg[3],deg[4],tiltX,tiltY,heading,ax,ay,az,temp,
-    imuReady ? "true" : "false",displayReady ? "true" : "false",driverReady ? "true" : "false",reactions ? "true" : "false",tipped ? "true" : "false",face,lastEvent);
+    imuReady ? "true" : "false",displayReady ? "true" : "false",driverReady ? "true" : "false",reactions ? "true" : "false",tipped ? "true" : "false",face,static_cast<unsigned long>(millis()/1000),FIRMWARE,lastEvent);
   web.sendHeader("Cache-Control","no-store");
   web.send(200,"application/json",j);
 }
@@ -247,7 +249,7 @@ void webBegin() {
     sendState();
   });
   web.on("/cal",[]{
-    lastWebPoll=millis();
+    if(!web.hasArg("watch")) lastWebPoll=millis();   // ?watch=1: ground station reading, not a check-in
     if(web.hasArg("save")) setEvent(saveCal() ? "Calibration saved. It stays after power-off." : "Save failed.");
     if(web.hasArg("reload")) { loadCal(); calHold(); setEvent("Back to the last saved calibration."); }
     sendCal();
