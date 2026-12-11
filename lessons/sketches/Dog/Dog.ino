@@ -185,6 +185,16 @@ void setMood(int m, bool move, const char *reason) {
 }
 
 // ---------- sensors ----------
+uint32_t lastImuRetry=0;
+// Set up the motion sensor. Called at boot, and every 2s while it is missing (e.g. after a loose wire).
+void startImu(bool retry) {
+  imuAddress=probe(0x68) ? 0x68 : probe(0x69) ? 0x69 : 0;
+  imuReady=imuAddress && imu.begin(imuAddress,&Wire);
+  if(!imuReady) return;
+  imu.setAccelerometerRange(MPU6050_RANGE_8_G); imu.setGyroRange(MPU6050_RANGE_500_DEG); imu.setFilterBandwidth(MPU6050_BAND_21_HZ);
+  tipSince=0; tipped=false; lastReaction=millis();
+  if(retry) { Serial.println("[OK] Motion sensor is back."); setEvent("Motion sensor is back."); }
+}
 bool sample() {
   if(!imuReady) return false;
   sensors_event_t a,g,t;
@@ -306,9 +316,7 @@ void setup() {
   Wire.begin(6,7); Wire.setClock(100000); Wire.setTimeOut(25);
   driverReady=probe(0x40) && driver.begin();
   if(driverReady && allOff()) { driver.setPWMFreq(50); allOff(); }
-  imuAddress=probe(0x68) ? 0x68 : probe(0x69) ? 0x69 : 0;
-  imuReady=imuAddress && imu.begin(imuAddress,&Wire);
-  if(imuReady) { imu.setAccelerometerRange(MPU6050_RANGE_8_G); imu.setGyroRange(MPU6050_RANGE_500_DEG); imu.setFilterBandwidth(MPU6050_BAND_21_HZ); }
+  startImu(false);
   displayAddress=probe(0x3C) ? 0x3C : probe(0x3D) ? 0x3D : 0;
   displayReady=displayAddress && display.begin(SSD1306_SWITCHCAPVCC,displayAddress,true,false);
   loadCal();
@@ -332,6 +340,7 @@ void loop() {
     if(!probe(0x40)) { driverReady=false; halt("[FAULT] Servo driver stopped answering: motors off."); }
   }
   tickMotion(now);
+  if(!imuReady && lesson::finished(now,lastImuRetry,2000)) { lastImuRetry=now; startImu(true); }
   if(lesson::finished(now,lastSample,50)) { lastSample=now; if(sample()) react(now); }
   if(streaming) {
     if(lesson::finished(now,streamStart,lesson::TEST_MS)) { streaming=false; Serial.println("DONE: 60 seconds of rows."); }

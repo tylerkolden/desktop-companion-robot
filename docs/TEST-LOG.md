@@ -244,3 +244,8 @@ Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new p
   - 3 back-right: straight down 2000us, direction -1
 - Back-right sits at the slider's 2000us maximum, so its true straight-down point may be beyond 2000us (not yet checked).
 - Limits unchanged (-40..+40 deg); lie down still blocked. Pose behaviour after calibration not yet reported.
+
+## 2026-12-10: wider calibration range uploaded; motion sensor dropped out
+
+- Uploaded Dog with the 600-2400us straight-down range (commit 995913f). Saved calibration survived the upload (1720/-1, 1355/+1, 1875/+1, 2000/-1).
+- After boot, the MPU6050 did not answer (scan found only 0x3C and 0x40). The owner reseated its wires; the next scan found 0x68 again. The sensor stays "not ready" until a restart, so the next build retries sensor setup every 2 seconds while it is missing.
