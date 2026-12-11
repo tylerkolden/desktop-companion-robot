@@ -105,8 +105,8 @@ Robot commands (type in the monitor):
 
 ### Phone control: the RobotDog hotspot
 
-1. In the monitor, type `wifi`. It prints the hotspot name (`RobotDog`) and its password. The password is made by the board the first time it starts and lives only on the board, never in this repository. `wifi new` makes a new one (restart the board after).
-2. On the phone, join the `RobotDog` Wi-Fi with that password. Most phones then pop up "Sign in to network" and open the dog's control page by themselves. If yours doesn't, open http://192.168.4.1.
+1. The `RobotDog` hotspot is open, with no password. Anyone in Wi-Fi range can join and press buttons. The motors still need **Motors on**, turn off by themselves after 5 minutes, and STOP works on every page.
+2. On the phone, join the `RobotDog` Wi-Fi. Most phones then pop up "Sign in to network" and open the dog's control page by themselves. If yours doesn't, open http://192.168.4.1.
 3. Open `http://192.168.4.1` (most phones open it by themselves). The page has a big STOP, Motors on/off, action buttons, mood buttons and live status.
 
 Motors turned on from the phone stay on only while the page is open: if the phone leaves or the page closes for 4 seconds, every servo output turns off. Calibration and Wi-Fi changes work over USB only.
@@ -189,11 +189,11 @@ The ground station runs on a laptop. It shows all the dog's live readings, chart
 powershell -ExecutionPolicy Bypass -File web\ground-station\start-groundstation.ps1
 ```
 
-The hotspot password lives only on that computer, in `.tools\robotdog-wifi.txt`. Git ignores this file. The first run asks for the password if the file is missing. After `wifi new`, delete the file and run the command again.
+The hotspot is open, so the script needs no password.
 
 **By hand:**
 
-1. Join the laptop to the **RobotDog** Wi-Fi. Use the same password as the phone. The hotspot allows up to 4 devices.
+1. Join the laptop to the **RobotDog** Wi-Fi (open, no password). The hotspot allows up to 4 devices.
 2. In PowerShell, from the repository folder, type:
 
 ```powershell

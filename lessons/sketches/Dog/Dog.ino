@@ -343,7 +343,7 @@ void help() {
   Serial.println("Setup : reactions on|off | cal <ch> center <us> | cal <ch> dir <1|-1>");
   Serial.println("        cal <ch> ends <lo> <hi> (400-2600us) | cal <ch> limits <min> <max>");
   Serial.println("        cal save | cal reset   (ch 0-3 legs, 4 tail)");
-  Serial.println("Phone : wifi (hotspot name, password, address) | wifi new");
+  Serial.println("Phone : wifi (hotspot name and address; the hotspot is open)");
   Serial.println("stop turns every servo output off. It is not a power switch: unplug servo power to be sure.");
 }
 

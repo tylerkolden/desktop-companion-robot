@@ -4,7 +4,8 @@
 
 - `web/ground-station/groundstation.py`: a laptop dashboard (Python standard library only) for the club. It shows live telemetry tiles, 60 s charts, an event log and CSV recording to `build/telemetry/`, alongside the dog's own control page. Other computers get view-only access with `--share`, or control with `--share-control`.
 - Dog firmware: `/state?watch=1` reads status without counting as a control-page check-in, so the 4 s motor stop still works. The hotspot now allows 4 devices instead of 2. A refused Motors on (dog tipped over, or the servo driver not answering) is now explained on the phone page, where before nothing happened.
-- Joining the hotspot now opens the control page by itself (captive portal: DHCP option 114 plus redirects). `start-groundstation.ps1` joins the PC to RobotDog using a password saved only in the ignored `.tools/` folder, starts the ground station and opens the dashboard.
+- Joining the hotspot now opens the control page by itself (captive portal: DHCP option 114 plus redirects). `start-groundstation.ps1` joins the PC to RobotDog, starts the ground station and opens the dashboard.
+- Design change (owner's choice): the RobotDog hotspot is now open, with no password. Anyone in range can join and use the controls. The motor safety limits are unchanged: Motors on, the 5-minute limit, STOP, and the 4-second page stop. `wifi new` is removed.
 - Checked against a stand-in dog on the PC. Not yet run against the real dog.
 
 ## Dog program: 3D-model parity and live 3D phone page — 2026-12-10

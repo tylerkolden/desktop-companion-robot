@@ -6,8 +6,9 @@
 //         /cal       calibration JSON (?save=1 saves to flash, ?reload=1 undoes unsaved changes)
 //         /calset    change one leg: ch, and any of center, dir, lo, hi
 //         /calswing  move one leg to test it: fwd (default), back=1, full=1, end=lo|hi
-// The hotspot password is made on the board the first time it starts and saved in its flash,
-// so no password is ever written in this repository. Type "wifi" in the monitor to see it.
+// The hotspot is OPEN (no password), by the owner's choice on 2026-12-10, so anyone can join and
+// open the page. Anyone in Wi-Fi range can therefore press buttons: motors still need "Motors on",
+// stop after 5 minutes, and STOP works from every page.
 // Safety: motors armed from the page stay on only while the page keeps checking in (every second);
 // if the phone leaves or the page closes for 4 seconds, every servo output turns off.
 #include <WiFi.h>
@@ -18,7 +19,6 @@
 WebServer web(80);
 DNSServer dns;
 char wifiName[]="RobotDog";
-char wifiPass[13]={0};
 bool wifiUp=false, armedByWeb=false;
 uint32_t lastWebPoll=0;
 constexpr uint32_t WEB_DEADMAN_MS=4000;
@@ -165,19 +165,8 @@ document.getElementById('vt').innerHTML='Nose up/down '+V.p.toFixed(0)+'&deg; &m
 frame();
 </script></body></html>)HTML";
 
-void makePassword() {
-  store.begin("dogwifi",false);
-  String saved=store.getString("pass","");
-  if(saved.length()!=12) {
-    const char *abc="abcdefghjkmnpqrstuvwxyz23456789";   // no look-alike letters
-    for(int i=0;i<12;i++) wifiPass[i]=abc[esp_random()%31];
-    wifiPass[12]=0; store.putString("pass",wifiPass);
-  } else { strncpy(wifiPass,saved.c_str(),sizeof wifiPass-1); }
-  store.end();
-}
 void printWifi() {
-  Serial.printf("Hotspot: %s | password: %s | then open http://192.168.4.1\n",wifiName,wifiPass);
-  Serial.println("(The password lives only on this board. 'wifi new' makes a new one.)");
+  Serial.printf("Hotspot: %s (open, no password) | the page opens by itself, or go to http://192.168.4.1\n",wifiName);
 }
 void sendState() {
   static char j[900];
@@ -228,9 +217,9 @@ void swingTick(uint32_t now) {   // one leg: 0 -> +/-20 deg (0.5s) -> hold 1s ->
   if(a>=2000) swingCh=-1;
 }
 void webBegin() {
-  makePassword();
   WiFi.mode(WIFI_AP);
-  wifiUp=WiFi.softAP(wifiName,wifiPass,6,0,4);   // channel 6, visible, at most 4 devices (phones + ground station)
+  wifiUp=WiFi.softAP(wifiName,nullptr,6,0,4);   // nullptr = open network, no password
+  // channel 6, visible, at most 4 devices (phones + ground station)
   if(!wifiUp) { Serial.println("[X] Hotspot did not start. Serial commands still work."); return; }
   dns.start(53,"*",WiFi.softAPIP());               // any web address opens the dog page
   // Captive portal: tell joining phones/laptops "sign in at this page" so it opens by itself.
@@ -319,10 +308,5 @@ void webTick(uint32_t now) {
 }
 bool wifiCommand(int n, char **tok) {
   if(strcmp(tok[0],"wifi")) return false;
-  if(n==2 && !strcmp(tok[1],"new")) {
-    store.begin("dogwifi",false); store.remove("pass"); store.end();
-    Serial.println("New password made. Restart the board (unplug USB and plug it back in) to use it.");
-    makePassword(); printWifi(); return true;
-  }
   printWifi(); return true;
 }
