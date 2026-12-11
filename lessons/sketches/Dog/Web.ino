@@ -1,6 +1,6 @@
 // RobotDog hotspot and phone page. Uses only libraries that ship with the ESP32 core.
 // Routes: /          the page (HTML+JS below, stored in flash)
-//         /state     JSON status, polled 4x a second (also the dead-man check-in)
+//         /state     JSON status, polled 4x a second (also the dead-man check-in; ?watch=1 is not)
 //         /cmd?c=    run one command, same words as the USB monitor (not cal/wifi)
 //         /face?i=   one 128x64 OLED face picture, so the page shows the real face
 //         /cal       calibration JSON (?save=1 saves to flash, ?reload=1 undoes unsaved changes)
@@ -112,7 +112,7 @@ function bad(){document.getElementById('link').className='';document.getElementB
 function show(s){S=s;document.getElementById('link').className='live';document.getElementById('lt').textContent='connected';
 document.getElementById('st').innerHTML='Mood <b>'+s.mood+'</b> &middot; Pose <b>'+s.pose+'</b>'+(s.trick!='none'?' &middot; Trick <b>'+s.trick+'</b>':'')+'<br>Motors <b>'+(s.armed?'ON ('+s.left+'s left)':'off')+'</b>'+(s.moving?' &middot; moving':'')+
 '<br>Legs sent (FL FR BL BR): '+s.deg.slice(0,4).join(' / ')+'&deg;<br>Chip '+s.temp+'&deg;C &middot; reactions '+(s.react?'on':'off')+'<br>Sensors: motion '+(s.imu?'OK':'X')+', face '+(s.oled?'OK':'X')+', servos '+(s.pca?'OK':'X');
-document.getElementById('msg').textContent=s.event||'';getFace(s.face)}
+document.getElementById('msg').textContent=(s.tipped?'TIPPED OVER: motors are locked off. Set the dog upright, or turn touch reactions off. ':'')+(s.event||'');getFace(s.face)}
 async function poll(){try{const r=await fetch('/state');show(await r.json())}catch(e){bad()}setTimeout(poll,250)}poll();
 // ----- OLED face: the same 128x64 picture the board is showing -----
 const faces={},oled=document.getElementById('oled'),oc=oled.getContext('2d');let faceNow=-1;
@@ -185,10 +185,10 @@ void sendState() {
   const int face=pgm_read_word(&FACE_SEQUENCE[mood][shownFrame<0 ? 0 : shownFrame]);
   snprintf(j,sizeof j,"{\"mood\":\"%s\",\"pose\":\"%s\",\"trick\":\"%s\",\"armed\":%s,\"left\":%lu,\"moving\":%s,"
     "\"deg\":[%d,%d,%d,%d,%d],\"tx\":%.1f,\"ty\":%.1f,\"hd\":%.1f,\"ax\":%.1f,\"ay\":%.1f,\"az\":%.1f,\"temp\":%.1f,"
-    "\"imu\":%s,\"oled\":%s,\"pca\":%s,\"react\":%s,\"face\":%d,\"event\":\"%s\"}",
+    "\"imu\":%s,\"oled\":%s,\"pca\":%s,\"react\":%s,\"tipped\":%s,\"face\":%d,\"event\":\"%s\"}",
     faceName(mood),poseName(pose),trickName(trick),armed ? "true" : "false",left,(moving||wagging||trick!=T_NONE) ? "true" : "false",
     deg[0],deg[1],deg[2],deg[3],deg[4],tiltX,tiltY,heading,ax,ay,az,temp,
-    imuReady ? "true" : "false",displayReady ? "true" : "false",driverReady ? "true" : "false",reactions ? "true" : "false",face,lastEvent);
+    imuReady ? "true" : "false",displayReady ? "true" : "false",driverReady ? "true" : "false",reactions ? "true" : "false",tipped ? "true" : "false",face,lastEvent);
   web.sendHeader("Cache-Control","no-store");
   web.send(200,"application/json",j);
 }
@@ -229,11 +229,13 @@ void swingTick(uint32_t now) {   // one leg: 0 -> +/-20 deg (0.5s) -> hold 1s ->
 void webBegin() {
   makePassword();
   WiFi.mode(WIFI_AP);
-  wifiUp=WiFi.softAP(wifiName,wifiPass,6,0,2);   // channel 6, visible, at most 2 phones
+  wifiUp=WiFi.softAP(wifiName,wifiPass,6,0,4);   // channel 6, visible, at most 4 devices (phones + ground station)
   if(!wifiUp) { Serial.println("[X] Hotspot did not start. Serial commands still work."); return; }
   dns.start(53,"*",WiFi.softAPIP());               // any web address opens the dog page
   web.on("/",[]{ web.send_P(200,"text/html",PAGE); });
-  web.on("/state",[]{ lastWebPoll=millis(); sendState(); });
+  // /state?watch=1 is the ground station's telemetry: it reads but does not count as a check-in,
+  // so closing the control page still stops phone-armed motors after 4 seconds.
+  web.on("/state",[]{ if(!web.hasArg("watch")) lastWebPoll=millis(); sendState(); });
   web.on("/face",[]{   // one 128x64 face picture (1024 bytes, same format as the OLED)
     const int i=web.arg("i").toInt();
     if(i<0 || i>=int(sizeof FACE_BITMAPS/sizeof FACE_BITMAPS[0])) { web.send(404,"text/plain","no face"); return; }

@@ -178,3 +178,33 @@ Accelerometer and Gyroscope show TIME_MS, X, Y, Z in matching fixed-width column
 The archived legacy sketches and Companion retain their historical timing. Use the named current lesson sketches for these one-minute tests.
 
 Face commands animate eyes and mouth in four-second loops for up to 60 seconds; `stop` freezes the current frame and `clear` blanks the screen. Start readings with `start`, then select a face to animate alongside the 100ms sensor rows. Display `test` shows each routine for four seconds during its minute-long parade. Integration `test` still prepares the motor; only the separate `run` starts it. `cool` replaces the old `love` command.
+
+## Ground station: the club's big screen
+
+The ground station runs on a laptop. It shows all the dog's live readings, charts, an event log, and the same controls as the phone page. It also records everything to a CSV file.
+
+1. Join the laptop to the **RobotDog** Wi-Fi. Use the same password as the phone. The hotspot allows up to 4 devices.
+2. In PowerShell, from the repository folder, type:
+
+```powershell
+python web\ground-station\groundstation.py
+```
+
+3. Open http://localhost:8080 on the laptop. Put it on the projector for the club.
+4. Press Ctrl+C in PowerShell to stop it.
+
+What it shows:
+- the dog's own control page on the left, with the 3D dog, the face, actions, moods and calibration;
+- tiles and 60-second charts on the right, for tilt, heading, acceleration, the leg angles being sent, chip temperature and reply time;
+- an event log of every change and command.
+
+Recordings are saved in `build\telemetry\` and can be downloaded from the page.
+
+Extra options:
+- `--share` lets other computers on the laptop's other network (for example its wired network) view the dashboard. They can't move the dog.
+- `--share-control` lets those computers control the dog as well.
+
+It needs Python 3 and nothing else. The dog's safety limits still apply:
+- Motors switch off by themselves after 5 minutes.
+- STOP works from the page.
+- If the control page closes, the motors stop within 4 seconds. The ground station's own telemetry polling doesn't keep the motors alive.

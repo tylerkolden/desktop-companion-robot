@@ -1,5 +1,11 @@
 # Changelog
 
+## Ground station — 2026-12-10
+
+- `web/ground-station/groundstation.py`: a laptop dashboard (Python standard library only) for the club. It shows live telemetry tiles, 60 s charts, an event log and CSV recording to `build/telemetry/`, alongside the dog's own control page. Other computers get view-only access with `--share`, or control with `--share-control`.
+- Dog firmware: `/state?watch=1` reads status without counting as a control-page check-in, so the 4 s motor stop still works. The hotspot now allows 4 devices instead of 2. A refused Motors on (dog tipped over, or the servo driver not answering) is now explained on the phone page, where before nothing happened.
+- Checked against a stand-in dog on the PC. Not yet run against the real dog.
+
 ## Dog program: 3D-model parity and live 3D phone page — 2026-12-10
 
 - Poses now match the Puppy V2 3D viewer: sit back legs +70, play bow front legs -60, lie flat all +90. Added the viewer's tricks: shake hands, sit and scratch, pee, walk (tummy rub left out: the dog can't roll itself over). Moods map to these actions.

@@ -156,7 +156,7 @@ void writeServos() {
 // Movement needs 'motors on' and a working servo driver.
 bool canMove(bool quiet=false) {
   if(!armed) { if(!quiet) Serial.println("Motors are off. Type 'motors on' first (face changes still work)."); setEvent("Motors are off. Press Motors on first."); return false; }
-  if(!driverReady) { if(!quiet) Serial.println("Servo driver not ready. Type status."); return false; }
+  if(!driverReady) { if(!quiet) Serial.println("Servo driver not ready. Type status."); setEvent("Servo driver not answering: check its wires, then restart."); return false; }
   return true;
 }
 // Leg targets for a pose. Each leg is clamped to what it can reach; left and right legs of a
@@ -368,8 +368,9 @@ void command(char *cmd) {
     return;
   }
   if(!strcmp(op,"motors") && n==2 && !strcmp(tok[1],"on")) {
-    if(!driverReady || !probe(0x40)) { Serial.println("Servo driver not answering; motors stay off."); return; }
-    if(tipped) { Serial.println("The dog looks tipped over. Set it upright first."); return; }
+    // Refusals are also sent to the phone page (setEvent), so a button press never fails silently.
+    if(!driverReady || !probe(0x40)) { Serial.println("Servo driver not answering; motors stay off."); setEvent("Motors stay off: servo driver not answering."); return; }
+    if(tipped) { Serial.println("The dog looks tipped over. Set it upright first."); setEvent("Motors stay off: the dog looks tipped over. Set it upright, or turn touch reactions off."); return; }
     armed=true; armedAt=millis(); armedByWeb=false;
     setEvent("Motors armed for 5 minutes. Pick a pose or mood.");
     Serial.println("Motors ARMED for 5 minutes. Nothing moves until you pick a pose or mood. stop = all off.");
