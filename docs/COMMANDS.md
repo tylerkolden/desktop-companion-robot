@@ -78,7 +78,7 @@ Quick report from whatever program is already on the board (no upload):
 
 ## Copy and paste: the whole dog (Dog program)
 
-Dog runs everything at once: face moods, motion sensor reactions, four legs (connectors 0 FL, 1 FR, 2 BL, 3 BR) and the tail (connector 4). Upload with servo power unplugged:
+Dog runs everything at once: face moods, motion sensor reactions, four legs (connectors 5 FL, 1 FR, 2 BL, 3 BR; front left moved off connector 0 on 2026-12-11) and the tail (connector 4). Upload with servo power unplugged:
 
 ```powershell
 .\robot.ps1 upload -Sketch Dog -Port COM3 -ServoPowerDisconnected

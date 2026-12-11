@@ -84,7 +84,7 @@ function calSave(){calGet('/cal?save=1')}
 function calSet(ch,center,dir){calGet('/calset?ch='+ch+'&center='+center+'&dir='+dir)}
 function drawCal(c){document.getElementById('msg').textContent=c.event||'';const box=document.getElementById('cal');box.innerHTML='';
 c.legs.forEach((l,ch)=>{const d=document.createElement('div');d.style.cssText='background:#1b2430;border-radius:12px;padding:10px;margin:8px 0';
-d.innerHTML='<b>'+LEGS[ch]+'</b> (connector '+ch+') &middot; straight down = <b id="v'+ch+'">'+l.center+'</b> us &middot; direction '+(l.dir>0?'+':'&minus;')+
+d.innerHTML='<b>'+LEGS[ch]+'</b> (connector '+[5,1,2,3][ch]+') &middot; straight down = <b id="v'+ch+'">'+l.center+'</b> us &middot; direction '+(l.dir>0?'+':'&minus;')+
 '<br><small style="color:'+(l.fwd<70||l.back>-70?'#ffd54f':'#9ab')+'">reach '+(-l.back)+'&deg; back, '+l.fwd+'&deg; forward</small>'+
 '<input type="range" min="400" max="2600" step="5" value="'+l.center+'" style="width:100%;margin:10px 0" id="r'+ch+'">'+
 '<div class="grid" style="padding:0;grid-template-columns:repeat(5,1fr)"><button id="m'+ch+'">&minus;10</button><button id="p'+ch+'">+10</button>'+

@@ -254,3 +254,9 @@ Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new p
 
 - Upload OK on COM3 with servo power unplugged. Boot status: MPU6050, OLED and PCA9685 all OK, motors off. Saved +/-40 limits were upgraded to +/-90 on load.
 - Owner's recalibrated values: FL 1800/-1 (reach -63..+90), FR 1355/+1 (-77..+90), BL 1910/+1 (-90..+53), BR 2100/-1 (-36..+90). Sit is limited to +53 on both back legs by back-left. Poses, tricks and the 3D page are not yet observed on the robot.
+
+## 2026-12-11: first real ground-station session; front left moved to connector 5
+
+- Session 20261211-001431 (3.7 min, firmware "Dog Dec 11 2026 00:04:23"): all 42 commands reached the dog; poses started within ~0.2 s; no sensor faults; 5 single missed polls; heading drift ~7 deg/min while still.
+- Sit sent back legs only to 34 deg (back right calibrated 2120 with direction +1, reach 34 forward). Sit/lie changed pitch by -0.1/+1.2 deg but rolled the body ~3.5 deg; owner saw back legs moving in opposite directions -> back right direction suspected wrong.
+- Front left (connector 0) never moved. Owner moved its plug to PCA connector 5; firmware now maps FL to connector 5 (PCA_PIN). Not yet verified.

@@ -2,7 +2,7 @@
 // (shake, scratch, pee, walk) matching the Puppy V2 3D viewer, tail wag, tilt/roll/heading,
 // pat / pick-up / tip-over reactions from the MPU6050, per-leg calibration saved in flash.
 // Servo outputs are OFF at boot. Nothing moves until "motors on"; arming expires after 5 minutes.
-// Wiring: XIAO D4=SDA (GPIO6), D5=SCL (GPIO7). PCA9685 0x40 (legs 0 FL, 1 FR, 2 BL, 3 BR, tail 4),
+// Wiring: XIAO D4=SDA (GPIO6), D5=SCL (GPIO7). PCA9685 0x40 (connectors: FL 5, FR 1, BL 2, BR 3, tail 4; see PCA_PIN),
 // SSD1306 0x3C/0x3D, MPU6050 0x68/0x69. Compiled only until tested on the robot.
 //
 // How the program is laid out (Arduino joins Dog.ino, then Web.ino, into one program):
@@ -149,7 +149,7 @@ void animateFace(uint32_t now) {
 void writeServos() {
   if(!driverReady) return;
   for(int ch=0;ch<CHANNELS;ch++) {
-    if(driver.setPWM(ch,0,ticksFor(pulseFor(cal[ch],nowDeg[ch])))!=0) { driverReady=false; halt("[FAULT] Servo write failed. Unplug servo power."); return; }
+    if(driver.setPWM(PCA_PIN[ch],0,ticksFor(pulseFor(cal[ch],nowDeg[ch])))!=0) { driverReady=false; halt("[FAULT] Servo write failed. Unplug servo power."); return; }
   }
   outputsLive=true;
 }
