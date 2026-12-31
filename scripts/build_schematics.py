@@ -140,11 +140,13 @@ def places():
     b(-40, -4.4, 45, 7.6, '#111', 'motor plugs'); b(-20, 12.5, 10.5, 8, '#35a45f', 'green\nblock', 15); b(-46, 4.5, 4, 15, '#111')
     b(28.3, 3, 17.8, 21, '#333', 'BRAIN\nXIAO', 17); b(24, -22.25, 22, 16.5, '#bf3427', 'RED\nBLOCK', 17)
     b(50.7, 8.7, 5.6, 15.3, '#6e2b86'); b(63.3, -19.4, 5, 19, '#8fb1e6', dash=True); b(62.6, 2.25, 6.6, 12.7, '#c9c9c9', dash=True)
+    b(48, -24, 5, 26, '#c4421f')
     def note(x, y, tx, ty, s, anchor='middle'):
         d.out.append(f'<path d="M{X + x * S:.0f} {Y - y * S:.0f}L{tx} {ty}" stroke="#4a3a2c" stroke-width="2"/>'); d.text(tx + (8 if anchor == 'start' else 0), ty + (6 if anchor == 'start' else 22), s, 17, anchor)
     note(-44, 19, 300, 118, ''); d.text(300, 110, 'header: 4 wires to the red block, and V+ to the diode', 17, 'middle')
     note(53.5, 23, 1240, 118, ''); d.text(1240, 110, '5 V power board, on its edge. 47 uF lies in front', 17, 'middle')
     note(68, 9, 1435, 330, 'SWITCH\nunder the plate,\nslider down', 'start'); note(67, -10, 1435, 520, 'CHARGER\nunder the plate,\nport down', 'start')
+    note(50.5, -23, 1225, 738, 'fuse, with the resistors and 0.1 uF above it')
     d.text(85, Y + 6, 'TAIL', 22, bold=True); d.text(1510, 446, 'HEAD', 22, bold=True)
     d.rules(60, 780, ['All five motor cables come up on the left side, through three slots. The motors and the motion sensor sit below, in the body. Dashed parts are under the plate.'], 'Left side of the dog is at the top of this picture')
     d.save('dog-4-where-things-go.svg')

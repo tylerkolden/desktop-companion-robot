@@ -81,7 +81,7 @@ The wire and heat-shrink leave plenty over. Buy the battery only as **protected*
 | 1 roll | PETG, 1.75 mm, black or your choice | For the body and the top plate |
 | 1 roll each | Caramel or gold, cream, dark brown, 1.75 mm | Cover, head and tail; legs; ears and spot. The colours are your choice |
 
-One mixed kit of M2 inserts and screws covers this if it has those sizes and counts. We have no link on record for the kit used here. ⚠️ [B0FC1J7W9V](https://www.amazon.com/dp/B0FC1J7W9V) is one candidate nobody has checked. The whole dog is well under 1 kg of plastic. The motor bags hold the screws for the legs and tail.
+One mixed kit covers this. The one used here has M2 screws in 5, 6, 7, 8 and 10 mm and M2 inserts in 2, 3, 4, 5 and 6 mm, **50 of each**. Match those sizes. The 2 nuts may come separately. We have no link on record for that kit. ⚠️ [B0FC1J7W9V](https://www.amazon.com/dp/B0FC1J7W9V) is one candidate nobody has checked. The whole dog is well under 1 kg of plastic. The motor bags hold the screws for the legs and tail.
 
 ### 4. Tools
 

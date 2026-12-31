@@ -9,5 +9,5 @@ guide                the hands-on guide, the reference and the shopping list, as
 code                 a copy of the Dog program to read (upload from the repository, not from here)
 js                   the emulator and simulator
 
-Made from https://github.com/tylerkolden/desktop-companion-robot/tree/53f0cc56c86b0705a3d0e8c8770897753644017e
+Made from https://github.com/tylerkolden/desktop-companion-robot/tree/main
 Rebuild with: python scripts/build_package.py

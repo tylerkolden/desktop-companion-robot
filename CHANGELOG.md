@@ -1,5 +1,11 @@
 # Changelog
 
+## Package fixes after a second check — 2026-12-31
+
+- Every connection and polarity in the four drawings was traced again and is right.
+- Guide: how to join wires to push-on pins, which power board holes to use, USB before the wall supply, and a check of the motor board's capacitor before VOUT is connected.
+- Drawing 4 shows the fuse, resistors and 0.1 uF capacitor. README describes the insert and screw kit.
+
 ## Complete robot dog package — 2026-12-31
 
 - `robot-dog-package/`: one folder that opens in a browser and works without internet. Emulator, simulator, STL files, wiring, code links, guide and reference.

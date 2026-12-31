@@ -107,6 +107,10 @@ An adult solders, with **no battery in the holder**.
 | XIAO **3V3**, **GND**, **D4**, **D5** | Red block, as now: 3.3 V, ground, SDA, SCL for the motor board, screen and sensor |
 | Motor board 0, 1, 2, 3, 4 | Front left, front right, back left, back right, tail |
 
+**Joining to pins:** the brain and the motor board's header have push-on pins. For header **V+**, brain **5V** and **D1**, cut spare female jumper wires in half and solder the cut ends to the diode, the sense point and the 0.1 uF capacitor. The brain has only one GND pin and it is already in use, so give the capacitor's **GND** leg half of a male jumper and push it into the spare hole in the red block's GND row. Don't solder to the pins themselves.
+
+The power board has two **VIN** holes and two **GND** holes. Use one pair for the thick wires and the other for the 47 uF capacitor and the resistors.
+
 Bridge the charger's 500 mA jumper with solder. Leave the power board's **EN** pin empty.
 
 ## Where things go
@@ -176,6 +180,7 @@ The fixes are in [PR 5](https://github.com/tylerkolden/desktop-companion-robot/p
 **Only real parts can show:**
 
 - Your motors' real current.
+- Whether the power board starts cleanly into the big black capacitor on your motor board. Pololu tested "a few hundred" uF. Yours looks like 470 to 1000 uF in your photo, so read the number printed on it before you connect VOUT. If it says more than 470, ask first.
 - The new holder's shape, and whether it stays cool. Keystone gives no current limit.
 - Heat under the closed cover, which has no vents.
 - Whether the wires fit without pinching.
