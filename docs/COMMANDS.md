@@ -111,9 +111,9 @@ Robot commands (type in the monitor):
 2. On the phone, join the `RobotDog` Wi-Fi. Most phones then pop up "Sign in to network" and open the dog's control page by themselves. If yours doesn't, open http://192.168.4.1.
 3. Open `http://192.168.4.1` (most phones open it by themselves). The page has a big STOP, Motors on/off, action buttons, mood buttons and live status.
 
-Motors turned on from the phone stay on only while the page is open: if the phone leaves or the page closes for 4 seconds, every servo output turns off. Calibration and Wi-Fi changes work over USB only.
+Motors turned on from the phone stay on only while the page is open: if the phone leaves or the page closes for 4 seconds, every servo output turns off. Wi-Fi and battery-check changes work over USB only. Calibrate on the page under **Calibrate legs**, or with `cal` over USB.
 
-Compiled only so far; leg directions, centers and limits must be measured on the assembled dog before trusting the poses.
+The 11 December version has run on the real dog. The updated version is built but not uploaded yet. Try any command first on the [simulated dog](../robot-dog-package/index.html).
 
 ## PowerShell: talk to the computer
 

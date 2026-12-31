@@ -1,5 +1,15 @@
 # Changelog
 
+## Complete robot dog package — 2026-12-31
+
+- `robot-dog-package/`: one folder that opens in a browser and works without internet. Emulator, simulator, STL files, wiring, code links, guide and reference.
+- Emulator: the unmodified Dog program compiled for the browser, with stand-in parts. It reproduces both bugs of the 11 December program (Full sweep, phone stop) and shows the updated program fixes them in software.
+- Simulator: real part shapes, motors, resting tilt, motion sensor, battery and power board. Currents are estimates.
+- Four new wiring drawings for the battery-inside design, wall power and part placement.
+- New hands-on guide and reference. README, plan, CAD and wiring pages now point to them; older pages are marked as history.
+- README: a full shopping list for the whole dog, with confirmed and unconfirmed links marked.
+- Brings the work of pull requests 1 to 6 together. Nothing here was tried on the real dog.
+
 ## Dog program: fixes from the final design review — 2026-12-31
 
 - **Full sweep and Swing did nothing.** The page's request arrived after the loop had read the clock, so "time since start" wrapped round to a huge number and the swing ended at once. The clock is now read again after each request.

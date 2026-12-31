@@ -1,14 +1,107 @@
-# Desktop Companion Robot
+# Desktop Companion Robot: the robot dog
 
-Wiring reference: [full pinout atlas and verification limits](docs/wiring/README.md). Use the stage matching your lesson; do not connect every pictured module at once.
+A small, cute robot dog with an OLED face, four legs, a wagging tail and a motion sensor. Tyler and Andrew are building it to learn robotics.
 
-**Current learning path:** [seven standalone lessons](lessons/README.md), each with its own program and page. Test acceleration, rotation rate, chip temperature, OLED and servo control separately; use Integration for the team test.
+## Start here: the complete package
 
-A personal, solder-free desktop robot inspired by Nickson Kiprotich's TN-24: an OLED face, four expressive legs, and motion sensing. Build a corded V1 first, then develop a cordless V2.
+After you download or pull this repository, open **[`robot-dog-package/index.html`](robot-dog-package/index.html)** in Chrome or Edge. It works without internet and has everything in one place:
 
-**Status: owner reports all seven electronics lessons completed successfully. Printable fit gauges are available; the owner reports the revised two-dot servo gauge fits best. Full body/leg CAD and assembled robot behavior remain unverified.** This is an early build in progress, not a completed robot kit. Full body/leg CAD and walking behavior remain pending.
+- **Play:** the real Dog program running without the dog (the emulator), driving a 3D dog made from the real parts (the simulator), with the real phone page.
+- **Build guide** and **reference**, also as PDFs in [`robot-dog-package/guide`](robot-dog-package/guide).
+- **Print:** every current STL file, in printing order.
+- **Wiring:** four drawings and every connection as a table.
+- **Parts:** the full shopping list, also [below](#shopping-list).
+- **Code:** links to each part of the program.
 
-## Learn together
+On GitHub, read the [hands-on guide](docs/ROBOT-DOG-GUIDE.md) and the [reference](docs/ROBOT-DOG-REFERENCE.md).
+
+## Where the dog is now (31 December 2026)
+
+| Part | State |
+|---|---|
+| Brain, screen, motion sensor, motor board | Working on the real dog, on wall power |
+| Legs | Three move. The front-left motor needs replacing |
+| Tail | Not yet seen moving |
+| Dog program | The 11 December version is on the dog. The update in this repository is built, not uploaded |
+| Battery inside the body | Designed. Nothing bought, printed or wired. See [POWER-INSIDE-18650.md](docs/POWER-INSIDE-18650.md) |
+| Walking forward | Not written yet. Today's walk is a shuffle on the spot |
+
+![How the dog's boards connect](docs/wiring/images/dog-2-messages-motors.svg)
+
+All four drawings: [battery power](docs/wiring/images/dog-1-battery-power.svg), [messages and motors](docs/wiring/images/dog-2-messages-motors.svg), [wall power](docs/wiring/images/dog-3-wall-power.svg), [where everything sits](docs/wiring/images/dog-4-where-things-go.svg).
+
+## Shopping list
+
+Everything one person needs to build this dog from nothing. **Already building with us?** You own the robot parts and tools. You only need the battery parts.
+
+**How sure is each link?** ✅ means the page was opened and the part matched on 31 December 2026. ⚠️ means nobody has confirmed that the link still works. For those, search for the exact words in the "Must say" column and trust the words, not the link.
+
+### 1. Robot parts (Amazon)
+
+| Need | Part | Must say | Sold as | Link |
+|---|---|---|---|---|
+| 1 | Brain: Seeed Studio XIAO ESP32C3 | ESP32**C3**, **Pre-Soldered** | 1 | ✅ [B0DRNSV5CS](https://www.amazon.com/dp/B0DRNSV5CS), $10.99 |
+| 1 | Motion sensor: AOICRIE GY-521 MPU6050 | GY-521, MPU6050, **Pre-Soldered** | 3, so 2 spares | ✅ [B0D2TJVMNY](https://www.amazon.com/dp/B0D2TJVMNY), $13.99 |
+| 5 | Motor: WWZMDiB SG90 micro servo | SG90, **180 degree** (not continuous), 4.8 to 6 V, horns and screws included | 12, so 7 spares | ⚠️ [B0C7KPXPQV](https://www.amazon.com/dp/B0C7KPXPQV) |
+| 1 | Motor board: Teyleten PCA9685 | PCA9685, 16-channel, I2C, green screw block and pins fitted | 2, so 1 spare | ⚠️ [B0CNVBWX2M](https://www.amazon.com/dp/B0CNVBWX2M) |
+| 1 | Screen: 0.96 inch OLED | SSD1306, 128 x 64, **I2C, 4 pins**, pins fitted | check the page | ⚠️ [B0F5WPZJ92](https://www.amazon.com/dp/B0F5WPZJ92) |
+| 1 | Red wiring block: mini breadboard | 25 holes (5 rows of 5), about 22 x 16.5 mm, two pegs underneath | a pack, so spares | ⚠️ [B0146MGBWI](https://www.amazon.com/dp/B0146MGBWI) |
+| about 20 | Dupont jumper wires | female-female, male-female and male-male | a pack, so spares | ⚠️ [B01EV70C78](https://www.amazon.com/dp/B01EV70C78) |
+
+The printed parts are shaped around these exact boards. A different brand can have its screw holes in other places, so compare sizes before you swap one.
+
+### 2. Battery parts (DigiKey and Illumn): $62.32
+
+Before shipping and tax. All in stock on 31 December 2026. **First [measure your motors](docs/ROBOT-DOG-GUIDE.md#step-6-measure-before-you-buy).** It's free, and some SG90 motors use more power than this design can give.
+
+| Need | Part | Exact number | Link | Total |
+|---|---|---|---|---|
+| 1 | Battery holder | Keystone **1042P** (with the P) | ✅ [DigiKey](https://www.digikey.com/en/products/detail/keystone-electronics/1042P/4286267) | $5.94 |
+| 1 | 5 V power board | Pololu **4012** (U3V40F5) | ✅ [DigiKey](https://www.digikey.com/en/products/detail/pololu/4012/16164503) | $9.95 |
+| 1 | USB-C charger | Adafruit **4410** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4410/10673110) | $5.95 |
+| 1 | Slide switch, 6 A | C&K **1101M2S3CQE2** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/c-k/1101M2S3CQE2/67042) | $7.12 |
+| 1, buy 2 | Fuse, 5 A (one spare) | Littelfuse **0251005.MXL** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0251005-MXL/700749) | $2.48 |
+| 1 | 0.1 uF capacitor | KEMET **C320C104K5R5TA** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA/818040) | $1.49 |
+| 1 | 47 uF capacitor | Panasonic **ECA-1EM470** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1EM470/245010) | $0.25 |
+| 1 | Diode | **1N5819** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/taiwan-semiconductor-corporation/1N5819/7357079) | $0.32 |
+| 2 | 100k resistor | YAGEO **MFR-25FRF52-100K** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-100K/14630) | $0.20 |
+| 1 | Red wire, 22 AWG **stranded**, 25 ft | SparkFun **08865** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/sparkfun-electronics/08865/6833925) | $5.59 |
+| 1 | Black wire, 22 AWG **stranded**, 25 ft | SparkFun **08867** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/sparkfun-electronics/08867/6833930) | $5.59 |
+| 1 | Heat-shrink kit | Adafruit **4559** | ✅ [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4559/12396896) | $9.95 |
+| 1 | Battery, 18650 | LG MJ1, **protected, button top**, 68.8 mm long | ✅ [Illumn](https://illumn.com/18650-lg-mj1-inr18650-mj1-high-discharge-protected-button-top.html) | $7.49 |
+
+The wire and heat-shrink leave plenty over. Buy the battery only as **protected**: a bare cell has no safety circuit.
+
+### 3. Screws, inserts and plastic
+
+| Need | Part | Must say |
+|---|---|---|
+| 17 of M2 x 4, 2 of M2 x 3 | Brass heat-set inserts | M2, **3.2 mm** across the outside |
+| 21 of M2 x 6, 4 of M2 x 8, 4 of M2 x 5, 4 of M2 x 10, 2 nuts | M2 machine screws | M2. Many kits skip the 5 mm length, so check |
+| 1 roll | PETG, 1.75 mm, black or your choice | For the body and the top plate |
+| 1 roll each | Caramel or gold, cream, dark brown, 1.75 mm | Cover, head and tail; legs; ears and spot. The colours are your choice |
+
+One mixed kit of M2 inserts and screws covers this if it has those sizes and counts. We have no link on record for the kit used here. ⚠️ [B0FC1J7W9V](https://www.amazon.com/dp/B0FC1J7W9V) is one candidate nobody has checked. The whole dog is well under 1 kg of plastic. The motor bags hold the screws for the legs and tail.
+
+### 4. Tools
+
+| Tool | What to look for | Link |
+|---|---|---|
+| 3D printer | Any with a bed of about 200 mm. This dog was printed on a Bambu Lab A1 | ⚠️ [B0D17TMWFB](https://www.amazon.com/dp/B0D17TMWFB) |
+| Wall supply for the bench | **5 V, 4 A**, with a plug-to-screw-terminal adapter. A display that shows amps makes the motor test possible | ⚠️ [B0D65GK31F](https://www.amazon.com/dp/B0D65GK31F) (no display) |
+| Multimeter | DC volts and a continuity beep | ⚠️ [B01ISAMUA6](https://www.amazon.com/dp/B01ISAMUA6) |
+| Soldering iron with a stand | Adjustable, about 60 W. Also presses in the inserts | ⚠️ [B09DY7CCW5](https://www.amazon.com/dp/B09DY7CCW5) |
+| Solder | Rosin core, for electronics, 0.6 to 0.8 mm | |
+| Wire stripper | Has a 22 AWG notch | ⚠️ [B073YG65N2](https://www.amazon.com/dp/B073YG65N2) |
+| Small screwdrivers | To fit M2 and the motor screws, and a small flat one | ⚠️ [B07PV5D3VV](https://www.amazon.com/dp/B07PV5D3VV) |
+| USB-C cable for code | A **data** cable that fits your computer | ⚠️ [B01GGKYKQM](https://www.amazon.com/dp/B01GGKYKQM) (USB-A end) |
+| USB-C cable for charging | **Plug body no bigger than 12.5 x 7 mm**, or it won't fit the bracket. The code cable may do both jobs | |
+| USB phone charger | 5 V, 1 A or more | |
+| Safety glasses | For soldering and cutting wire | |
+
+You also need a Windows computer for the upload tools, and a phone.
+
+## Learn the basics first
 
 **New to robotics? Start with [the beginner guide](docs/START-HERE.md), then follow [the hands-on lessons](lessons/README.md).** No previous coding experience is assumed. Work with an adult, predict what will happen, test one thing, and record the result.
 
@@ -33,66 +126,22 @@ Setup downloads pinned tools into this checkout's ignored `.tools/` folder. No a
 - [Experiment template](templates/EXPERIMENT.md) and [contribution process](CONTRIBUTING.md)
 - [Reproduce the book and CAD](docs/REPRODUCE.md)
 
-The repository is currently private; new users need GitHub access or an authorized copy. Tool binaries are downloaded, not committed. The final printable body and legs are still unfinished; this is a teaching project in development.
+The repository is currently private; new users need GitHub access or an authorized copy. Tool binaries are downloaded, not committed. 
 
-## Build something now
+## History
 
-Finished the seven lessons? Current build: [checkpoint 5, one working leg](docs/BUILD-CHECKPOINT-05.md). Print one leg and its test stand, fit it to your V4 servo mount, and measure which pulse makes which angle. The owner reports the V4 mount was built and its screws fit. New builders should first complete [checkpoint 1](docs/BUILD-CHECKPOINT-01.md).
-
-- All additional V1 parts are reported in hand. Begin with checks rather than more electronics purchases.
-- Start with [First power-on](docs/FIRST-POWER-ON.md): upload the bench firmware, check the OLED and motion sensor, then calibrate one unloaded servo.
-- Print the [two fit gauges](cad/README.md) to check your hardware dimensions before printing a complete body.
-- Record `status` / `scan` output and fit results so the next enclosure revision can match the actual parts.
-
-## Start here
-
-1. Review the [Amazon shopping list](docs/SHOPPING-LIST.md) before ordering.
-2. Follow the [staged build instructions](docs/BUILD.md) and the new first-power-on guide. Full enclosure assembly remains a later stage.
-3. Use the [wiring specification](docs/WIRING.md) and [measurement sheet](docs/MEASUREMENTS.md).
-4. Track progress against the [V1/V2 plan](docs/PLAN.md) and record results in the [test log](docs/TEST-LOG.md).
-5. See the [upstream study and sources](docs/UPSTREAM.md) for what exists in TN-24 and what we need to implement.
-
-## Is the shopping list complete?
-
-**Bench electronics and tools: selected, with receipt checks. Full physical robot: not yet.**
-
-The remaining procurement decisions are filament, enclosure screws/nuts and retention hardware after CAD, and a USB power source if the robot must operate away from a computer. The selected adapter's picture shows a screw-terminal accessory, but its written package list is ambiguous; verify it arrives. Do not buy duplicate electronics already owned.
-
-## Design requirements
-
-| Area | V1 decision |
-|---|---|
-| Assembly | No user soldering; installed headers, plug-in cables, screw terminals |
-| Controller | Pre-soldered Seeed XIAO ESP32C3 |
-| Face | AITRIP 0.96-inch SSD1306, 128 x 64, I2C |
-| Movement | Four SG90 positional servos through a PCA9685 board |
-| Sensing | Pre-soldered GY-521 MPU6050 |
-| Power | USB for controller; separate regulated 5V/4A supply for servos; shared ground |
-| Printing | Bambu Lab A1; editable source CAD and STL exports planned |
-| Purchasing | Amazon only |
-| V2 | Cordless, with a newly qualified battery/charger/regulator system |
-
-V1 has **two power leads during development**. A one-cord arrangement is not yet designed. The controller remains usable for later Wi-Fi features; camera or voice AI is outside V1.
-
-```mermaid
-flowchart LR
-  USB[USB power and programming] --> MCU[XIAO ESP32C3]
-  MCU -->|3.3V logic and I2C| OLED[OLED face]
-  MCU -->|3.3V logic and I2C| IMU[MPU6050]
-  MCU -->|3.3V logic and I2C| PWM[PCA9685]
-  PSU[5V 4A wall supply] -->|V+ and GND| PWM
-  PWM --> LEGS[Four SG90 servos]
-```
-
-All modules share ground. The servo supply does not feed the XIAO's 5V or 3V3 pins in this arrangement.
+The first stage was a solder-free, corded bench robot: [shopping list](docs/SHOPPING-LIST.md), [staged build](docs/BUILD.md), [wiring for the lessons](docs/WIRING.md) and the [build checkpoints](docs/BUILD-CHECKPOINT-05.md). They still explain the lessons, but the dog has moved on. Where they differ, the hands-on guide wins.
 
 ## Repository layout
 
-- `docs/`: shopping, wiring, assembly, measurement, validation, and roadmap.
-- `firmware/`: bench diagnostics, calibration, animated face and a small gesture demo.
-- `cad/`: editable fit gauges and STL exports; full robot models are pending.
-- `scripts/`: repeatable firmware build and STL validation.
-- `lessons/`: standalone introductory sketches and guided experiments.
+- `robot-dog-package/`: the finished package. Built by `scripts/build_package.py`; don't edit it by hand.
+- `web/dog-package/`: source of the package's page, emulator and simulator.
+- `lessons/`: the lessons, and the Dog program in `lessons/sketches/Dog`.
+- `cad/`: editable OpenSCAD parts and every STL version. [Which ones are current](cad/README.md).
+- `docs/`: guide, reference, power design, plan and test log.
+- `web/ground-station/`: laptop dashboard and recorder for the dog.
+- `firmware/`: the first bench programs.
+- `scripts/`: checks and build tools.
 - `robot.ps1` and `toolchain.psd1`: one command entry point and pinned dependencies.
 - `templates/`: experiment records; keep personal drafts in ignored `notes/`.
 

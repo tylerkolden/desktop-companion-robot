@@ -264,3 +264,9 @@ Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new p
 - Uploaded the connector-0 build (commit 1c5d12a) on COM3 with servo power unplugged; status: MPU6050, OLED, PCA9685 OK; motors off. Over serial: `cal 3 dir -1`, `cal save`. Saved calibration: FL 1480us dir -1; FR 1270 +1; BL 1910 +1 (reach -90..+53); BR 2120 -1 (reach -34..+90); all ends 500..2500us. Sit is now limited to about 53 deg by back left's reach.
 - Owner observed afterwards: the back legs move in the right direction together. Full sweep did nothing on any leg. The page sends /calswing?full=1 (checked against the stand-in dog); the cause on the real dog is not yet known (it may be a refusal message). Next: repeat Full sweep with the ground station recording.
 - 2026-12-31 (code review, not a physical test): the Dec 11 "Full sweep did nothing" report is explained by a timing bug. /calswing set swingStart=millis() after loop() had read `now`, so swingTick(now) computed now-swingStart as a wrapped huge number and ended the swing at once. A second bug meant the page's 4-second safety stop never engaged: /cmd compared the text with "motors on" after command() had split it with strtok. Both are fixed (webTick re-reads millis(); the comparison happens before command()). Built for the XIAO ESP32C3; not uploaded or tested on the dog.
+
+## 2026-12-31: Dog program in the emulator (software only, not the dog)
+
+- The unmodified Dog program was compiled for the browser and run with stand-in parts (`web/dog-package/page/test.mjs`). All checks passed on the updated program.
+- The 11 December program (1c5d12a) shows the same Full sweep failure the owner saw, and keeps the motors on when the phone page is gone. The updated program does neither.
+- With the design's estimated currents, walking first reports LOW at about 48% charge. The 3.3 V limit needs tuning from a real battery run.

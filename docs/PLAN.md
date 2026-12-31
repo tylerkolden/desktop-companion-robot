@@ -1,5 +1,17 @@
 # Development plan
 
+## Now (31 December 2026): the robot dog
+
+Follow [the hands-on guide](ROBOT-DOG-GUIDE.md). In order:
+
+1. Upload the updated Dog program, replace the front-left motor, attach the tail, calibrate.
+2. Measure the motors' real current on wall power, then order the battery parts.
+3. Print and test-fit, solder, check with a meter, assemble.
+4. First battery run, cover off, then cover on.
+5. Write a walk that goes forward.
+
+The battery design replaces the old "V2: cordless" section below. The owner chose a protected 18650 cell inside the body and parts from DigiKey and Illumn, and accepts adult soldering for the power wires. The rest of this page is history.
+
 ## Current teaching architecture
 
 Seven separate lesson pages and sketches replace the stacked Companion lesson flow. Test acceleration, rotation rate, die temperature, OLED and servo control independently, then integrate. Shared command handling keeps the interface consistent. The owner reports all seven current lessons completed successfully, including satisfactory larger servo movement. This is user-reported bench evidence, not a measured mechanical-range or four-leg validation. See the test log.

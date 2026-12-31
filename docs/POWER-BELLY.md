@@ -1,4 +1,4 @@
-# Power belly: running the dog on its own battery
+# Power belly: running the dog on its own battery (replaced)
 
 > **2026-12-31: do not print or order from this page.** The charger and boost chosen since then do not fit Tub V3 / Tray V1.
 > The chosen replacement is [POWER-INSIDE-18650.md](POWER-INSIDE-18650.md). Sections 1, 7 and 9 here still apply.

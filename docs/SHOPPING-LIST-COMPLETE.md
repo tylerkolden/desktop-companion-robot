@@ -1,5 +1,7 @@
 # Complete shopping list: the whole robot dog (2026-12-08)
 
+> **31 December 2026: don't order power parts from this page.** The battery, charger and power board changed. Use [the README](../README.md#shopping-list).
+
 One list for everything the cordless dog needs: brains, motors, sensors, power, fasteners, wire and tools.
 Amazon only. **Link check (2026-12-08, 3:15 PM):** every link below is a direct product link (amazon.com/dp/...),
 and each one was found live in Amazon's own search results with the product title shown here. There are no

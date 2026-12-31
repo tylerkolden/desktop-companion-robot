@@ -1,5 +1,7 @@
 # V1 wiring specification
 
+> **Wiring the whole dog?** Use the four drawings and the table in [the reference](ROBOT-DOG-REFERENCE.md#wiring). This page is the first bench robot, used in the lessons.
+
 Wiring reference: [full pinout atlas and verification limits](wiring/README.md). Use the stage matching your lesson; do not connect every pictured module at once.
 
 Status: proposed connection plan, not yet physically validated. Read board labels; do not infer pin order from wire colors or the orientation of an online photograph.

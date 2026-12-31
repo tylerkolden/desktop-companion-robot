@@ -1,5 +1,7 @@
 # Amazon-only shopping list
 
+> **31 December 2026: history.** The current list of parts to buy is in [the README](../README.md#shopping-list).
+
 > **Newest complete list (2026-12-08, whole project incl. the power belly): [SHOPPING-LIST-COMPLETE.md](SHOPPING-LIST-COMPLETE.md).**
 
 Wiring reference: [full pinout atlas and verification limits](wiring/README.md). Use the stage matching your lesson; do not connect every pictured module at once.

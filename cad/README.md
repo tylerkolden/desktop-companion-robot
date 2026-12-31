@@ -1,5 +1,18 @@
 # CAD workspace
 
+## Current parts (31 December 2026)
+
+Everything else on this page is design history. Print settings are in the [package](../robot-dog-package/index.html).
+
+| Print now, in this order | Already printed, still current |
+|---|---|
+| battery-holder-fit-test, dog-power-bracket-v3, dog-deck-v9 (PETG), dog-spot-v1, dog-shell-v5 | dog-body-v9, leg-v8 (4), dog-tail-v1, dog-head-v4-chin, dog-head-v4-shell, dog-head-v4-face, dog-ears-v3-left, dog-ears-v3-right |
+
+None of the first group has been printed or fitted yet. Don't print Deck V7, Shell V3, Power tray V1 or any battery tub.
+
+## History
+
+
 Original fit gauges are available now. **These are measurement samples, not the final enclosure or structural servo mounts.** The owner has tested the two-dot opening and reported loose V2 retention. V4 screw retention is not physically tested yet.
 
 | File | Purpose | Overall dimensions |
