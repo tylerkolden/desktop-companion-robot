@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('help','setup','doctor','build','ports','upload','status','monitor')][string]$Task = 'help',
-    [ValidateSet('Basics','Accelerometer','Gyroscope','Temperature','Display','Servo','Leg','Integration','Companion','Hello','Scanner','Face','Motion')][string]$Sketch = 'Basics',
+    [ValidateSet('Basics','Accelerometer','Gyroscope','Temperature','Display','Servo','Leg','Integration','Dog','Companion','Hello','Scanner','Face','Motion')][string]$Sketch = 'Basics',
     [ValidatePattern('^COM[1-9][0-9]*$')][string]$Port,
     [ValidateSet(115200,230400,460800,921600)][int]$UploadBaud = 115200,
     [switch]$ServoPowerDisconnected
@@ -24,6 +24,7 @@ power is physically disconnected; software cannot verify it. Upload compiles
 first and replaces the installed program. Opening a port can reset the board.
 Monitor is interactive; Ctrl+C closes it. Start at docs/START-HERE.md.
 Course sketches: Basics, Accelerometer, Gyroscope, Temperature, Display, Servo, Integration.
+Whole robot: Dog (moods, poses, tail, reactions).
 Legacy sketches: Hello, Scanner, Face, Motion, Companion.
 Tools download into ignored .tools/ inside this checkout.
 Uploads request 115200 baud by default; override with -UploadBaud 921600.
