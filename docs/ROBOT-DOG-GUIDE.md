@@ -57,8 +57,6 @@ git switch main
 git pull
 ```
 
-If the pull request for this package isn't merged yet, type `git switch claude/project-thread-1fh24v` in place of the last two lines.
-
 - [ ] Upload the program:
 
 ```powershell
@@ -84,7 +82,9 @@ You need: a spare SG90 from your 12-pack, a small screwdriver, and 2 M2 x 6 scre
 
 - [ ] Unplug the wall supply and the USB cable.
 - [ ] **Test the new motor before you fit it.** Plug it into connector 0 on the motor board and lay it on the table. Match the plug: brown or black to GND, red to V+, orange or yellow to signal.
-- [ ] Put the horn on loosely. Power up, press **Motors on**, then **stand**, then **sit**, then **bow**. Does it turn on **bow**? Then it is a good motor.
+- [ ] Put the horn on loosely.
+- [ ] Power up in this order: USB cable to the computer first (it powers the brain), then the wall supply (it powers the motors).
+- [ ] On the phone, press **Motors on**, then **stand**, then **sit**, then **bow**. Does it turn on **bow**? Then it is a good motor.
 - [ ] Leave it at **stand** for a moment, then press **Motors off** and unplug the wall supply. The shaft is now near its middle.
 - [ ] Take the leg and the old motor out. Fit the new motor from the inside with the 2 screws.
 - [ ] Push the horn on so the leg points as near to **straight down** as the teeth allow. Screw it on.
@@ -99,6 +99,7 @@ You need: a spare SG90 from your 12-pack, a small screwdriver, and 2 M2 x 6 scre
 
 A motor signal is a pulse, measured in microseconds (millionths of a second). About 11 microseconds moves the leg 1 degree. Every motor's "straight down" is a different number, so each leg keeps its own.
 
+- [ ] Plug in the USB cable, then the wall supply. The brain needs USB the whole time.
 - [ ] Hold the dog up so its legs hang in the air. Turn **Touch reactions** off if you hold it upside down.
 - [ ] Join the **RobotDog** Wi-Fi. The page opens by itself, or go to `http://192.168.4.1`.
 - [ ] Press **Motors on**, then **stand**. Open **Calibrate legs**.
@@ -161,15 +162,22 @@ Have [drawing 1](wiring/images/dog-1-battery-power.svg) in front of you. An adul
 
 **No battery in the holder.** Work on the table, not inside the dog. Cut each wire a little long, and slide the heat-shrink on **before** you solder.
 
+**How to join wires to push-on pins:** the brain and the motor board's header have pins that jumper wires push onto. **Never solder to the pins.** Cut a spare jumper wire in half, push its plug onto the pin, and solder the cut end to your part. You need:
+
+- 3 female halves: one for the motor board's header **V+**, one for the brain's **5V**, one for the brain's **D1**.
+- 1 male half: it goes in the spare hole of the red block's **GND** row. The brain has only one GND pin, and it is already in use.
+
+**The power board has two VIN holes and two GND holes.** Use one VIN and one GND for the thick wires. Use the other two for the 47 uF capacitor and the resistors.
+
 - [ ] Holder **+** to one end of the **fuse**, as close to the holder as you can. Cover the fuse and both joints.
 - [ ] Other end of the fuse to **charger BAT**, and to the switch's **middle** pin.
 - [ ] Switch end **pin 1** to the power board's **VIN**. Cover pin 3; it stays empty.
 - [ ] Holder **-** to **charger GND** and **power board GND**.
 - [ ] **47 uF capacitor** across VIN and GND, right at the power board. The leg beside the stripe goes to **GND**.
 - [ ] **VIN** to a 100k resistor, to the sense point, to the other 100k resistor, to **GND**.
-- [ ] Sense point to the brain's **D1**. Put the **0.1 uF capacitor** from D1 to GND, close to the brain.
+- [ ] Sense point to the brain's **D1**, with a female half. Put the **0.1 uF capacitor** from D1 to **GND**, close to the brain. Its GND leg uses the male half.
 - [ ] Power board **VOUT** and **GND** to the motor board's green block, **V+** and **GND**. Don't connect these yet: do Step 10 first.
-- [ ] Motor board header **V+** through the **diode** to the brain's **5V**. The stripe points toward the brain.
+- [ ] Motor board header **V+** through the **diode** to the brain's **5V**, with a female half at each end. The stripe points toward the brain.
 - [ ] Bridge the charger's 500 mA jumper with solder. Leave the power board's **EN** empty.
 
 **Why these little parts?**
@@ -187,7 +195,9 @@ Have [drawing 1](wiring/images/dog-1-battery-power.svg) in front of you. An adul
 - [ ] **VOUT to GND: about 5 V.**
 - [ ] **Sense point to GND: about half of the battery's voltage.** Measure the battery too, and divide by 2. Were you right?
 - [ ] Switch off. VOUT falls to 0 V. Put a paint dot on the ON side.
-- [ ] Take the battery out. Now connect VOUT and GND to the green block.
+- [ ] Take the battery out.
+- [ ] **Read the big black capacitor on the motor board.** It has a number followed by uF. **470 or less:** carry on. **More than 470: stop and ask Claude.** A bigger one takes a bigger gulp at switch-on, and the power board's maker only tested "a few hundred".
+- [ ] Now connect VOUT and GND to the green block.
 
 ## Step 11. Put it together
 
