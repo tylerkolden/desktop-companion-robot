@@ -1,126 +1,183 @@
-# Battery inside: power from one 18650 cell
+# Robot dog: final hardened design
 
-Status (2026-12-31): **the battery sits inside the body, above the top plate** (owner: "the battery is too low. make it higher and inside the dog").
-The belly tubs are all dropped. **Not printed, not wired, not tested.**
-Fit was checked on the computer only, using sizes from maker drawings.
+31 December 2026. This replaces the earlier parts lists and build guide. Nothing here has been bought, printed, wired or uploaded yet.
 
-Interactive version (3D model, live gauges, parts, build steps): ask for the "Robot dog battery lab" page.
+## What changed, and why
 
-## Why a new cell
+| Change | Why |
+|---|---|
+| **Added a 5 A fuse** at the battery holder | The wire to the charger is live even with the switch off. Until now only the circuit inside the battery protected it. |
+| **Added a small 0.1 uF capacitor** at D1 | Steadies the battery reading, so noise can't stop the dog. |
+| **Measure the motors before ordering** | Every current figure is an estimate. Some SG90 copies draw twice as much, and this power board could not feed them. |
+| **Print a small holder test piece first** | Keystone changed the holder's base on 28 September 2026. The top plate was drawn from the older drawing. |
+| **Two bugs in the Dog program** | Full sweep ended the instant it started. The stop that should turn the motors off when the phone page closes never worked. |
+| **Motors start one at a time** | All starting together on a half-full battery could pull about 8 A and restart the dog. |
+| **New low-battery limits: 3.3 V and 3.0 V** | Walking pulls the reading down by about 0.3 V. The old 3.5 V would have refused to move with roughly half the charge left. |
+| **Battery changes are easier than the guide said** | The cover lifts off with the head, legs and tail still on. |
 
-The owned flat pack is rated 1.5 A. The Dog program moves 2 to 4 legs at once. Estimates, from typical SG90 figures:
+The holder, power board, charger, switch, diode, resistors, 47 uF capacitor and battery stay the same. So do the top plate, bracket, cover and spot files.
 
-| Doing | At 5 V | From the cell (3.9 V, 90% boost) |
+## Before you order: a free 5-minute test
+
+On the wall supply, with the front-left motor replaced (a spare is in your 12-pack):
+
+1. Hold the dog in the air, press **Walk**, and read the amps on the supply.
+2. Put the dog on the floor, press **Walk** again, and read the amps.
+3. Hold one paw still for no more than 2 seconds while it tries to move. See how much the amps rise.
+
+| Reading | Order | Stop and ask |
 |---|---|---|
-| Standing | 0.55 A | 0.8 A |
-| One leg moving | 0.75 A | 1.1 A |
-| Walking, 4 legs moving | 1.35 A | 1.9 A |
-| All 4 legs jammed | 2.95 A | about 4.5 A full, 6 A or more on a low cell |
+| Walking on the floor | 2.0 A or less | more than 2.0 A |
+| Extra for one held leg | 0.7 A or less | more than 0.7 A |
 
-Limits: boost 4 A for long periods, 4.5 A for several seconds; switch 6 A; cell 8 A. Walking stays inside all of them.
-**A full jam does not**: the boost should overheat and stop boosting, and the brain may restart. Switch off within seconds. **Measure the real servo current on
-the wall supply** if you can; these numbers are not measurements of this dog.
+A supply display is slow and misses short peaks, so a pass is good evidence, not proof.
 
-## Parts (USD, before shipping and tax)
+## Parts list: $62.32 before shipping and tax
 
-Every page was opened live on 31 December 2026 and every part was in stock. DigiKey says a tariff may be added in the cart for
-the switch, diode, resistors and capacitor. Lowest stock: red wire 34, black wire 69. Illumn does not take batteries back.
+Every page was opened on 31 December 2026, and every part was in stock.
 
-| Need | Part | Search for | Must say | Price | Store |
-|---|---|---|---|---|---|
-| 1 | Battery holder | `1042P` | Keystone, with the P (not 1042) | 5.94 | [DigiKey](https://www.digikey.com/en/products/detail/keystone-electronics/1042P/4286267) |
-| 1 | 5 V boost converter | `Pololu 4012` | U3V40F5, 5 V output. Ships from Pololu; DigiKey may add a separate shipping fee | 9.95 | [DigiKey](https://www.digikey.com/en/products/detail/pololu/4012/16164503) |
-| 1 | USB-C charger | `Adafruit 4410` | USB Type-C charger board | 5.95 | [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4410/10673110) |
-| 1 | On/off slide switch | `1101M2S3CQE2` | C&K, 6 A, black slider. The whole number must match | 7.12 | [DigiKey](https://www.digikey.com/en/products/detail/c-k/1101M2S3CQE2/67042) |
-| 1 | Diode | `1N5819` | Taiwan Semiconductor, through hole | 0.32 | [DigiKey](https://www.digikey.com/en/products/detail/taiwan-semiconductor-corporation/1N5819/7357079) |
-| 2 | 100k resistor | `MFR-25FRF52-100K` | YAGEO, 1/4 W, through hole. 0.10 each | 0.20 | [DigiKey](https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-100K/14630) |
-| 1 | 47 uF capacitor | `ECA-1EM470` | Panasonic, 25 V, radial, 5 mm wide | 0.25 | [DigiKey](https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1EM470/245010) |
-| 1 | Red wire, 22 AWG stranded | `PRT-08865` | SparkFun, 25 ft | 5.59 | [DigiKey](https://www.digikey.com/en/products/detail/sparkfun-electronics/08865/6833925) |
-| 1 | Black wire, 22 AWG stranded | `PRT-08867` | SparkFun, 25 ft. Not 08022, which is solid | 5.59 | [DigiKey](https://www.digikey.com/en/products/detail/sparkfun-electronics/08867/6833930) |
-| 1 | Heat-shrink kit | `Adafruit 4559` | 280-piece kit | 9.95 | [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4559/12396896) |
-| 1 | Protected 18650 cell | `LG MJ1 protected button top` | Protected, button top, 3500 mAh, about 69 mm long | 7.49 | [Illumn](https://illumn.com/18650-lg-mj1-inr18650-mj1-high-discharge-protected-button-top.html) |
-| | **Total** | | | **58.35** | |
+**DigiKey, $54.83**
 
-Skip the wire or heat-shrink if you already have some. A USB-C cable with a slim plug (12.5 x 7 mm or less), a soldering iron with solder, a multimeter, M2 x 4 inserts and M2 x 6 screws are also needed.
+| Qty | Part | Exact number | Total |
+|---|---|---|---|
+| 1 | Battery holder | [1042P](https://www.digikey.com/en/products/detail/keystone-electronics/1042P/4286267) (Keystone, with the P) | $5.94 |
+| 1 | 5 V power board | [4012](https://www.digikey.com/en/products/detail/pololu/4012/16164503) (Pololu U3V40F5) | $9.95 |
+| 1 | USB-C charger | [4410](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4410/10673110) (Adafruit) | $5.95 |
+| 1 | Slide switch, 6 A | [1101M2S3CQE2](https://www.digikey.com/en/products/detail/c-k/1101M2S3CQE2/67042) (C&K) | $7.12 |
+| **2** | **Fuse, 5 A (new; one is a spare)** | [0251005.MXL](https://www.digikey.com/en/products/detail/littelfuse-inc/0251005-MXL/700749) (Littelfuse) | $2.48 |
+| **1** | **0.1 uF capacitor (new)** | [C320C104K5R5TA](https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA/818040) (KEMET) | $1.49 |
+| 1 | 47 uF capacitor | [ECA-1EM470](https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1EM470/245010) (Panasonic) | $0.25 |
+| 1 | Diode | [1N5819](https://www.digikey.com/en/products/detail/taiwan-semiconductor-corporation/1N5819/7357079) (Taiwan Semiconductor) | $0.32 |
+| 2 | 100k resistor | [MFR-25FRF52-100K](https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-100K/14630) (YAGEO) | $0.20 |
+| 1 | Red wire, 22 AWG stranded, 25 ft | [08865](https://www.digikey.com/en/products/detail/sparkfun-electronics/08865/6833925) (SparkFun; 34 left) | $5.59 |
+| 1 | Black wire, 22 AWG stranded, 25 ft | [08867](https://www.digikey.com/en/products/detail/sparkfun-electronics/08867/6833930) (SparkFun; 69 left) | $5.59 |
+| 1 | Heat-shrink kit | [4559](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4559/12396896) (Adafruit) | $9.95 |
 
-Do not buy: E-Switch toggle (replaced by the slide switch), DROK boost, TP4056 charger, JST battery plugs, 1000 uF capacitor, more servos.
+**Illumn, $7.49:** 1 [LG MJ1 18650, protected, button top](https://illumn.com/18650-lg-mj1-inr18650-mj1-high-discharge-protected-button-top.html). No returns unless it arrives faulty.
 
-Keystone does not publish a current rating for the 1042P. A reviewer's load test of the same family's 2-cell holder suggested
-5 A continuous, 7 to 8 A briefly. Walking needs about 2 to 3 A. The cell (68.8 mm) suits the holder's longer 68.9 mm drawing size.
+- **Already ordered the last list?** Nothing on it is wrong. Add only the 2 fuses and the 0.1 uF capacitor ($3.97). Any 0.1 uF ceramic capacitor marked 104 works.
+- Skip the wire or heat-shrink if you have some. The wire must be 22 AWG **stranded**.
+- DigiKey may add shipping for the Pololu board, and tariffs on some small parts.
+- Also needed: soldering iron, solder, multimeter, and a USB-C cable with a plug no bigger than 12.5 x 7 mm.
+
+**Screws and inserts, from the M2 kits you own.** These cover the new top plate, bracket and cover, plus Head V4 and the tail motor.
+
+| Where | Brass inserts | Screws |
+|---|---|---|
+| Top plate to body | 4 of M2 x 4 (in the body) | 4 of M2 x 8 |
+| Motor board | 4 of M2 x 4 | 4 of M2 x 6 |
+| Bracket | 2 of M2 x 4 | 2 of M2 x 6 |
+| Cover | 3 of M2 x 4 | 3 of M2 x 6 |
+| Red wiring block | none | 2 of M2 x 5 |
+| Head mount | 2 of M2 x 3 | 2 of M2 x 5 |
+| Ears | 2 of M2 x 4 | 2 of M2 x 10 |
+| Face plate | 2 of M2 x 4 | 2 of M2 x 6 |
+| Tail motor | none | 2 of M2 x 6 |
+| **Total** | **17 of M2 x 4, 2 of M2 x 3** | **13 of M2 x 6, 4 of M2 x 8, 4 of M2 x 5, 2 of M2 x 10** |
+
+Leg motors use 2 of M2 x 6 each. You only need those for the motor you replace.
 
 ## Print
 
-| File | Print |
-|---|---|
-| `dog-deck-v9.stl` | Flat, no supports, PETG. Print this first and try the empty holder in it |
-| `dog-power-bracket-v3.stl` | As exported (ports down), no supports. Try the charger and switch in it |
-| `dog-spot-v1.stl` | As exported (flat face down), no supports, in the ear colour |
-| `dog-shell-v5.stl` | Open side down, tree supports, like Shell V3. Print it last, after the parts fit |
+Print in this order, and only after the holder has arrived:
 
-These replace Deck V7 and Shell V3. Body V9, legs, head, ears and tail stay as they are.
-Dropped the same day: Deck V8, Shell V4, Switch bracket V1 (visible ports) and Power bracket V2 (metal toggle, too bulky).
+1. `battery-holder-fit-test.stl` (flat, no supports). The holder should click under the hooks and sit flat. If it doesn't, stop: the top plate needs a change.
+2. `dog-power-bracket-v3.stl`. Try the charger and switch in it.
+3. `dog-deck-v9.stl` in PETG, flat, no supports.
+4. `dog-spot-v1.stl`, in the ear colour.
+5. `dog-shell-v5.stl`, open side down, tree supports. Print it last, after everything fits and works.
 
-## Where things go
-
-- **Nothing electric shows from outside.** The charging port and the small black slider of the switch face down, in the gap between the body frame and the cover under the chest.
-- **Side USB hole** (only for loading code): closed by the snap-in puppy spot.
-- **Battery holder:** along the right side of the plate, under four hooks. The cell is 35 to 54 mm above the underside of the body.
-- **PCA9685:** beside it, 7.9 mm further left than before. 6-pin header to the tail, servo plugs beside the battery, green block to the left.
-- **All five servo cables** come up on the left side, through three slots. **Boost:** on edge at the front left.
-- **Inserts:** M2 x 4 in the PCA posts, the red-block pad and the cover-screw blocks as in Deck V7 (cover blocks: now 2 left, 1 right), plus 2 in the power bracket.
-
-Order: solder, slide the charger into the bracket (port down, parts forward), slide switch (wires already on) in from the front over the small lip, bracket under the plate
-(2 M2 x 6), plate onto the body (4 deck screws), holder, PCA9685, red block, XIAO, boost, cell, cover, spot.
-The holder covers two of the deck screws, so those come first. To change the cell later, take off the head, legs, tail and cover.
-
-**To charge:** switch off, lay the dog on its side, plug in from underneath. The charger's lights are down there too.
-
-Computer fit check: no overlap between the new prints, the parts, a 12.5 x 7 mm cable plug, Body V9 and the head, and the cover lowers
-straight down without touching anything. Nearest gaps to the cover: cell and holder 1.7 mm, cable plug 2.0 mm, switch 2.5 mm.
-The slider stops 2.0 mm above the floor when the dog lies flat. About 35 mm of clearance standing.
-Estimated change in balance compared with a belly battery: the centre of mass is about 8 mm higher and 3 mm to the right. Watch the first walk.
+Keep the body, legs, head, ears and tail. Don't print Deck V7, Shell V3, Power tray V1 or any belly tub.
 
 ## Wiring
 
+An adult solders, with **no battery in the holder**.
+
 | From | To |
 |---|---|
-| Holder + (front end) | Charger **BAT**, and the switch's **middle** pin |
-| Switch end pin 1 (SW+). Pin 3 stays empty: cover it | Boost **VIN** |
-| Holder - | Charger **GND** and boost **GND** |
-| Boost **VIN** and **GND** | 47 uF capacitor across them, right at the boost. The striped leg goes to **GND** |
-| SW+ | 100k, then the sense wire, then 100k to GND. Sense wire to XIAO **D1** |
-| Boost **VOUT** / **GND** | PCA9685 green block **V+** / **GND** (22 AWG) |
-| PCA9685 header V+ | 1N5819, stripe toward the XIAO, to XIAO **5V** |
+| Holder + (front end) | **5 A fuse**, as close to the holder as you can. Heat-shrink the fuse and both joints |
+| Other end of the fuse | Charger **BAT**, and the switch's **middle** pin |
+| Switch end pin 1 | Power board **VIN**. Cover the unused pin 3 |
+| Holder - | Charger **GND** and power board **GND** |
+| Power board **VIN** and **GND** | 47 uF capacitor across them, right at the board. **Striped leg to GND** |
+| Power board **VIN** | 100k resistor, then the sense point, then 100k resistor to **GND** |
+| Sense point | XIAO **D1**, with the 0.1 uF capacitor from D1 to **GND**, close to the XIAO |
+| Power board **VOUT** and **GND** | Motor board green block **V+** and **GND** |
+| Motor board header **V+** | 1N5819 diode, stripe toward the XIAO, to XIAO **5V** |
+| XIAO **3V3**, **GND**, **D4**, **D5** | Red block, as now: 3.3 V, ground, SDA, SCL for the motor board, screen and sensor |
+| Motor board 0, 1, 2, 3, 4 | Front left, front right, back left, back right, tail |
 
-An adult solders. Work on the harness with **no cell in the holder**. Close the charger's 500 mA jumper. Meter test before it
-goes in the dog: about 5 V at the boost with the switch on, 0 V with it off. Mark which way is ON with a paint dot.
-The boost has no short-circuit protection on its output.
+Bridge the charger's 500 mA jumper with solder. Leave the power board's **EN** pin empty.
 
-Why the capacitor: Pololu warns that switching a battery on can make a short voltage spike at VIN, and this boost lets a high VIN
-through to the motors and brain. Pololu suggests about 33 uF at the input. It lies just in front of the boost (checked: 1 mm or more clear all round).
-Wired backwards it can burst, so check the stripe.
+## Where things go
 
-Why a full-current switch: the boost's own enable pin does not cut the battery off. When disabled, the battery voltage still passes
-through to the motors. The slide switch opens the main wire, so when OFF only the charger board's and the cell's own safety circuit's
-tiny leakage remains. The two sense resistors sit after the switch, so they draw nothing when OFF.
+- **Battery holder:** along the right side of the plate, under four hooks. It covers two of the plate screws, so those go in first.
+- **Motor board (PCA9685):** beside it. 6-pin header toward the tail, motor plugs beside the battery, green block to the left.
+- **All five motor cables** come up on the left side, through three slots.
+- **Power board:** on its edge at the front left. The 47 uF capacitor lies just in front of it.
+- **Charger:** in the bracket, port down, parts facing forward. **Switch:** beside it, slider down.
+- **To charge:** lay the dog on its side and plug in from underneath.
+
+## Build order
+
+1. On wall power, replace the front-left motor, attach the tail, calibrate, and do the current test above.
+2. Update the Dog program (see below). Check Full sweep, and check that closing the phone page stops the motors in about 4 seconds.
+3. Disconnect the wall supply **for good** before the battery wiring goes in.
+4. Print and test-fit, as above.
+5. Solder the wiring outside the dog. With a meter and no battery, check that holder + and holder - are not joined, with the switch in both positions.
+6. Fit the battery. Switch on: about 5 V at VOUT, and about half the battery voltage at the sense point. Switch off: VOUT falls to 0 V. Mark ON with a paint dot, then take the battery out.
+7. Charger into the bracket, switch in from the front, bracket under the plate, plate onto the body, holder, motor board, red block, XIAO, power board, battery.
+8. Run it with the cover off: stand, then one leg, then walk for 5 minutes. Feel the holder, fuse, switch, power board and battery. Stop if anything is too hot to touch.
+9. Cover on, repeat the 5 minutes, then the spot.
+
+**To change the battery:** remove the 3 cover screws, lift the cover straight up with the head still on, and unplug the 4 screen wires. The computer model shows nothing in the way.
 
 ## Rules
 
-- Keep every wire away from the cell's ends, and check none is pinched before lowering the cover.
-- Charge with the switch off, on a hard surface, with someone awake nearby. About 8 to 9 hours from empty.
-- Never use a cell with a torn wrap or a dent. Store loose cells in a plastic case.
-- Switch off if a leg is jammed or anything is too hot to touch.
+- **Switch off before plugging in the code cable.** With both on, the dog can push power back into the computer.
+- **Never connect the wall supply and the battery board together.**
+- **Charge with the switch off**, on a hard surface, with someone awake nearby. About 8 to 9 hours from empty.
+- **Switch off within seconds** if the legs jam. The program can catch a jam on a part-empty battery, but not on a full one.
+- Don't use a battery with a dent or torn wrap.
 
-## What the computer cannot prove
+## Dog program
 
-- **Real servo current.** The amps above are typical SG90 figures. Measure one leg moving and one held still.
-- **The holder's current limit.** Keystone publishes none. After 5 minutes of walking it should not be too hot to touch.
-- **Real part sizes.** Everything was fitted from maker drawings. Test every part in its empty print before soldering.
-- **Heat** inside the closed cover, with PETG close to the boost. Check after the first 5 minutes with the cover off.
-- **Balance and walking** with the battery high up.
+The fixes are in [PR 5](https://github.com/tylerkolden/desktop-companion-robot/pull/5) (commit `9ea8eea`). **The dog must have them before its first run on battery.** They build for the XIAO, and they worked when the program's real code ran on a PC with stand-in parts. They are not on the dog yet, and nothing below has been tried on it. The two voltage limits are first guesses to adjust after the first battery runs.
 
-## Still to do
+- Full sweep moves the leg through its whole range.
+- Closing the phone page stops the motors after 4 seconds.
+- Motors start 0.15 seconds apart.
+- Under 3.3 V for 2 seconds, no new move starts. Under 3.0 V for half a second, all motors stop.
+- On wall power with nothing on D1, the battery check should switch itself off. This is untested on the real chip. If the dog says its battery is empty on wall power, send `battery ignore on` over the USB cable.
+- The open hotspot can no longer turn the battery check off.
+- If the motor board drops out, the program finds it again and turns every motor off first.
 
-- The PCA9685 way round and the holder, charger and switch fits come from drawings. Check them on the real parts before printing the cover.
-- The Dog program's low-battery guard is written (PR 5) but **not uploaded or tested with a battery**. It reads D1 through the
-  two 100k resistors: below 3.5 V it refuses new moves, below 3.3 V it stops all motor outputs.
+**Walking:** the present Walk swings diagonal legs evenly, so expect a shuffle more or less on the spot. Going forward needs a new walking pattern, which is program work and no new parts.
+
+## How sure this is
+
+**Seen on the real dog (wall power, by 11 December):** it takes commands, the screen, sensor and motor board answer, and three legs move. The front-left motor needs replacing. The tail has not been proven.
+
+**Checked against makers' pages:** every part number, price, stock and rating above. The battery is 68.8 mm long and rated 8 A. The switch is rated 6 A. The power board takes 4 A for long periods and 4.5 A for several seconds.
+
+**Only calculated:**
+
+| Doing | Battery current, nearly full | Half full |
+|---|---|---|
+| Standing | 0.8 A | 0.9 A |
+| Walking | 2.0 A | 2.3 A |
+| Four legs jammed | 4.8 A | 5.9 A |
+
+- These assume typical SG90 motors and about 0.14 ohm in the battery, holder, fuse, switch and wire.
+- A jam is over the power board's long-term limit, so it may overheat and stop.
+- The prints and parts don't overlap in the model. The tightest gap is about 0.7 mm, at the bottom corner of the holder.
+- The dog weighs about 300 g, and its balance point stays well inside its paws.
+
+**Only real parts can show:**
+
+- Your motors' real current.
+- The new holder's shape, and whether it stays cool. Keystone gives no current limit.
+- Heat under the closed cover, which has no vents.
+- Whether the wires fit without pinching.
+- Walking and balance with the battery up high.
+- How long a charge lasts.
