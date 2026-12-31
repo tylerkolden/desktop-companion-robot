@@ -1,6 +1,7 @@
-# Round tummy: battery power with one 18650 cell
+# Battery inside: power from one 18650 cell
 
-Status (2026-12-31): **chosen by the owner 2026-12-31. Not printed, not wired, not tested.**
+Status (2026-12-31): **the battery sits inside the body, above the top plate** (owner: "the battery is too low. make it higher and inside the dog").
+The belly tubs are all dropped. **Not printed, not wired, not tested.**
 Fit was checked on the computer only, using sizes from maker drawings.
 
 Interactive version (3D model, live gauges, parts, build steps): ask for the "Robot dog battery lab" page.
@@ -45,18 +46,33 @@ Keystone does not publish a current rating for the 1042P. A reviewer's load test
 
 | File | Print |
 |---|---|
-| `dog-battery-tub-v5-front-test.stl` | First. Checks the charger and switch fit for about a quarter of the plastic |
-| `dog-battery-tub-v5.stl` | Open side up, no supports, PETG. No inserts. 4 x M2x5 into the body floor, as before |
+| `dog-deck-v8.stl` | Flat, no supports, PETG. Print this first and try the empty holder and the charger in it |
+| `dog-switch-bracket-v1.stl` | As exported (front face down), no supports |
+| `dog-shell-v4.stl` | Open side down, tree supports, like Shell V3. Print it last, after the parts fit the plate |
 
-Computer fit check: no overlap between tub, parts and Body V9; legs stay 10 mm outside the tub at every angle from -90 to +90;
-14 mm under the belly standing, 12 mm while walking (was 23 standing). Sit and play bow rest on the belly. Lying flat, the paws hover about 20 mm
-(before: about 11 mm).
+These replace Deck V7 and Shell V3. Body V9, legs, head, ears and tail stay as they are.
+
+## Where things go
+
+- **Battery holder:** along the right side of the plate. It clicks under four hooks. The cell is 35 to 54 mm above the body floor's underside.
+- **PCA9685:** beside it, 7.9 mm further left than before. 6-pin header to the tail, servo plugs beside the battery, green block to the left.
+- **All five servo cables** come up on the left side, through three slots.
+- **Charger:** at the chest, USB-C through a hole in the cover. **Switch:** below it, on its own bracket. **Boost:** on edge at the front left.
+- **Inserts:** M2 x 4 in the PCA posts, the red-block pad and the cover-screw blocks as in Deck V7 (cover blocks: now 2 left, 1 right), plus 2 in the switch bracket.
+
+Order: bracket under the plate (2 M2 x 6), plate onto the body (4 deck screws), holder, PCA9685, red block, XIAO, charger, boost, cell, cover.
+The holder covers two of the deck screws, so those come first. To change the cell later, take off the head, legs, tail and cover.
+Charging does not need any of that.
+
+Computer fit check: no overlap between the new prints, the parts, Body V9 and the head, and the cover lowers straight down without touching anything.
+Nearest gaps to the cover: cell and holder 1.7 mm, charger 1.3 mm. The belly is flat again: about 35 mm of clearance standing.
+Estimated change in balance compared with a belly battery: the centre of mass is about 8 mm higher and 3 mm to the right. Watch the first walk.
 
 ## Wiring
 
 | From | To |
 |---|---|
-| Holder + | Charger **BAT**, and toggle pin 1 |
+| Holder + (front end) | Charger **BAT**, and toggle pin 1 |
 | Toggle pin 2 (SW+) | Boost **VIN** |
 | Holder - | Charger **GND** and boost **GND** |
 | SW+ | 100k, then the sense wire, then 100k to GND. Sense wire to XIAO **D1** |
@@ -68,10 +84,12 @@ goes in the dog: about 5 V at the boost with the switch on, 0 V with it off. The
 
 ## Rules
 
+- Keep every wire away from the cell's ends, and check none is pinched before lowering the cover.
 - Charge with the switch off, on a hard surface, with someone awake nearby. About 8 to 9 hours from empty.
 - Never use a cell with a torn wrap or a dent. Store loose cells in a plastic case.
 - Switch off if a leg is jammed or anything is too hot to touch.
 
 ## Still to do
 
+- The PCA9685 way round and the holder, charger and switch fits come from drawings. Check them on the real parts before printing the cover.
 - The low-battery guard (`battery` command, thresholds) exists only in Companion. The **Dog program does not have it yet**.
