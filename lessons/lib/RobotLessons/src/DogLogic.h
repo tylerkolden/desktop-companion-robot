@@ -139,16 +139,21 @@ constexpr MoodPlan MOOD_PLAN[MOOD_COUNT]={
 constexpr uint32_t ARM_MS=5UL*60UL*1000UL;
 // ---------- battery guard (one protected 18650 cell; docs/POWER-BELLY.md section 9) ----------
 // Wiring: switched cell + -> 100k -> XIAO D1 (GPIO3) -> 100k -> GND, so the pin sees half the cell.
-// GPIO3 is used because GPIO2 (D0) is a boot pin. Same thresholds as the Companion program.
+// GPIO3 is used because GPIO2 (D0) is a boot pin. Lower than the Companion program's 3.5/3.3V (see below).
 //   Absent  under 1.0V: no battery switched on (wall supply or USB only). Everything works as before.
-//   Ok      3.5V and up.
-//   Low     under 3.5V: no NEW movement starts (motors on, poses, tricks, calibration swings).
-//   Empty   under 3.3V: all servo outputs stop at once.
+//   Ok      3.3V and up.
+//   Low     under 3.3V for 2 seconds: no NEW movement starts (motors on, poses, tricks, calibration swings).
+//   Empty   under 3.0V for half a second: all servo outputs stop.
+// These are readings WHILE the motors pull. Walking drops the cell by an estimated 0.25-0.3V, so the old
+// 3.5V would have refused to move with more than half the charge left. The cell itself allows 2.5V.
 // Going back up needs 150mV more (hysteresis), so a dip while the legs move doesn't flicker the state.
 // The thresholds are first guesses for a cell that sags under load: tune them after a real runtime test.
 // No one-leg-at-a-time limit here: the 18650 cell is chosen to feed all the legs together.
 constexpr uint8_t BATTERY_PIN=3;
-constexpr int BATTERY_LOW_MV=3500, BATTERY_EMPTY_MV=3300, BATTERY_HYSTERESIS_MV=150, BATTERY_ABSENT_MV=1000;
+constexpr int BATTERY_LOW_MV=3300, BATTERY_EMPTY_MV=3000, BATTERY_HYSTERESIS_MV=150, BATTERY_ABSENT_MV=1000;
+constexpr uint32_t BATTERY_READ_MS=100;
+constexpr int SENSE_FITTED_MV=200;   // at the pin, with the chip's pull-down on
+constexpr uint32_t WAKE_STEP_MS=150; // gap between servos on the first move after arming
 constexpr int batteryMv(int pinMv) { return pinMv*2; }
 enum class Battery : uint8_t { Absent, Ok, Low, Empty };
 constexpr Battery batteryState(Battery previous, int mv) {
@@ -159,6 +164,7 @@ constexpr Battery batteryState(Battery previous, int mv) {
        : ((previous==Battery::Low || previous==Battery::Empty) && mv<BATTERY_LOW_MV+BATTERY_HYSTERESIS_MV) ? Battery::Low
        : Battery::Ok;
 }
+constexpr int batteryReadings(Battery next) { return next==Battery::Empty ? 5 : next==Battery::Low ? 20 : 5; }
 constexpr bool motionAllowed(Battery b) { return b==Battery::Absent || b==Battery::Ok; }
 
 constexpr uint32_t WAG_MS=lesson::DOG_WAG_MS*lesson::DOG_WAG_COUNT;
@@ -182,10 +188,10 @@ static_assert(degForPulse(Cal{1500,1,-90,90,500,2500},2500)==90 && degForPulse(C
 static_assert(ticksFor(1500)==307, "1500us at 50Hz");
 static_assert(batteryMv(1850)==3700, "divider halves the cell voltage");
 static_assert(batteryState(Battery::Ok,200)==Battery::Absent && batteryState(Battery::Low,0)==Battery::Absent, "wall power or USB only: no battery");
-static_assert(batteryState(Battery::Absent,4100)==Battery::Ok && batteryState(Battery::Ok,3450)==Battery::Low, "full is ok, under 3.5V is low");
-static_assert(batteryState(Battery::Low,3600)==Battery::Low && batteryState(Battery::Low,3700)==Battery::Ok, "low holds until 150mV above");
-static_assert(batteryState(Battery::Ok,3200)==Battery::Empty && batteryState(Battery::Empty,3400)==Battery::Empty, "under 3.3V is empty, and holds");
-static_assert(batteryState(Battery::Empty,3500)==Battery::Low, "empty recovers to low, not ok");
+static_assert(batteryState(Battery::Absent,4100)==Battery::Ok && batteryState(Battery::Ok,3250)==Battery::Low, "full is ok, under 3.3V is low");
+static_assert(batteryState(Battery::Low,3400)==Battery::Low && batteryState(Battery::Low,3500)==Battery::Ok, "low holds until 150mV above");
+static_assert(batteryState(Battery::Ok,2950)==Battery::Empty && batteryState(Battery::Empty,3100)==Battery::Empty, "under 3.0V is empty, and holds");
+static_assert(batteryState(Battery::Empty,3200)==Battery::Low, "empty recovers to low, not ok");
 static_assert(motionAllowed(Battery::Absent) && motionAllowed(Battery::Ok) && !motionAllowed(Battery::Low) && !motionAllowed(Battery::Empty), "only ok or no battery may move");
 static_assert(tailWag(200)==lesson::DOG_TAIL_WAG_DEG && tailWag(WAG_MS)==0, "tail wag then rest");
 }

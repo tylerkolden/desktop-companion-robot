@@ -242,10 +242,11 @@ void webBegin() {
   web.on("/cmd",[]{
     lastWebPoll=millis();
     char c[40]={0}; strncpy(c,web.arg("c").c_str(),sizeof c-1); c[sizeof c-1]=0;
-    if(!strncmp(c,"cal",3) || !strncmp(c,"wifi",4)) { setEvent("Calibration and Wi-Fi changes are USB-only."); sendState(); return; }
+    if(!strncmp(c,"cal",3) || !strncmp(c,"wifi",4) || !strncmp(c,"battery ",8)) { setEvent("Calibration, Wi-Fi and battery-check changes are USB-only."); sendState(); return; }
     Serial.printf("[web] %s\n",c);
+    const bool turningOn=!strcmp(c,"motors on");   // compare BEFORE command(): it cuts c up into words
     command(c);
-    if(!strcmp(c,"motors on") && armed) armedByWeb=true;
+    if(turningOn && armed) armedByWeb=true;
     sendState();
   });
   web.on("/cal",[]{
@@ -303,6 +304,8 @@ void webTick(uint32_t now) {
   if(!wifiUp) return;
   dns.processNextRequest();
   web.handleClient();
+  now=millis();   // a request just handled may have started a swing or checked in later than the loop's 'now';
+                  // now-start would wrap to a huge number, ending the swing at once and tripping the 4s stop
   if(!armed) armedByWeb=false;
   swingTick(now);
   if(armedByWeb && lesson::finished(now,lastWebPoll,WEB_DEADMAN_MS)) {

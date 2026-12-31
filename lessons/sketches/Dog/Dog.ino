@@ -22,6 +22,7 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_SSD1306.h>
 #include <Adafruit_PWMServoDriver.h>
+#include <driver/gpio.h>
 #include "FaceArt.h"
 #include "DogLogic.h"
 
@@ -42,6 +43,7 @@ bool armed=false; uint32_t armedAt=0;
 bool outputsLive=false;                  // pulses are being sent (false = all outputs full-off)
 int fromDeg[CHANNELS]={0}, toDeg[CHANNELS]={0}, nowDeg[CHANNELS]={0};
 uint32_t moveStart=0, moveMs=0; bool moving=false;
+bool waking=false; uint32_t wakeStart=0;   // first move after arming: servos get power one at a time
 bool wagging=false, wagAfterMove=false; uint32_t wagStart=0;
 uint32_t lastServo=0, lastMotionEnd=0;
 int pose=-1;
@@ -49,6 +51,8 @@ int trick=T_NONE; uint32_t trickStart=0; bool trickWaits=false;
 
 // Battery guard (see DogLogic.h). On wall power or USB only, the sense pin reads about 0 = Absent.
 Battery battery=Battery::Absent; int batteryMillivolts=0; uint32_t lastBattery=0;
+uint8_t batteryCount=0;      // readings in a row that disagree with 'battery'
+bool senseFitted=true;       // false: nothing is wired to D1, so the pin's reading means nothing
 bool batteryIgnored=false;   // 'battery ignore on': for a dog with no sense wire whose pin floats high
 
 // Behaviour state
@@ -154,7 +158,9 @@ void animateFace(uint32_t now) {
 // Send nowDeg[] to all five servos, converted through each channel's calibration.
 void writeServos() {
   if(!driverReady) return;
+  if(waking && lesson::finished(millis(),wakeStart,CHANNELS*WAKE_STEP_MS)) waking=false;
   for(int ch=0;ch<CHANNELS;ch++) {
+    if(waking && !lesson::finished(millis(),wakeStart,ch*WAKE_STEP_MS)) continue;   // not this one's turn yet
     if(driver.setPWM(PCA_PIN[ch],0,ticksFor(pulseFor(cal[ch],nowDeg[ch])))!=0) { driverReady=false; halt("[FAULT] Servo write failed. Unplug servo power."); return; }
   }
   outputsLive=true;
@@ -162,6 +168,7 @@ void writeServos() {
 // ---------- battery ----------
 const char *batteryName() {
   if(batteryIgnored) return "check off (battery ignore on)";
+  if(!senseFitted) return "no battery sense wire on D1";
   return battery==Battery::Ok ? "OK" : battery==Battery::Low ? "LOW - charge me"
        : battery==Battery::Empty ? "EMPTY - switch off and charge" : "no battery switched on (wall or USB power)";
 }
@@ -175,7 +182,7 @@ int readBatteryMv() {   // average 8 readings; the divider halves the cell volta
 }
 void showBattery() {
   Serial.printf("Battery: %d mV | %s\n",batteryMillivolts,batteryName());
-  Serial.println("Full is about 4200 mV. Under 3500 mV no new movement starts; under 3300 mV every output stops.");
+  Serial.println("Full is about 4200 mV. Under 3300 mV for 2 s no new movement starts; under 3000 mV for 0.5 s every output stops.");
 }
 // Low or Empty refuses new movement (the phone page shows why). Wall power reads as no battery.
 bool batteryAllowsMotion(bool quiet) {
@@ -184,13 +191,26 @@ bool batteryAllowsMotion(bool quiet) {
   if(!quiet) Serial.println(e);
   setEvent(e); return false;
 }
-// Every 500ms: read the cell. Reaching Empty stops every output at once.
+// At boot: is the divider really wired to D1? A bare pin floats and can read anything. The chip's own weak
+// pull-down drags a bare pin to 0, but the two 100k resistors still hold it at 0.4V or more on any live cell.
+// If this test cannot tell, the answer is "fitted", so the guard stays on.
+void checkSenseWire() {
+  if(readBatteryMv()<BATTERY_ABSENT_MV) { senseFitted=true; return; }
+  gpio_pulldown_en(static_cast<gpio_num_t>(BATTERY_PIN)); delay(20);
+  const int pulled=analogReadMilliVolts(BATTERY_PIN);
+  gpio_pulldown_dis(static_cast<gpio_num_t>(BATTERY_PIN)); delay(40);
+  senseFitted=pulled>=SENSE_FITTED_MV;
+}
+// Every 100ms: read the cell. A new state counts only after several readings in a row agree, so one motor
+// start or Wi-Fi burst can't stop the dog. Empty for half a second (also a bad jam) stops every output.
 void tickBattery(uint32_t now) {
-  if(!lesson::finished(now,lastBattery,500)) return;
+  if(!senseFitted || !lesson::finished(now,lastBattery,BATTERY_READ_MS)) return;
   lastBattery=now;
   batteryMillivolts=readBatteryMv();
   const Battery next=batteryState(battery,batteryMillivolts);
-  if(next==battery) return;
+  if(next==battery) { batteryCount=0; return; }
+  if(++batteryCount<batteryReadings(next)) return;
+  batteryCount=0;
   battery=next;
   Serial.printf("Battery now %s (%d mV)\n",batteryName(),batteryMillivolts);
   if(batteryIgnored) return;
@@ -220,8 +240,10 @@ bool goPose(int p, bool quiet=false) {
   int tgt[4]; const bool clamped=legTargets(POSE_DEG[p],tgt);
   for(int ch=0;ch<CHANNELS;ch++) { fromDeg[ch]=nowDeg[ch]; toDeg[ch]=ch<4 ? tgt[ch] : 0; }
   // First move after arming: positions are unknown, so the servos go there at their own speed.
-  moveMs=outputsLive ? (p==LIE ? LIE_RAMP_MS : POSE_RAMP_MS) : 0;
-  moveStart=millis(); moving=true; wagging=wagAfterMove=false; swingCh=-1; pose=p; trick=T_NONE;
+  // They start 150ms apart, so five motors never draw their starting current together.
+  moveMs=outputsLive ? (p==LIE ? LIE_RAMP_MS : POSE_RAMP_MS) : CHANNELS*WAKE_STEP_MS;
+  moveStart=millis();
+  if(!outputsLive) { waking=true; wakeStart=moveStart; for(int ch=0;ch<CHANNELS;ch++) fromDeg[ch]=toDeg[ch]; } moving=true; wagging=wagAfterMove=false; swingCh=-1; pose=p; trick=T_NONE;
   Serial.printf("Pose: %s%s%s\n",poseName(p),outputsLive ? "" : " (first move: servos jump to it)",clamped ? " - a leg can't reach the full angle" : "");
   if(clamped) {
     char e[120]; snprintf(e,sizeof e,"%s: legs at %d/%d/%d/%d deg (a leg can't reach the full angle).",poseName(p),tgt[0],tgt[1],tgt[2],tgt[3]);
@@ -424,7 +446,7 @@ void command(char *cmd) {
     Serial.println("Motors ARMED for 5 minutes. Nothing moves until you pick a pose or mood. stop = all off.");
     return;
   }
-  if(!strcmp(op,"battery") && n==1) { batteryMillivolts=readBatteryMv(); battery=batteryState(battery,batteryMillivolts); showBattery(); return; }
+  if(!strcmp(op,"battery") && n==1) { batteryMillivolts=readBatteryMv(); showBattery(); return; }
   if(!strcmp(op,"battery") && n==3 && !strcmp(tok[1],"ignore") && (!strcmp(tok[2],"on") || !strcmp(tok[2],"off"))) {
     // Only for a dog with no battery sense wire whose pin reads a false voltage. Saved in flash.
     batteryIgnored=!strcmp(tok[2],"on");
@@ -466,6 +488,7 @@ void command(char *cmd) {
   Serial.println("Unknown command. Type help.");
 }
 
+uint32_t lastDriverRetry=0;
 void setup() {
   Serial.begin(115200);
   Wire.begin(6,7); Wire.setClock(100000); Wire.setTimeOut(25);
@@ -476,7 +499,8 @@ void setup() {
   displayReady=displayAddress && display.begin(SSD1306_SWITCHCAPVCC,displayAddress,true,false);
   loadCal();
   analogSetPinAttenuation(BATTERY_PIN,ADC_11db);   // the pin sees up to about 2.1V for a full cell
-  batteryMillivolts=readBatteryMv(); battery=batteryState(Battery::Absent,batteryMillivolts);
+  checkSenseWire();
+  batteryMillivolts=senseFitted ? readBatteryMv() : 0; battery=batteryState(Battery::Absent,batteryMillivolts);
   lastAttention=millis();
   setMood(AWAKE,false,"booted");
   webBegin();
@@ -496,6 +520,12 @@ void loop() {
     lastHealth=now;
     if(!probe(0x40)) { driverReady=false; halt("[FAULT] Servo driver stopped answering: motors off."); }
   }
+  // Servo driver missing (loose wire, or a power dip): look again every 2s. Until it answers its outputs
+  // may still be pulsing, so the first thing it gets when it comes back is "all off".
+  if(!driverReady && lesson::finished(now,lastDriverRetry,2000)) {
+    lastDriverRetry=now;
+    if(probe(0x40) && driver.begin()) { driverReady=true; if(allOff()) { driver.setPWMFreq(50); allOff(); setEvent("Servo driver is back. Motors are off."); } }
+  }
   tickBattery(now);
   tickMotion(now);
   if(!imuReady && lesson::finished(now,lastImuRetry,2000)) { lastImuRetry=now; startImu(true); }
@@ -505,5 +535,5 @@ void loop() {
     else if(lesson::finished(now,lastStream,lesson::SAMPLE_MS)) { lastStream=now; readRow(false); }
   }
   webTick(now);
-  animateFace(now);
+  animateFace(millis());   // not 'now': a mood set by the page just now would look 49 days old
 }

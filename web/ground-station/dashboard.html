@@ -87,8 +87,9 @@ function setMode(m){mode=m;localStorage.gsMode=m;document.body.className=m;
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode(mode);
 // ---------- commands (the dashboard counts as a control page: it keeps phone-armed motors alive
 // only while it is open, via the dog's normal /state check-in below) ----------
-async function cmd(c){try{await fetch('/cmd?c='+encodeURIComponent(c))}catch(e){}}
-async function heartbeat(){if(mode=='kid'){try{await fetch('/state')}catch(e){}}setTimeout(heartbeat,1000)}heartbeat();
+let mine=false;   // motors were switched on from THIS page: check in for them in every mode
+async function cmd(c){if(c=='motors on')mine=true;if(c=='stop'||c=='motors off')mine=false;try{await fetch('/cmd?c='+encodeURIComponent(c))}catch(e){}}
+async function heartbeat(){if(mode=='kid'||mine){try{await fetch('/state')}catch(e){}}setTimeout(heartbeat,1000)}heartbeat();
 // ---------- data from the ground station ----------
 let H=[],since=0;
 const WINDOW=60;   // seconds shown on each chart

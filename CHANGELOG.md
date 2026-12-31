@@ -1,5 +1,14 @@
 # Changelog
 
+## Dog program: fixes from the final design review — 2026-12-31
+
+- **Full sweep and Swing did nothing.** The page's request arrived after the loop had read the clock, so "time since start" wrapped round to a huge number and the swing ended at once. The clock is now read again after each request.
+- **The 4-second safety stop never worked.** The program compared the command with "motors on" after the command had been cut into words, so it never knew the page had switched the motors on. Closing the page now stops the motors after 4 seconds. The ground station checks in when the motors were switched on from it.
+- **Servos start one at a time** (150 ms apart) on the first move after Motors on, so their starting currents don't add up.
+- **Battery guard:** several readings in a row must agree. LOW is 3.3 V for 2 seconds, EMPTY is 3.0 V for half a second. A bare D1 pin (no sense wire) is found at boot and ignored. The phone can no longer turn the guard off.
+- **Servo driver:** if it drops out, the program finds it again and turns every output off first.
+- The review checked the program's code on a PC with stand-in parts, before and after. It now also builds with robot.ps1 for the XIAO ESP32C3, and the build-time checks pass. Not uploaded, and not tested on the dog. The pull-down test for a bare D1 pin is untested on the chip: if it can't tell, the guard stays on.
+
 ## Dog program: low-battery guard — 2026-12-31
 
 - The Dog program reads the battery from a sense wire on D1 (GPIO3), through a 100k/100k divider, as in docs/POWER-BELLY.md section 9. The thresholds and logic are the same as in the Companion program.
