@@ -1,5 +1,7 @@
 # Wiring atlas: read the labels, trace the wire
 
+> **Wiring the whole dog?** Use these four drawings: [1 battery power](images/dog-1-battery-power.svg), [2 messages and motors](images/dog-2-messages-motors.svg), [3 wall power](images/dog-3-wall-power.svg), [4 where everything sits](images/dog-4-where-things-go.svg). Tables are in [the reference](../ROBOT-DOG-REFERENCE.md#wiring). `scripts/build_schematics.py` draws them. `puppy-schematic` and `power-belly` show the older belly design; don't wire from them.
+
 These diagrams document the proposed solder-free corded V1. They have not been physically tested. They are custom Tinkercad-style educational illustrations, **not an Autodesk Tinkercad circuit, screenshot or simulation**. They identify the specific purchased models but do not claim photorealistic or verified clone geometry.
 
 ## How to use a diagram

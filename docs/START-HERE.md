@@ -1,5 +1,7 @@
 # Start here: your first robot
 
+> **Already did the lessons?** Go to [the robot dog guide](ROBOT-DOG-GUIDE.md).
+
 Wiring reference: [full pinout atlas and verification limits](wiring/README.md). Use the stage matching your lesson; do not connect every pictured module at once.
 
 You do not need prior coding or electronics experience. Build with an adult, ask questions, and change one thing at a time. This is a developing training project, not a fully validated robot kit. Begin with a tiny working program and work toward an expressive desktop companion.

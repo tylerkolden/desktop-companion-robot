@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Robot Dog: the complete package</title>
+<meta name="claude:search" content="Robot dog complete package: emulator running the real Dog program, 3D simulator with phone controls, power and motor readings, STL files to print, wiring schematics, code links, hands-on build guide and reference.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="js/style.css">
+</head>
+<body>
+<header><h1>Robot Dog</h1><p>Drive it, print it, wire it, build it. Everything for the dog is in here.</p></header>
+<nav aria-label="Sections"><a href="#play">Play</a><a href="#guide">Build guide</a><a href="#parts">Parts</a><a href="#print">Print</a><a href="#wiring">Wiring</a><a href="#code">Code</a><a href="#reference">Reference</a></nav>
+<main>
+<section id="play" class="on">
+  <div class="btns" id="scenes" aria-label="Choose a dog" style="margin-bottom:14px"></div>
+  <div class="play">
+    <div class="stage" id="stage"><div class="load" id="load">Waking the dog up…</div>
+      <div class="views btns" id="views"><button data-v="dog">Dog</button><button data-v="xray">X-ray</button><button data-v="inside">Cover off</button><button data-v="apart">Pull apart</button></div>
+      <div class="say" id="say" aria-live="polite"><b></b><span></span></div></div>
+    <div class="phone"><div><span>Your phone</span><button id="away">Put phone away</button></div><iframe id="phone" title="The dog's own phone page"></iframe></div>
+  </div>
+  <p class="sub">The phone page and the face come from your real Dog program, running here without the dog. The movement and the electricity are a model with estimated numbers. Walking is shown on the spot. Tap a part to see its name.</p>
+  <div class="ctl">
+    <div><h3>Power</h3>
+      <div class="btns"><button id="wall">Wall supply</button><button id="batt">Battery</button><button id="sw">Switch</button></div>
+      <div class="g"><span>All motors</span><b id="mA"></b></div><div class="bar" id="mB"><i></i><u style="left:40%"></u></div>
+      <div class="g"><span>From the battery</span><b id="bA"></b></div><div class="bar" id="bB"><i></i><u style="left:57.1%"></u></div>
+      <p class="sub">Black lines: 2 A, the most you want to see when walking, and 4 A, the power board's long-term limit.</p>
+      <div class="g"><span>Voltage</span><b id="bV"></b></div>
+      <label class="row"><span>Charge</span><input type="range" id="charge" min="1" max="100" value="80"><output id="chO"></output></label></div>
+    <div><h3>Motors</h3><div class="scroll"><table id="ch"><tr><th>Motor</th><th>Signal</th><th>Asked</th><th>Really at</th><th></th></tr></table></div>
+      <p class="sub">The real dog can't see the last column. Its motors never report back.</p></div>
+    <div><h3>Touch the dog</h3><div class="btns"><button id="pat">Pat</button><button id="left">Turn left</button><button id="right">Turn right</button><button id="side">Tip on its side</button></div>
+      <label class="row"><span>Nose up</span><input type="range" id="pitch" min="-45" max="45" value="0"><span></span></label><label class="row"><span>Lean</span><input type="range" id="roll" min="-45" max="45" value="0"><span></span></label>
+      <h3 style="margin-top:14px">Loose wires</h3><div class="btns" id="cables"></div></div>
+    <div><h3>Computer cable</h3><pre id="log" tabindex="0" aria-label="Messages from the dog"></pre><form id="usb"><input id="cmd" aria-label="Command" placeholder="type status or help" autocomplete="off" autocapitalize="off"><button>Send</button></form>
+      <div class="btns" style="margin-top:12px"><button id="reset">Restart brain</button><select id="prog" aria-label="Program" style="min-height:44px;border-radius:999px;padding:0 12px;border:0;background:var(--chip);color:var(--ink);font:700 15px Nunito,system-ui,sans-serif"><option value="new">Updated program</option><option value="old">11 December program</option></select></div></div>
+  </div>
+  <h2>Things to try</h2><p>Guess first. Then press <b>Set it up</b>, do it, and look.</p><div class="tries" id="tries"></div>
+</section>
+<section id="guide" class="doc">{{GUIDE}}</section>
+<section id="parts" class="doc">{{PARTS}}</section>
+<section id="print"><h2 style="margin-top:0">Files to print</h2><p>Print these five now, in this order. The first is a small test piece: if the battery holder doesn't fit it, stop before you print the top plate.</p><ul class="files">{{PRINT_NOW}}</ul>
+  <h2>You already have these</h2><p>These haven't changed. The files are here in case you need another.</p><ul class="files">{{PRINT_KEEP}}</ul>
+  <p>Don't print Deck V7, Shell V3, Power tray V1 or any belly tub. The new design replaces them. Editable designs (OpenSCAD) are in the <a href="{{TREE}}/cad">cad folder</a> on GitHub.</p></section>
+<section id="wiring"><h2 style="margin-top:0">Wiring</h2><p>Follow drawing 3 for the dog you have today. Follow drawing 1 when the battery parts arrive. Drawings 2 and 4 go with both.</p>{{WIRING}}
+  <p>Every connection is also written as a table in the <a href="#reference">reference</a>.</p></section>
+<section id="code"><h2 style="margin-top:0">The code</h2><p>These links open the exact files this package was made from. The repository is private, so sign in to GitHub first.</p>{{CODE}}</section>
+<section id="reference" class="doc">{{REFERENCE}}</section>
+</main>
+<script src="js/page.js"></script>
+<script src="js/program.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>

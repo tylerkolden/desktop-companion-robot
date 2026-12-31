@@ -1,5 +1,7 @@
 # Staged build instructions
 
+> **Building the dog?** Use [the hands-on guide](ROBOT-DOG-GUIDE.md). This page is the first bench robot.
+
 Wiring reference: [full pinout atlas and verification limits](wiring/README.md). Use the stage matching your lesson; do not connect every pictured module at once.
 
 **Legacy Companion reference.** New learners should use [the current standalone course](../lessons/README.md). Commands in this document describe the older application, not the new Servo/Integration sketches.

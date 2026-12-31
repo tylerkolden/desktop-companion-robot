@@ -164,3 +164,109 @@ Owner reports the four snap tabs are too loose to hold the servo; supplied four 
 ## 2026-10-25 — V4 screw-retained cradle
 
 Owner rejected snap retention as flimsy and requested screws. V4 preserves the 23 x 12.9mm aperture, removes tabs, uses a 4mm plate and moves the 6mm cable entry to a long edge. Two adjustable slots accept the selected M2 hardware. Computational STL checks cover closed manifold edges, winding, connected shell, positive volume and 44 x 30 x 4mm bounds. Physical cable routing, M2 passage, washer clearance, retention and load strength remain pending. No physical operation or book update performed. See checkpoint 4 for failure-mode review and acceptance checks.
+
+## 2026-11-27 — owner report: V4 built; Leg V1 design
+
+Owner reports the V4 cradle was built and the M2 screws fit. Created Leg V1 and a single-leg stand in `cad/leg-v1.scad`. OpenSCAD 2021.01 export passed closed-edge, winding, connected-shell, positive-volume and bounds checks: leg 14 x 70 x 8mm (816 triangles, 5,938mm3), stand 80 x 60 x 58mm (44 triangles, 42,274mm3). Previews reviewed. Added the `Leg` sketch (LESSON_KIND 7). Its pose logic and static assertions compiled with host g++ (gnu++17); the pinned ESP32 toolchain could not be downloaded in the cloud environment, so `robot.ps1 build -Sketch Leg` still needs to run on the Windows machine. `check_lessons.py` passed. No print, horn fit, upload or leg motion performed.
+
+## 2026-11-27 — Leg V1 physical fit failure; Leg V2 from measured horn
+
+Owner printed Leg V1: the double-arm horn did not fit. Owner photos on the new printed measuring sheet (1mm grid with corner reference squares) were measured at about 18–20 px/mm: horn length about 35.7mm (listing basis was 33mm), spline boss 7.2mm dia x 2.0mm, screw-side raised disc about 8.7mm dia x 1.0mm, arm 2.0mm thick, 6.0mm wide beside the hub tapering to 3.6mm, arm holes about 1.4mm at 2.5mm pitch from 5.9 to 15.9mm. Photo measurements, not calipers; about ±0.2mm. Leg V2 (`cad/leg-v2.scad`, 13 x 70 x 5mm, 3,271mm3) has a horn-outline pocket 2.0mm deep with 0.4mm total clearance, a 9.2mm hub recess 3.0mm deep, a 2.4mm centre hole for an M2 x 6 clamp screw into the servo shaft, and optional 1.0mm pilot holes at 13.4mm. Mesh checks passed. Added a printed horn gauge (85 x 36 x 3mm) and the measuring sheet. M2 thread compatibility with the servo shaft, pocket fit and clamp retention are untested.
+
+## 2026-11-27: horn gauge result (owner report)
+
+- Arm/disc thickness: fits the **2.0** slot. Leg V2 uses 2.0 (pocket depth = arm thickness). Matches.
+- Hub: fits the **7.5** hole. Photos gave 7.2 for the boss. The leg's round recess is 9.2, so anything up to 9.2 drops in. No change to Leg V2.
+- Evidence: owner's gauge reading, not calipers. Leg V2 fit not yet reported.
+
+## 2026-11-27: sloped horn bump (Andrew's observation) and Leg V3
+
+- Andrew noticed the spline side has a clean straight-sided boss, but the screw side has a bump with sloped sides.
+- Two side-view photos (one on the 1mm grid sheet, about 63 px/mm). Grid photo: bump about 9.0mm across at the arm, about 5.0-5.5mm flat top, about 1.1mm tall. Second photo (no scale, sized by horn length) agrees on shape, about 0.9-1.0mm tall.
+- Leg V2's straight recess was 1.0mm deep, so a 1.1mm bump could hold the horn about 0.1mm proud and it would not centre on the slope.
+- Leg V3: bowl recess 9.6 -> 6.4mm over 1.3mm, leg 5.3mm thick, 2mm floor kept. Mesh checks pass. Not printed.
+- Correction, same day: four close-up photos show the bump is a straight-sided disc with small ramps where it joins the arm, not a cone. The first V3 bowl (narrowing to 6.4mm at the bottom) would have blocked a straight 8.7mm disc, so V3 was reworked before printing: straight 9.4 x 1.3mm recess plus sloped ramp room inside the arm pocket. Mesh checks pass. Not printed.
+
+## 2026-11-27: Leg V3 printed, too tight; Leg V4
+
+- Owner printed Leg V3: horn did not fit, margins too tight, screw holes too small. No measurements of the print.
+- Leg V4: per-side horn clearance 0.2 -> 0.5mm, disc recess 9.4 x 1.3 -> 10.0 x 1.5mm, pocket 2.0 -> 2.2mm, shaft-screw hole 2.4 -> 2.9mm, pilot holes 1.0 -> 1.6mm. Leg 14 x 70 x 5.8mm. Mesh checks pass. Not printed.
+
+## 2026-11-27: Leg V5 screw plan (owner)
+
+- Owner's plan: stock centre screw holds the horn on the motor; two smaller screws through the arm holes hold the leg to the horn. Leg V5 adds a 5.5mm centre access hole and two counterbored M2 side holes at the 4th horn holes. Recommended M2 x 4 (M2 x 5 at most) so tips do not poke out under the 2mm horn. Mesh checks pass. Not printed.
+
+## 2026-11-27: servo-bag screws and Leg V6
+
+- Owner photos of the servo-bag screws on the grid sheet (about 10 px/mm top-down): 2 large pointed screws about 8.7mm overall (head about 1.6 thick, 4.7 dia flange, thread about 2.2); 1 small screw about 5mm overall (head about 2.8 dia, thread about 2.0). +/-0.3mm.
+- Leg V6: large screws up through horn 4th holes into 2.0mm blind pilot holes; small screw through a 6.0mm access hole holds horn on shaft. 14 x 70 x 8.5mm. Mesh checks pass. Not printed. Screw-head clearance to servo body unverified (guide Part C step 2 checks it).
+
+## 2026-11-27: Leg V6 printed (owner)
+
+- Owner report: "The Leg V6 is perfect." Horn fit accepted by owner. No measurements. Screw-head clearance to the servo, stand fit and motion not yet reported.
+- Part A assembled (owner photos, 2026-11-27): horn seated in Leg V6 pocket, both large servo-bag screws driven through the 4th horn holes. From the grid photos: leg about 71 x 9mm (design 70 x 8.5), screw heads stand about 1mm above the horn face, spline boss about 2mm. Head clearance to the servo still to be checked on the motor (Part C step 2).
+
+## 2026-11-27: first leg motion (owner)
+
+- Owner report: Leg V6 on the servo, Leg program run. "The leg moved about 45° in each direction from centerline." Reading is approximate (not a per-HOLD protractor table yet).
+- Implied: 1000 to 2000us is about 90°, about 9° per 100us. First physical evidence that the Leg sketch builds, uploads and moves channel 0.
+- Earlier the same session: PCA9685 showed "not ready" because it did not answer at boot; scan then found 0x40; a USB power cycle fixed readiness.
+
+## 2026-11-27: stand V1 too loose; stand V2
+
+- Owner printed stand V1 and photographed it with Leg V6 on the servo: the mount "slides all around" in the slot and leans at a bad angle. Supply idle at 5.00V, 0.003A.
+- Stand V2: 6.0mm slot, 4mm walls, two tapered end wedges (0.8 to 3.8mm) to clamp plates of unknown thickness. Mesh checks pass. Not printed.
+
+## 2026-12-08: I2C bus and Integration on the bench (servo power unplugged)
+
+- Board: XIAO ESP32C3 on COM3 (`ESP32 Family Device`). Servo power confirmed unplugged by the owner before each serial session.
+- Scanner (labelled version): 0x3C, 0x40 and 0x68 acknowledged (owner screenshot). No magnetometer or barometer address seen.
+- Display: owner saw faces on the OLED and changed them from the monitor (`sleep` worked).
+- Accelerometer, sensor lying still: X 0.08 to 0.10, Y 0.23 to 0.25, Z -9.60 to -9.64 m/s2 (three reads). Z is negative, so the sensor's +Z pointed down as it sat.
+- Integration: MPU6050, OLED and PCA9685 all `[OK]`; fresh scan 0x3C/0x40/0x68; `outputs` showed all 16 channels full-off; one row AX 0.01 AY 0.31 AZ -9.59, GX -2.87 GY 1.76 GZ -0.74 deg/s, chip 25.78 C. No servo moved (no servo power).
+- Dog program: compiled with all static checks (438,048 bytes flash, 33%). Not yet run on the board.
+
+## 2026-12-09: Dog program on the board (servo power unplugged)
+
+- Uploaded Dog (commit bcf558b) to COM3 after the owner confirmed servo power unplugged.
+- `status`: MPU6050 0x68, OLED 0x3C and PCA9685 0x40 all `[OK]`; motors OFF (all outputs full-off).
+- `wifi`: hotspot `RobotDog` started on the board (password generated on the board; not recorded here).
+- `cal`: defaults (center 1500us, dir +1, legs -40..+40, tail -30..+30); lie down blocked as designed.
+- `state`: AZ -9.61 m/s2, chip 25.9 C. `happy` changed the mood; `stand` with motors off was refused as designed.
+- The PC's Wi-Fi list did not show RobotDog right after boot (cached list or antenna; check from a phone). No servo moved.
+
+## 2026-12-10: four-leg calibration on the phone page (owner)
+
+- Owner calibrated all four legs on the Dog phone page (screenshot, 22:13 local) and saved:
+  - 0 front-left: straight down 1720us, direction -1
+  - 1 front-right: straight down 1355us, direction +1
+  - 2 back-left: straight down 1875us, direction +1
+  - 3 back-right: straight down 2000us, direction -1
+- Back-right sits at the slider's 2000us maximum, so its true straight-down point may be beyond 2000us (not yet checked).
+- Limits unchanged (-40..+40 deg); lie down still blocked. Pose behaviour after calibration not yet reported.
+
+## 2026-12-10: wider calibration range uploaded; motion sensor dropped out
+
+- Uploaded Dog with the 600-2400us straight-down range (commit 995913f). Saved calibration survived the upload (1720/-1, 1355/+1, 1875/+1, 2000/-1).
+- After boot, the MPU6050 did not answer (scan found only 0x3C and 0x40). The owner reseated its wires; the next scan found 0x68 again. The sensor stays "not ready" until a restart, so the next build retries sensor setup every 2 seconds while it is missing.
+
+## 2026-12-10: 3D-model poses, tricks and live 3D page uploaded (commit e88c9e9)
+
+- Upload OK on COM3 with servo power unplugged. Boot status: MPU6050, OLED and PCA9685 all OK, motors off. Saved +/-40 limits were upgraded to +/-90 on load.
+- Owner's recalibrated values: FL 1800/-1 (reach -63..+90), FR 1355/+1 (-77..+90), BL 1910/+1 (-90..+53), BR 2100/-1 (-36..+90). Sit is limited to +53 on both back legs by back-left. Poses, tricks and the 3D page are not yet observed on the robot.
+
+## 2026-12-11: first real ground-station session; front left moved to connector 5
+
+- Session 20261211-001431 (3.7 min, firmware "Dog Dec 11 2026 00:04:23"): all 42 commands reached the dog; poses started within ~0.2 s; no sensor faults; 5 single missed polls; heading drift ~7 deg/min while still.
+- Sit sent back legs only to 34 deg (back right calibrated 2120 with direction +1, reach 34 forward). Sit/lie changed pitch by -0.1/+1.2 deg but rolled the body ~3.5 deg; owner saw back legs moving in opposite directions -> back right direction suspected wrong.
+- Front left (connector 0) never moved. Owner moved its plug to PCA connector 5; firmware now maps FL to connector 5 (PCA_PIN). Not yet verified.
+- Session 20261211-003017 (firmware "Dog Dec 11 2026 00:22:02", FL mapped to connector 5): owner reports front left still did not move on connector 5, so connector 0 is not the fault; the front-left servo or its cable is. FL mapped back to connector 0. In this session back right was still direction +1 (2120us, 34 deg forward reach); sit again rolled the body ~3.5 deg with ~0 pitch change, and bow changed pitch by ~0 deg. No sensor faults; 1 missed poll; mean reply 40 ms.
+- Uploaded the connector-0 build (commit 1c5d12a) on COM3 with servo power unplugged; status: MPU6050, OLED, PCA9685 OK; motors off. Over serial: `cal 3 dir -1`, `cal save`. Saved calibration: FL 1480us dir -1; FR 1270 +1; BL 1910 +1 (reach -90..+53); BR 2120 -1 (reach -34..+90); all ends 500..2500us. Sit is now limited to about 53 deg by back left's reach.
+- Owner observed afterwards: the back legs move in the right direction together. Full sweep did nothing on any leg. The page sends /calswing?full=1 (checked against the stand-in dog); the cause on the real dog is not yet known (it may be a refusal message). Next: repeat Full sweep with the ground station recording.
+- 2026-12-31 (code review, not a physical test): the Dec 11 "Full sweep did nothing" report is explained by a timing bug. /calswing set swingStart=millis() after loop() had read `now`, so swingTick(now) computed now-swingStart as a wrapped huge number and ended the swing at once. A second bug meant the page's 4-second safety stop never engaged: /cmd compared the text with "motors on" after command() had split it with strtok. Both are fixed (webTick re-reads millis(); the comparison happens before command()). Built for the XIAO ESP32C3; not uploaded or tested on the dog.
+
+## 2026-12-31: Dog program in the emulator (software only, not the dog)
+
+- The unmodified Dog program was compiled for the browser and run with stand-in parts (`web/dog-package/page/test.mjs`). All checks passed on the updated program.
+- The 11 December program (1c5d12a) shows the same Full sweep failure the owner saw, and keeps the motors on when the phone page is gone. The updated program does neither.
+- With the design's estimated currents, walking first reports LOW at about 48% charge. The 3.3 V limit needs tuning from a real battery run.

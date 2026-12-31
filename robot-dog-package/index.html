@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Robot Dog: the complete package</title>
+<meta name="claude:search" content="Robot dog complete package: emulator running the real Dog program, 3D simulator with phone controls, power and motor readings, STL files to print, wiring schematics, code links, hands-on build guide and reference.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="js/style.css">
+</head>
+<body>
+<header><h1>Robot Dog</h1><p>Drive it, print it, wire it, build it. Everything for the dog is in here.</p></header>
+<nav aria-label="Sections"><a href="#play">Play</a><a href="#guide">Build guide</a><a href="#parts">Parts</a><a href="#print">Print</a><a href="#wiring">Wiring</a><a href="#code">Code</a><a href="#reference">Reference</a></nav>
+<main>
+<section id="play" class="on">
+  <div class="btns" id="scenes" aria-label="Choose a dog" style="margin-bottom:14px"></div>
+  <div class="play">
+    <div class="stage" id="stage"><div class="load" id="load">Waking the dog up…</div>
+      <div class="views btns" id="views"><button data-v="dog">Dog</button><button data-v="xray">X-ray</button><button data-v="inside">Cover off</button><button data-v="apart">Pull apart</button></div>
+      <div class="say" id="say" aria-live="polite"><b></b><span></span></div></div>
+    <div class="phone"><div><span>Your phone</span><button id="away">Put phone away</button></div><iframe id="phone" title="The dog's own phone page"></iframe></div>
+  </div>
+  <p class="sub">The phone page and the face come from your real Dog program, running here without the dog. The movement and the electricity are a model with estimated numbers. Walking is shown on the spot. Tap a part to see its name.</p>
+  <div class="ctl">
+    <div><h3>Power</h3>
+      <div class="btns"><button id="wall">Wall supply</button><button id="batt">Battery</button><button id="sw">Switch</button></div>
+      <div class="g"><span>All motors</span><b id="mA"></b></div><div class="bar" id="mB"><i></i><u style="left:40%"></u></div>
+      <div class="g"><span>From the battery</span><b id="bA"></b></div><div class="bar" id="bB"><i></i><u style="left:57.1%"></u></div>
+      <p class="sub">Black lines: 2 A, the most you want to see when walking, and 4 A, the power board's long-term limit.</p>
+      <div class="g"><span>Voltage</span><b id="bV"></b></div>
+      <label class="row"><span>Charge</span><input type="range" id="charge" min="1" max="100" value="80"><output id="chO"></output></label></div>
+    <div><h3>Motors</h3><div class="scroll"><table id="ch"><tr><th>Motor</th><th>Signal</th><th>Asked</th><th>Really at</th><th></th></tr></table></div>
+      <p class="sub">The real dog can't see the last column. Its motors never report back.</p></div>
+    <div><h3>Touch the dog</h3><div class="btns"><button id="pat">Pat</button><button id="left">Turn left</button><button id="right">Turn right</button><button id="side">Tip on its side</button></div>
+      <label class="row"><span>Nose up</span><input type="range" id="pitch" min="-45" max="45" value="0"><span></span></label><label class="row"><span>Lean</span><input type="range" id="roll" min="-45" max="45" value="0"><span></span></label>
+      <h3 style="margin-top:14px">Loose wires</h3><div class="btns" id="cables"></div></div>
+    <div><h3>Computer cable</h3><pre id="log" tabindex="0" aria-label="Messages from the dog"></pre><form id="usb"><input id="cmd" aria-label="Command" placeholder="type status or help" autocomplete="off" autocapitalize="off"><button>Send</button></form>
+      <div class="btns" style="margin-top:12px"><button id="reset">Restart brain</button><select id="prog" aria-label="Program" style="min-height:44px;border-radius:999px;padding:0 12px;border:0;background:var(--chip);color:var(--ink);font:700 15px Nunito,system-ui,sans-serif"><option value="new">Updated program</option><option value="old">11 December program</option></select></div></div>
+  </div>
+  <h2>Things to try</h2><p>Guess first. Then press <b>Set it up</b>, do it, and look.</p><div class="tries" id="tries"></div>
+</section>
+<section id="guide" class="doc"><h1 id="build-your-robot-dog-the-hands-on-guide">Build your robot dog: the hands-on guide</h1>
+<p>For Tyler and Andrew. You will try each idea on the simulated dog first, then do it on the real one.</p>
+<p><strong>How each step works:</strong> guess what will happen, do it, then check. Tick the box only when you have seen it work. Nothing here is a race.</p>
+<p><strong>Where the real dog is today:</strong> it stands on wall power, listens to your phone, and three legs move. The front-left motor does not. The tail has not been proven. The battery parts are designed but not bought or built.</p>
+<blockquote>
+<p><strong>Three rules that never change</strong></p>
+<ol>
+<li>Unplug the motor power before you upload a program or open the monitor.</li>
+<li>An adult solders, with no battery in the holder.</li>
+<li>If something smells, buzzes or gets too hot to touch, switch off first and think second.</li>
+</ol>
+</blockquote>
+<ul class="toc"><li><a href="#step-1-meet-your-dog">Step 1. Meet your dog</a></li><li><a href="#step-2-drive-the-simulated-dog">Step 2. Drive the simulated dog</a></li><li><a href="#step-3-put-the-updated-program-on-the-real-dog">Step 3. Put the updated program on the real dog</a></li><li><a href="#step-4-swap-the-front-left-motor">Step 4. Swap the front-left motor</a></li><li><a href="#step-5-calibrate-the-legs">Step 5. Calibrate the legs</a></li><li><a href="#step-6-measure-before-you-buy">Step 6. Measure before you buy</a></li><li><a href="#step-7-buy-the-parts">Step 7. Buy the parts</a></li><li><a href="#step-8-print-and-test-fit">Step 8. Print and test-fit</a></li><li><a href="#step-9-solder-the-power-wires">Step 9. Solder the power wires</a></li><li><a href="#step-10-check-it-with-a-meter">Step 10. Check it with a meter</a></li><li><a href="#step-11-put-it-together">Step 11. Put it together</a></li><li><a href="#step-12-first-run-on-battery">Step 12. First run on battery</a></li><li><a href="#step-13-look-after-it">Step 13. Look after it</a></li><li><a href="#when-something-goes-wrong">When something goes wrong</a></li><li><a href="#what-to-invent-next">What to invent next</a></li></ul><h2 id="step-1-meet-your-dog">Step 1. Meet your dog</h2>
+<p>A robot does three things over and over: <strong>sense</strong>, <strong>think</strong>, <strong>act</strong>. Every part does one of those jobs, or feeds power to one that does.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Its job</th>
+<th>Like your...</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brain (XIAO ESP32C3)</td>
+<td>Thinks. Runs the Dog program and makes the RobotDog Wi-Fi</td>
+<td>brain</td>
+</tr>
+<tr>
+<td>Motion sensor (MPU6050)</td>
+<td>Senses tilting, turning and taps</td>
+<td>inner ear</td>
+</tr>
+<tr>
+<td>Five motors (SG90)</td>
+<td>Act. One for each leg and one for the tail</td>
+<td>muscles</td>
+</tr>
+<tr>
+<td>Motor board (PCA9685)</td>
+<td>Sends each motor its signal, 50 times a second</td>
+<td>nerves</td>
+</tr>
+<tr>
+<td>Screen (OLED)</td>
+<td>Shows the face</td>
+<td>face</td>
+</tr>
+<tr>
+<td>Red block</td>
+<td>Shares power and messages between the boards</td>
+<td>spine</td>
+</tr>
+<tr>
+<td>Battery and 5 V power board</td>
+<td>Store energy, and lift it to a steady 5 volts</td>
+<td>food and heart</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Do it:</strong> open the package and choose <strong>Play</strong>. Press <strong>X-ray</strong>, then tap each part and say its job out loud.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Check:</strong> can you find all five motors? Where is the motion sensor hiding?</label></li>
+</ul>
+<p><strong>The big idea about messages.</strong> The screen, sensor and motor board all hang on the same two wires. Each one has a number (its address) and answers only when it hears it. It is like a teacher calling names in a class.</p>
+<h2 id="step-2-drive-the-simulated-dog">Step 2. Drive the simulated dog</h2>
+<p>The phone on the Play page is not a picture. It is the real page from your dog's real program, running inside the package. You can't break anything here.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Press <strong>Motors on</strong>, then <strong>stand</strong>, <strong>sit</strong>, <strong>bow</strong> and <strong>lie</strong>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Guess first:</strong> what happens if you press <strong>sit</strong> without <strong>Motors on</strong>? Try it.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Press each mood and watch the face. Then watch what the body does.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Do all eight experiments under <strong>Things to try</strong>. The first two are real problems your real dog had.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Type <code>status</code> in the monitor box. That is what you will see on the computer when you plug in the real dog.</label></li>
+</ul>
+<p><strong>What you learned:</strong> the program sends an angle. The motor turns to it. The motor never answers back, so the brain only <em>believes</em> the leg is there. That is why a dead motor is hard for the program to notice, and easy for you.</p>
+<h2 id="step-3-put-the-updated-program-on-the-real-dog">Step 3. Put the updated program on the real dog</h2>
+<p>The update fixes Full sweep, fixes the stop that should happen when the phone goes away, and starts the motors one at a time. It has been built and tried in the emulator, but never on the real dog.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Unplug the wall supply from the wall.</strong> The motors must have no power.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Plug the USB cable from the computer into the brain.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Open PowerShell in the <code>desktop-companion-robot</code> folder. Get the newest files:</label></li>
+</ul>
+<pre><code class="language-powershell">git fetch origin
+git switch main
+git pull
+</code></pre>
+<p>If the pull request for this package isn't merged yet, type <code>git switch claude/project-thread-1fh24v</code> in place of the last two lines.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Upload the program:</label></li>
+</ul>
+<pre><code class="language-powershell">.\robot.ps1 upload -Sketch Dog -Port COM3 -ServoPowerDisconnected
+</code></pre>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Open the monitor and type <code>status</code>:</label></li>
+</ul>
+<pre><code class="language-powershell">.\robot.ps1 monitor -Port COM3 -ServoPowerDisconnected
+</code></pre>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Check:</strong> the sensor, screen and motor board all say <code>[OK]</code>, and motors are OFF.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Type <code>battery</code>. On wall power it should report no battery. If the dog says its battery is empty, type <code>battery ignore on</code>. Remember to turn it back <code>off</code> before you fit the battery.</label></li>
+</ul>
+<p>Your saved leg numbers stay in the brain's memory through an upload.</p>
+<h2 id="step-4-swap-the-front-left-motor">Step 4. Swap the front-left motor</h2>
+<p>You already proved the program and the motor board are fine: the motor stayed still on two different connectors. So the motor or its cable is the problem.</p>
+<p>You need: a spare SG90 from your 12-pack, a small screwdriver, and 2 M2 x 6 screws.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Unplug the wall supply and the USB cable.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Test the new motor before you fit it.</strong> Plug it into connector 0 on the motor board and lay it on the table. Match the plug: brown or black to GND, red to V+, orange or yellow to signal.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Put the horn on loosely. Power up, press <strong>Motors on</strong>, then <strong>stand</strong>, then <strong>sit</strong>, then <strong>bow</strong>. Does it turn on <strong>bow</strong>? Then it is a good motor.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Leave it at <strong>stand</strong> for a moment, then press <strong>Motors off</strong> and unplug the wall supply. The shaft is now near its middle.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Take the leg and the old motor out. Fit the new motor from the inside with the 2 screws.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Push the horn on so the leg points as near to <strong>straight down</strong> as the teeth allow. Screw it on.</label></li>
+</ul>
+<p><strong>Why "near" is good enough:</strong> the teeth on the shaft only fit in steps, so the leg is never perfectly straight. Step 5 fixes the rest with a number.</p>
+<p><strong>The tail:</strong> fit it the same way on connector 4, with its cable plugged in. Press <strong>wag</strong>. If it moves, write it in the test log, because nobody has seen it move yet.</p>
+<h2 id="step-5-calibrate-the-legs">Step 5. Calibrate the legs</h2>
+<p><strong>Practise first:</strong> on the Play page choose <strong>New front-left motor</strong> and calibrate the simulated leg.</p>
+<p>A motor signal is a pulse, measured in microseconds (millionths of a second). About 11 microseconds moves the leg 1 degree. Every motor's "straight down" is a different number, so each leg keeps its own.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Hold the dog up so its legs hang in the air. Turn <strong>Touch reactions</strong> off if you hold it upside down.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Join the <strong>RobotDog</strong> Wi-Fi. The page opens by itself, or go to <code>http://192.168.4.1</code>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Press <strong>Motors on</strong>, then <strong>stand</strong>. Open <strong>Calibrate legs</strong>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Move the front-left slider until the leg points <strong>straight down</strong>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Press <strong>Swing fwd</strong>. The foot should go toward the head. If it goes toward the tail, press <strong>Flip</strong>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Press <strong>Full sweep</strong>, legs in the air. Press <strong>STOP</strong> if the leg hits anything.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Press <strong>Save calibration</strong>. Write the numbers down too.</label></li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Leg</th>
+<th>Straight down, 11 December</th>
+<th>Direction</th>
+<th>Your new number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Front left</td>
+<td>1480 (old motor)</td>
+<td>-</td>
+<td></td>
+</tr>
+<tr>
+<td>Front right</td>
+<td>1270</td>
+<td>+</td>
+<td></td>
+</tr>
+<tr>
+<td>Back left</td>
+<td>1910</td>
+<td>+</td>
+<td></td>
+</tr>
+<tr>
+<td>Back right</td>
+<td>2120</td>
+<td>-</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Check the safety stop:</strong> press <strong>stand</strong>, then close the phone page. The motors should turn off after about 4 seconds. On the old program they never did.</label></li>
+</ul>
+<h2 id="step-6-measure-before-you-buy">Step 6. Measure before you buy</h2>
+<p>Every current number in the battery design is a careful guess. Your wall supply shows the real amps, so ask it. This costs nothing and takes 5 minutes.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Hold the dog in the air, press <strong>walk</strong>, and read the amps.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Put the dog on the floor, press <strong>walk</strong> again, and read the amps.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Gently hold one paw still for <strong>no more than 2 seconds</strong> while it tries to move. How much did the amps go up?</label></li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Buy the parts if it is</th>
+<th>Stop and ask if it is</th>
+<th>Yours</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Walking on the floor</td>
+<td>2.0 A or less</td>
+<td>more than 2.0 A</td>
+<td></td>
+</tr>
+<tr>
+<td>Extra for one held leg</td>
+<td>0.7 A or less</td>
+<td>more than 0.7 A</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The display is slow and misses short jumps, so a pass is good evidence, not proof. Send Claude the numbers either way: they go into the simulator and make it more honest.</p>
+<h2 id="step-7-buy-the-parts">Step 7. Buy the parts</h2>
+<p>You need part 2 of the <a href="#parts">shopping list</a>, the battery parts. They were $62.32 before shipping and tax on 31 December 2026.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Order from DigiKey and Illumn.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">When they arrive, lay every part on the list and tick it off. Read the numbers printed on each one.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Check the battery for dents or torn wrap. Don't use a damaged one.</label></li>
+</ul>
+<h2 id="step-8-print-and-test-fit">Step 8. Print and test-fit</h2>
+<p>Print in this order. Each one proves something before you spend hours on the next.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><code>battery-holder-fit-test</code>: does the holder click under the hooks and sit flat? <strong>If not, stop and tell Claude.</strong> The top plate needs a change.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><code>dog-power-bracket-v3</code>: do the charger and switch fit?</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><code>dog-deck-v9</code>: the new top plate, in PETG.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><code>dog-spot-v1</code>: the spot that hides the code-cable hole. Use the ear colour.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><code>dog-shell-v5</code>: the cover. Print it <strong>last</strong>, after everything works.</label></li>
+</ul>
+<p>Keep the body, legs, head, ears and tail you have. All the files are on the <strong>Print</strong> page.</p>
+<p><strong>Brass inserts:</strong> set the iron to the temperature on your insert kit's instructions. Let the insert sink in slowly, straight, until it is level. Practise on a failed print.</p>
+<h2 id="step-9-solder-the-power-wires">Step 9. Solder the power wires</h2>
+<p>Have <a href="wiring/dog-1-battery-power.svg">drawing 1</a> in front of you. An adult solders. Andrew reads out each connection and ticks it off.</p>
+<p><img alt="Drawing 1: battery power" src="wiring/dog-1-battery-power.svg" /></p>
+<p><strong>No battery in the holder.</strong> Work on the table, not inside the dog. Cut each wire a little long, and slide the heat-shrink on <strong>before</strong> you solder.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Holder <strong>+</strong> to one end of the <strong>fuse</strong>, as close to the holder as you can. Cover the fuse and both joints.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Other end of the fuse to <strong>charger BAT</strong>, and to the switch's <strong>middle</strong> pin.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Switch end <strong>pin 1</strong> to the power board's <strong>VIN</strong>. Cover pin 3; it stays empty.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Holder <strong>-</strong> to <strong>charger GND</strong> and <strong>power board GND</strong>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>47 uF capacitor</strong> across VIN and GND, right at the power board. The leg beside the stripe goes to <strong>GND</strong>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>VIN</strong> to a 100k resistor, to the sense point, to the other 100k resistor, to <strong>GND</strong>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Sense point to the brain's <strong>D1</strong>. Put the <strong>0.1 uF capacitor</strong> from D1 to GND, close to the brain.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Power board <strong>VOUT</strong> and <strong>GND</strong> to the motor board's green block, <strong>V+</strong> and <strong>GND</strong>. Don't connect these yet: do Step 10 first.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Motor board header <strong>V+</strong> through the <strong>diode</strong> to the brain's <strong>5V</strong>. The stripe points toward the brain.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Bridge the charger's 500 mA jumper with solder. Leave the power board's <strong>EN</strong> empty.</label></li>
+</ul>
+<p><strong>Why these little parts?</strong></p>
+<ul>
+<li><strong>Fuse:</strong> a wire that melts on purpose. If two wires touch, it breaks before they get hot.</li>
+<li><strong>Capacitor:</strong> a tiny bucket of electricity. It fills the gap when a motor takes a sudden gulp.</li>
+<li><strong>Diode:</strong> a one-way door. Power goes to the brain and can't come back.</li>
+<li><strong>Two resistors:</strong> they share the battery's voltage in half, because 4.2 volts is too much for the brain's pin.</li>
+</ul>
+<h2 id="step-10-check-it-with-a-meter">Step 10. Check it with a meter</h2>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">No battery. Meter on continuity (the beep). Touch holder <strong>+</strong> and holder <strong>-</strong>. It must <strong>not</strong> keep beeping, with the switch in both positions. A single short chirp is only the capacitor filling.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Take the wall supply away from the dog for good.</strong> From here on it is never connected again.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Meter on DC volts. Put the battery in, plus end toward the head. Switch on.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>VOUT to GND: about 5 V.</strong></label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Sense point to GND: about half of the battery's voltage.</strong> Measure the battery too, and divide by 2. Were you right?</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Switch off. VOUT falls to 0 V. Put a paint dot on the ON side.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Take the battery out. Now connect VOUT and GND to the green block.</label></li>
+</ul>
+<h2 id="step-11-put-it-together">Step 11. Put it together</h2>
+<p>Have <a href="wiring/dog-4-where-things-go.svg">drawing 4</a> in front of you.</p>
+<p><img alt="Drawing 4: where everything sits" src="wiring/dog-4-where-things-go.svg" /></p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Charger into the bracket, port down. Switch in from the front, slider down.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Bracket under the top plate: 2 of M2 x 6.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Bring all five motor cables up on the left, through the three slots.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Top plate onto the body: 4 of M2 x 8. Two of these hide under the battery holder, so they go in now.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Holder under its four hooks, on the right side.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Motor board: 4 of M2 x 6. Its header points to the tail.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Red block: 2 of M2 x 5 from underneath. Then the brain in its clip. Then the power board on its edge.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Plug in motors 0, 1, 2, 3 and 4, and the four message wires (<a href="wiring/dog-2-messages-motors.svg">drawing 2</a>).</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Look from every side. No wire is pinched, and none touches a paw.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Battery in, last.</label></li>
+</ul>
+<h2 id="step-12-first-run-on-battery">Step 12. First run on battery</h2>
+<p>If you typed <code>battery ignore on</code> in Step 3, turn it off first: battery out, code cable in, type <code>battery ignore off</code>, then unplug the cable.</p>
+<ul>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Cover off. Dog on a clear floor. Switch on. The face appears.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">On the phone, read the battery line. Is it close to your meter?</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox"><strong>Motors on</strong>, then <strong>stand</strong>. Wait. Is anything warm?</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">One mood, then one trick, then <strong>walk</strong>.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Walk for 5 minutes in all. Every minute, feel the holder, fuse, switch, power board and battery. <strong>Too hot to touch means stop.</strong></label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Cover on: 3 of M2 x 6. Walk for 5 more minutes and feel it again. The closed cover has no air holes, so this is a real test.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Press the spot in. Your dog is finished.</label></li>
+<li style="list-style:none;margin-left:-28px"><label><input type="checkbox">Write what happened in the test log, the good and the bad.</label></li>
+</ul>
+<p><strong>It will shuffle, not stride.</strong> Walk swings opposite legs together, so the dog mostly stays put. Teaching it to go forward is your next program, and needs no new parts.</p>
+<h2 id="step-13-look-after-it">Step 13. Look after it</h2>
+<p><strong>Charging:</strong> switch off. Lay the dog on its side on a hard surface. Plug in the USB-C cable from underneath. Someone stays awake and nearby. It takes about 8 to 9 hours from empty.</p>
+<p><strong>Changing the battery:</strong> switch off. Take out the 3 cover screws and lift the cover straight up, with the head still on. Unplug the 4 screen wires. Swap the battery, plus end toward the head.</p>
+<p><strong>Changing the program:</strong> switch off <strong>first</strong>, then plug in the code cable.</p>
+<p><strong>A leg jams:</strong> switch off within a few seconds. The program can't always tell.</p>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<p>Change one thing at a time. Ask three questions: does it have power, can the brain hear it, and is it being told to move?</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Look here first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing lights up</td>
+<td>Is the switch on? Is the battery charged? Then switch off, take the battery out, and check the fuse with the beep.</td>
+</tr>
+<tr>
+<td>Face is on, no leg moves</td>
+<td>Did you press Motors on? Read the message on the phone page: it says why it refused.</td>
+</tr>
+<tr>
+<td>One leg never moves</td>
+<td>Swap its plug with a leg that works. If the problem moves with the motor, it is the motor. If it stays on the connector, it is the board.</td>
+</tr>
+<tr>
+<td>A leg goes the wrong way</td>
+<td>Calibrate, <strong>Flip</strong>, then <strong>Save</strong>.</td>
+</tr>
+<tr>
+<td><code>Motion sensor not ready</code></td>
+<td>Switch off and push its four wires back in. This happened on 10 December. The program looks for it again every 2 seconds.</td>
+</tr>
+<tr>
+<td>"Tipped over" while it is standing</td>
+<td>Is the sensor loose? You can turn Touch reactions off for now.</td>
+</tr>
+<tr>
+<td>It restarts when it moves</td>
+<td>The power dipped. Charge the battery, then look for a loose power wire or a jammed leg.</td>
+</tr>
+<tr>
+<td>It says LOW with charge left</td>
+<td>The 3.3 V limit is a first guess. Write down the volts while walking, and tell Claude.</td>
+</tr>
+<tr>
+<td>RobotDog Wi-Fi is missing</td>
+<td>Wait 20 seconds. Forget the network on the phone and join again. Only 4 devices fit at once.</td>
+</tr>
+<tr>
+<td>Upload can't find COM3</td>
+<td>Is it a data cable? Type <code>.\robot.ps1 ports</code>. Never guess a port.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-to-invent-next">What to invent next</h2>
+<ul>
+<li><strong>Walk forward.</strong> Lift, swing and push in a new order. Try it in the emulator before the dog.</li>
+<li><strong>A new trick.</strong> Choose four leg angles. Can the dog balance on them?</li>
+<li><strong>A new mood.</strong> Draw a face 128 dots wide and 64 dots tall.</li>
+<li><strong>Better numbers.</strong> Your real amps and volts make the simulator more like your dog.</li>
+</ul></section>
+<section id="parts" class="doc"><h2 id="shopping-list">Shopping list</h2>
+<p>Everything one person needs to build this dog from nothing. <strong>Already building with us?</strong> You own the robot parts and tools. You only need the battery parts.</p>
+<p><strong>How sure is each link?</strong> ✅ means the page was opened and the part matched on 31 December 2026. ⚠️ means nobody has confirmed that the link still works. For those, search for the exact words in the "Must say" column and trust the words, not the link.</p>
+<h3 id="1-robot-parts-amazon">1. Robot parts (Amazon)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Part</th>
+<th>Must say</th>
+<th>Sold as</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Brain: Seeed Studio XIAO ESP32C3</td>
+<td>ESP32<strong>C3</strong>, <strong>Pre-Soldered</strong></td>
+<td>1</td>
+<td>✅ <a href="https://www.amazon.com/dp/B0DRNSV5CS">B0DRNSV5CS</a>, $10.99</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Motion sensor: AOICRIE GY-521 MPU6050</td>
+<td>GY-521, MPU6050, <strong>Pre-Soldered</strong></td>
+<td>3, so 2 spares</td>
+<td>✅ <a href="https://www.amazon.com/dp/B0D2TJVMNY">B0D2TJVMNY</a>, $13.99</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Motor: WWZMDiB SG90 micro servo</td>
+<td>SG90, <strong>180 degree</strong> (not continuous), 4.8 to 6 V, horns and screws included</td>
+<td>12, so 7 spares</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B0C7KPXPQV">B0C7KPXPQV</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Motor board: Teyleten PCA9685</td>
+<td>PCA9685, 16-channel, I2C, green screw block and pins fitted</td>
+<td>2, so 1 spare</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B0CNVBWX2M">B0CNVBWX2M</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Screen: 0.96 inch OLED</td>
+<td>SSD1306, 128 x 64, <strong>I2C, 4 pins</strong>, pins fitted</td>
+<td>check the page</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B0F5WPZJ92">B0F5WPZJ92</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Red wiring block: mini breadboard</td>
+<td>25 holes (5 rows of 5), about 22 x 16.5 mm, two pegs underneath</td>
+<td>a pack, so spares</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B0146MGBWI">B0146MGBWI</a></td>
+</tr>
+<tr>
+<td>about 20</td>
+<td>Dupont jumper wires</td>
+<td>female-female, male-female and male-male</td>
+<td>a pack, so spares</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B01EV70C78">B01EV70C78</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The printed parts are shaped around these exact boards. A different brand can have its screw holes in other places, so compare sizes before you swap one.</p>
+<h3 id="2-battery-parts-digikey-and-illumn-6232">2. Battery parts (DigiKey and Illumn): $62.32</h3>
+<p>Before shipping and tax. All in stock on 31 December 2026. <strong>First <a href="#step-6-measure-before-you-buy">measure your motors</a>.</strong> It's free, and some SG90 motors use more power than this design can give.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Part</th>
+<th>Exact number</th>
+<th>Link</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Battery holder</td>
+<td>Keystone <strong>1042P</strong> (with the P)</td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/keystone-electronics/1042P/4286267">DigiKey</a></td>
+<td>$5.94</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5 V power board</td>
+<td>Pololu <strong>4012</strong> (U3V40F5)</td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/pololu/4012/16164503">DigiKey</a></td>
+<td>$9.95</td>
+</tr>
+<tr>
+<td>1</td>
+<td>USB-C charger</td>
+<td>Adafruit <strong>4410</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/adafruit-industries-llc/4410/10673110">DigiKey</a></td>
+<td>$5.95</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Slide switch, 6 A</td>
+<td>C&amp;K <strong>1101M2S3CQE2</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/c-k/1101M2S3CQE2/67042">DigiKey</a></td>
+<td>$7.12</td>
+</tr>
+<tr>
+<td>1, buy 2</td>
+<td>Fuse, 5 A (one spare)</td>
+<td>Littelfuse <strong>0251005.MXL</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/littelfuse-inc/0251005-MXL/700749">DigiKey</a></td>
+<td>$2.48</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.1 uF capacitor</td>
+<td>KEMET <strong>C320C104K5R5TA</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA/818040">DigiKey</a></td>
+<td>$1.49</td>
+</tr>
+<tr>
+<td>1</td>
+<td>47 uF capacitor</td>
+<td>Panasonic <strong>ECA-1EM470</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1EM470/245010">DigiKey</a></td>
+<td>$0.25</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Diode</td>
+<td><strong>1N5819</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/taiwan-semiconductor-corporation/1N5819/7357079">DigiKey</a></td>
+<td>$0.32</td>
+</tr>
+<tr>
+<td>2</td>
+<td>100k resistor</td>
+<td>YAGEO <strong>MFR-25FRF52-100K</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-100K/14630">DigiKey</a></td>
+<td>$0.20</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Red wire, 22 AWG <strong>stranded</strong>, 25 ft</td>
+<td>SparkFun <strong>08865</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/sparkfun-electronics/08865/6833925">DigiKey</a></td>
+<td>$5.59</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Black wire, 22 AWG <strong>stranded</strong>, 25 ft</td>
+<td>SparkFun <strong>08867</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/sparkfun-electronics/08867/6833930">DigiKey</a></td>
+<td>$5.59</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Heat-shrink kit</td>
+<td>Adafruit <strong>4559</strong></td>
+<td>✅ <a href="https://www.digikey.com/en/products/detail/adafruit-industries-llc/4559/12396896">DigiKey</a></td>
+<td>$9.95</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Battery, 18650</td>
+<td>LG MJ1, <strong>protected, button top</strong>, 68.8 mm long</td>
+<td>✅ <a href="https://illumn.com/18650-lg-mj1-inr18650-mj1-high-discharge-protected-button-top.html">Illumn</a></td>
+<td>$7.49</td>
+</tr>
+</tbody>
+</table></div>
+<p>The wire and heat-shrink leave plenty over. Buy the battery only as <strong>protected</strong>: a bare cell has no safety circuit.</p>
+<h3 id="3-screws-inserts-and-plastic">3. Screws, inserts and plastic</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Part</th>
+<th>Must say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>17 of M2 x 4, 2 of M2 x 3</td>
+<td>Brass heat-set inserts</td>
+<td>M2, <strong>3.2 mm</strong> across the outside</td>
+</tr>
+<tr>
+<td>21 of M2 x 6, 4 of M2 x 8, 4 of M2 x 5, 4 of M2 x 10, 2 nuts</td>
+<td>M2 machine screws</td>
+<td>M2. Many kits skip the 5 mm length, so check</td>
+</tr>
+<tr>
+<td>1 roll</td>
+<td>PETG, 1.75 mm, black or your choice</td>
+<td>For the body and the top plate</td>
+</tr>
+<tr>
+<td>1 roll each</td>
+<td>Caramel or gold, cream, dark brown, 1.75 mm</td>
+<td>Cover, head and tail; legs; ears and spot. The colours are your choice</td>
+</tr>
+</tbody>
+</table></div>
+<p>One mixed kit of M2 inserts and screws covers this if it has those sizes and counts. We have no link on record for the kit used here. ⚠️ <a href="https://www.amazon.com/dp/B0FC1J7W9V">B0FC1J7W9V</a> is one candidate nobody has checked. The whole dog is well under 1 kg of plastic. The motor bags hold the screws for the legs and tail.</p>
+<h3 id="4-tools">4. Tools</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What to look for</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D printer</td>
+<td>Any with a bed of about 200 mm. This dog was printed on a Bambu Lab A1</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B0D17TMWFB">B0D17TMWFB</a></td>
+</tr>
+<tr>
+<td>Wall supply for the bench</td>
+<td><strong>5 V, 4 A</strong>, with a plug-to-screw-terminal adapter. A display that shows amps makes the motor test possible</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B0D65GK31F">B0D65GK31F</a> (no display)</td>
+</tr>
+<tr>
+<td>Multimeter</td>
+<td>DC volts and a continuity beep</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B01ISAMUA6">B01ISAMUA6</a></td>
+</tr>
+<tr>
+<td>Soldering iron with a stand</td>
+<td>Adjustable, about 60 W. Also presses in the inserts</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B09DY7CCW5">B09DY7CCW5</a></td>
+</tr>
+<tr>
+<td>Solder</td>
+<td>Rosin core, for electronics, 0.6 to 0.8 mm</td>
+<td></td>
+</tr>
+<tr>
+<td>Wire stripper</td>
+<td>Has a 22 AWG notch</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B073YG65N2">B073YG65N2</a></td>
+</tr>
+<tr>
+<td>Small screwdrivers</td>
+<td>To fit M2 and the motor screws, and a small flat one</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B07PV5D3VV">B07PV5D3VV</a></td>
+</tr>
+<tr>
+<td>USB-C cable for code</td>
+<td>A <strong>data</strong> cable that fits your computer</td>
+<td>⚠️ <a href="https://www.amazon.com/dp/B01GGKYKQM">B01GGKYKQM</a> (USB-A end)</td>
+</tr>
+<tr>
+<td>USB-C cable for charging</td>
+<td><strong>Plug body no bigger than 12.5 x 7 mm</strong>, or it won't fit the bracket. The code cable may do both jobs</td>
+<td></td>
+</tr>
+<tr>
+<td>USB phone charger</td>
+<td>5 V, 1 A or more</td>
+<td></td>
+</tr>
+<tr>
+<td>Safety glasses</td>
+<td>For soldering and cutting wire</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>You also need a Windows computer for the upload tools, and a phone.</p></section>
+<section id="print"><h2 style="margin-top:0">Files to print</h2><p>Print these five now, in this order. The first is a small test piece: if the battery holder doesn't fit it, stop before you print the top plate.</p><ul class="files"><li><div><b>Test piece for the battery holder</b><span>battery-holder-fit-test. Print 1: flat, no supports.</span></div><a href="stl/print-now/1-battery-holder-fit-test.stl" download data-file="1-battery-holder-fit-test.stl">Get the STL</a></li><li><div><b>Holds the charger and the switch</b><span>dog-power-bracket-v3. Print 1: ports down, as exported, no supports.</span></div><a href="stl/print-now/2-dog-power-bracket-v3.stl" download data-file="2-dog-power-bracket-v3.stl">Get the STL</a></li><li><div><b>The new top plate, in PETG</b><span>dog-deck-v9. Print 1: flat, no supports.</span></div><a href="stl/print-now/3-dog-deck-v9.stl" download data-file="3-dog-deck-v9.stl">Get the STL</a></li><li><div><b>Hides the code-cable hole. Use the ear colour</b><span>dog-spot-v1. Print 1: as exported, no supports.</span></div><a href="stl/print-now/4-dog-spot-v1.stl" download data-file="4-dog-spot-v1.stl">Get the STL</a></li><li><div><b>The body cover. Print it last, after everything works</b><span>dog-shell-v5. Print 1: open side down, tree supports.</span></div><a href="stl/print-now/5-dog-shell-v5.stl" download data-file="5-dog-shell-v5.stl">Get the STL</a></li></ul>
+  <h2>You already have these</h2><p>These haven't changed. The files are here in case you need another.</p><ul class="files"><li><div><b>Body</b><span>dog-body-v9. Print 1: flat, no supports.</span></div><a href="stl/already-printed/dog-body-v9.stl" download data-file="dog-body-v9.stl">Get the STL</a></li><li><div><b>Leg</b><span>leg-v8. Print 4: horn pocket up, no supports.</span></div><a href="stl/already-printed/leg-v8.stl" download data-file="leg-v8.stl">Get the STL</a></li><li><div><b>Tail</b><span>dog-tail-v1. Print 1: horn pocket up, no supports.</span></div><a href="stl/already-printed/dog-tail-v1.stl" download data-file="dog-tail-v1.stl">Get the STL</a></li><li><div><b>Head mount</b><span>dog-head-v4-chin. Print 1: flat, no supports.</span></div><a href="stl/already-printed/dog-head-v4-chin.stl" download data-file="dog-head-v4-chin.stl">Get the STL</a></li><li><div><b>Head</b><span>dog-head-v4-shell. Print 1: open side down, tree supports.</span></div><a href="stl/already-printed/dog-head-v4-shell.stl" download data-file="dog-head-v4-shell.stl">Get the STL</a></li><li><div><b>Face plate</b><span>dog-head-v4-face. Print 1: back face down, no supports.</span></div><a href="stl/already-printed/dog-head-v4-face.stl" download data-file="dog-head-v4-face.stl">Get the STL</a></li><li><div><b>Left ear</b><span>dog-ears-v3-left. Print 1: outer face down, no supports.</span></div><a href="stl/already-printed/dog-ears-v3-left.stl" download data-file="dog-ears-v3-left.stl">Get the STL</a></li><li><div><b>Right ear</b><span>dog-ears-v3-right. Print 1: outer face down, no supports.</span></div><a href="stl/already-printed/dog-ears-v3-right.stl" download data-file="dog-ears-v3-right.stl">Get the STL</a></li><li><div><b>Test piece for a motor</b><span>servo-fit-gauge. Print 1: flat, no supports.</span></div><a href="stl/already-printed/servo-fit-gauge.stl" download data-file="servo-fit-gauge.stl">Get the STL</a></li></ul>
+  <p>Don't print Deck V7, Shell V3, Power tray V1 or any belly tub. The new design replaces them. Editable designs (OpenSCAD) are in the <a href="https://github.com/tylerkolden/desktop-companion-robot/tree/53f0cc56c86b0705a3d0e8c8770897753644017e/cad">cad folder</a> on GitHub.</p></section>
+<section id="wiring"><h2 style="margin-top:0">Wiring</h2><p>Follow drawing 3 for the dog you have today. Follow drawing 1 when the battery parts arrive. Drawings 2 and 4 go with both.</p><h3>Drawing 1: Battery power</h3><div class="scroll"><img class="fig" style="min-width:720px" src="wiring/dog-1-battery-power.svg" alt="Drawing 1: Battery power. The same connections are in the reference tables."></div><h3>Drawing 2: Messages and motors</h3><div class="scroll"><img class="fig" style="min-width:720px" src="wiring/dog-2-messages-motors.svg" alt="Drawing 2: Messages and motors. The same connections are in the reference tables."></div><h3>Drawing 3: Wall power, as the dog is today</h3><div class="scroll"><img class="fig" style="min-width:720px" src="wiring/dog-3-wall-power.svg" alt="Drawing 3: Wall power, as the dog is today. The same connections are in the reference tables."></div><h3>Drawing 4: Where everything sits</h3><div class="scroll"><img class="fig" style="min-width:720px" src="wiring/dog-4-where-things-go.svg" alt="Drawing 4: Where everything sits. The same connections are in the reference tables."></div>
+  <p>Every connection is also written as a table in the <a href="#reference">reference</a>.</p></section>
+<section id="code"><h2 style="margin-top:0">The code</h2><p>These links open the exact files this package was made from. The repository is private, so sign in to GitHub first.</p><h3>The dog</h3><ul class="files"><li><div><b>The Dog program: moving, sensing, reacting</b><span>lessons/sketches/Dog/Dog.ino</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/lessons/sketches/Dog/Dog.ino">Open on GitHub</a></li><li><div><b>The phone page and the RobotDog Wi-Fi</b><span>lessons/sketches/Dog/Web.ino</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/lessons/sketches/Dog/Web.ino">Open on GitHub</a></li><li><div><b>Poses, tricks, moods and limits. Start here to invent a trick</b><span>lessons/lib/RobotLessons/src/DogLogic.h</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/lessons/lib/RobotLessons/src/DogLogic.h">Open on GitHub</a></li></ul><h3>The computer</h3><ul class="files"><li><div><b>Builds, uploads and opens the monitor</b><span>robot.ps1</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/robot.ps1">Open on GitHub</a></li><li><div><b>Laptop dashboard and recorder</b><span>web/ground-station</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/tree/53f0cc56c86b0705a3d0e8c8770897753644017e/web/ground-station">Open on GitHub</a></li><li><div><b>Every command to copy and paste</b><span>docs/COMMANDS.md</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/docs/COMMANDS.md">Open on GitHub</a></li></ul><h3>This package</h3><ul class="files"><li><div><b>Emulator: the stand-in parts around your real program</b><span>web/dog-package/emulator</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/tree/53f0cc56c86b0705a3d0e8c8770897753644017e/web/dog-package/emulator">Open on GitHub</a></li><li><div><b>Simulator: motors, balance and battery</b><span>web/dog-package/page/robot.js</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/web/dog-package/page/robot.js">Open on GitHub</a></li><li><div><b>The Play page</b><span>web/dog-package/page/play.js</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/web/dog-package/page/play.js">Open on GitHub</a></li><li><div><b>Puts the package together</b><span>scripts/build_package.py</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/scripts/build_package.py">Open on GitHub</a></li></ul><h3>Parts and drawings</h3><ul class="files"><li><div><b>Editable designs (OpenSCAD) and every STL version</b><span>cad</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/tree/53f0cc56c86b0705a3d0e8c8770897753644017e/cad">Open on GitHub</a></li><li><div><b>Draws the wiring</b><span>scripts/build_schematics.py</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/scripts/build_schematics.py">Open on GitHub</a></li><li><div><b>What has really been seen working</b><span>docs/TEST-LOG.md</span></div><a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/docs/TEST-LOG.md">Open on GitHub</a></li></ul></section>
+<section id="reference" class="doc"><h1 id="robot-dog-reference">Robot dog reference</h1>
+<p>Look things up here. To build, use <a href="#guide">the hands-on guide</a>. The power design and its reasons are in <a href="https://github.com/tylerkolden/desktop-companion-robot/blob/53f0cc56c86b0705a3d0e8c8770897753644017e/docs/POWER-INSIDE-18650.md">POWER-INSIDE-18650.md</a>.</p>
+<ul class="toc"><li><a href="#what-is-proven-and-what-is-not">What is proven and what is not</a></li><li><a href="#parts-to-buy">Parts to buy</a></li><li><a href="#screws-and-inserts">Screws and inserts</a></li><li><a href="#wiring">Wiring</a></li><li><a href="#current-and-battery">Current and battery</a></li><li><a href="#program">Program</a></li><li><a href="#computer-commands">Computer commands</a></li><li><a href="#how-honest-is-the-simulator">How honest is the simulator?</a></li><li><a href="#files">Files</a></li></ul><h2 id="what-is-proven-and-what-is-not">What is proven and what is not</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Seen on the real dog (wall power, by 11 December 2026)</th>
+<th>Only calculated or tried in software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brain, screen, motion sensor and motor board all answer</td>
+<td>The whole battery design: nothing bought, printed or wired</td>
+</tr>
+<tr>
+<td>It takes commands from the phone and the computer</td>
+<td>The updated Dog program: built, never uploaded</td>
+</tr>
+<tr>
+<td>Front right, back left and back right legs move</td>
+<td>Tricks and tail</td>
+</tr>
+<tr>
+<td>Leg V6 hip fits its motor horn</td>
+<td>Every current, run time and temperature</td>
+</tr>
+<tr>
+<td>Back legs swing the right way together</td>
+<td>Balance and walking with the battery up high</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="parts-to-buy">Parts to buy</h2>
+<p>The full list for the whole dog, with links, is the <a href="#parts">shopping list</a>. The battery parts alone were $62.32 before shipping and tax on 31 December 2026.</p>
+<h2 id="screws-and-inserts">Screws and inserts</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Brass inserts</th>
+<th>Screws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top plate to body</td>
+<td>4 of M2 x 4, in the body</td>
+<td>4 of M2 x 8</td>
+</tr>
+<tr>
+<td>Motor board</td>
+<td>4 of M2 x 4</td>
+<td>4 of M2 x 6</td>
+</tr>
+<tr>
+<td>Power bracket</td>
+<td>2 of M2 x 4</td>
+<td>2 of M2 x 6</td>
+</tr>
+<tr>
+<td>Cover</td>
+<td>3 of M2 x 4</td>
+<td>3 of M2 x 6</td>
+</tr>
+<tr>
+<td>Red block</td>
+<td>none</td>
+<td>2 of M2 x 5</td>
+</tr>
+<tr>
+<td>Head mount</td>
+<td>2 of M2 x 3</td>
+<td>2 of M2 x 5</td>
+</tr>
+<tr>
+<td>Ears</td>
+<td>2 of M2 x 4</td>
+<td>2 of M2 x 10</td>
+</tr>
+<tr>
+<td>Face plate</td>
+<td>2 of M2 x 4</td>
+<td>2 of M2 x 6</td>
+</tr>
+<tr>
+<td>Tail motor</td>
+<td>none</td>
+<td>2 of M2 x 6</td>
+</tr>
+<tr>
+<td>Each leg motor</td>
+<td>none</td>
+<td>2 of M2 x 6</td>
+</tr>
+<tr>
+<td>Motion sensor</td>
+<td>none</td>
+<td>2 of M2 x 10, with 2 nuts underneath</td>
+</tr>
+<tr>
+<td>Leg or tail to its horn</td>
+<td>none</td>
+<td>The 2 large screws from the motor's bag, and its small centre screw</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the whole dog: 17 inserts of M2 x 4, 2 inserts of M2 x 3, and 21 of M2 x 6, 4 of M2 x 8, 4 of M2 x 5, 4 of M2 x 10 and 2 nuts.</p>
+<h2 id="wiring">Wiring</h2>
+<p>These are maps of connections, not of where pins sit. Left and right are the dog's.</p>
+<p><img alt="Drawing 1: battery power" src="wiring/dog-1-battery-power.svg" /></p>
+<p><img alt="Drawing 2: messages and motors" src="wiring/dog-2-messages-motors.svg" /></p>
+<p><img alt="Drawing 3: wall power" src="wiring/dog-3-wall-power.svg" /></p>
+<p><img alt="Drawing 4: where everything sits" src="wiring/dog-4-where-things-go.svg" /></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Holder +</td>
+<td>5 A fuse, close to the holder</td>
+</tr>
+<tr>
+<td>Other end of the fuse</td>
+<td>Charger BAT, and switch middle pin</td>
+</tr>
+<tr>
+<td>Switch pin 1</td>
+<td>Power board VIN</td>
+</tr>
+<tr>
+<td>Holder -</td>
+<td>Charger GND, power board GND</td>
+</tr>
+<tr>
+<td>Power board VIN and GND</td>
+<td>47 uF capacitor, striped leg to GND</td>
+</tr>
+<tr>
+<td>Power board VIN</td>
+<td>100k, sense point, 100k, GND</td>
+</tr>
+<tr>
+<td>Sense point</td>
+<td>Brain D1, with 0.1 uF from D1 to GND</td>
+</tr>
+<tr>
+<td>Power board VOUT, GND</td>
+<td>Motor board green block V+, GND</td>
+</tr>
+<tr>
+<td>Motor board header V+</td>
+<td>1N5819, stripe toward the brain, to brain 5V</td>
+</tr>
+<tr>
+<td>Brain 3V3, GND, D4, D5</td>
+<td>Red block: 3.3 V, GND, SDA, SCL for the three boards</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="brain-pins">Brain pins</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>Chip name</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>GPIO3</td>
+<td>Battery sense, half the battery voltage</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>GPIO6</td>
+<td>SDA</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>GPIO7</td>
+<td>SCL</td>
+</tr>
+<tr>
+<td>5V</td>
+<td></td>
+<td>From the diode on battery. Empty on wall power</td>
+</tr>
+<tr>
+<td>3V3</td>
+<td></td>
+<td>Feeds the boards' logic. Never the motors</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="addresses-and-connectors">Addresses and connectors</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Address</th>
+<th></th>
+<th>Connector</th>
+<th>Motor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Motor board PCA9685</td>
+<td>0x40</td>
+<td></td>
+<td>0</td>
+<td>Front left</td>
+</tr>
+<tr>
+<td>Screen SSD1306</td>
+<td>0x3C</td>
+<td></td>
+<td>1</td>
+<td>Front right</td>
+</tr>
+<tr>
+<td>Motion sensor MPU6050</td>
+<td>0x68</td>
+<td></td>
+<td>2</td>
+<td>Back left</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>3</td>
+<td>Back right</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>4</td>
+<td>Tail</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="current-and-battery">Current and battery</h2>
+<p>Estimates, using typical SG90 motors and 0.14 ohm in the battery path. The simulator uses the same numbers.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Doing</th>
+<th>Battery nearly full</th>
+<th>Half full</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standing</td>
+<td>0.8 A</td>
+<td>0.9 A</td>
+</tr>
+<tr>
+<td>Walking</td>
+<td>2.0 A</td>
+<td>2.3 A</td>
+</tr>
+<tr>
+<td>Four legs jammed</td>
+<td>4.8 A</td>
+<td>5.9 A</td>
+</tr>
+</tbody>
+</table></div>
+<p>The power board is good for 4 A for long periods, and the fuse is 5 A. The battery is rated 8 A.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Battery reading</th>
+<th>What the program does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Under 3.3 V for 2 seconds</td>
+<td>LOW. No new move starts</td>
+</tr>
+<tr>
+<td>Under 3.0 V for half a second</td>
+<td>EMPTY. All motors stop</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Expect to tune the 3.3 V limit.</strong> In the simulator, walking first triggers LOW at about 48% charge. That rests on the estimates above, so measure on the real dog before changing it.</p>
+<h2 id="program">Program</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pose</th>
+<th>Front left, front right, back left, back right (degrees, + is forward)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stand</td>
+<td>0, 0, 0, 0</td>
+</tr>
+<tr>
+<td>sit</td>
+<td>0, 0, 70, 70</td>
+</tr>
+<tr>
+<td>bow</td>
+<td>-60, -60, 0, 0</td>
+</tr>
+<tr>
+<td>lie</td>
+<td>90, 90, 90, 90</td>
+</tr>
+</tbody>
+</table></div>
+<p>A leg stops at what its calibration can reach. On 11 December, back left reached 53 forward, so sit is shallower than the plan.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Trick</th>
+<th>What it does</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shake</td>
+<td>Sits, lifts the front-left paw and waves</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>scratch</td>
+<td>Sits, kicks the back-left leg fast</td>
+<td>4 s</td>
+</tr>
+<tr>
+<td>pee</td>
+<td>Leans, lifts the back-left leg behind</td>
+<td>4 s</td>
+</tr>
+<tr>
+<td>walk</td>
+<td>Opposite legs swing together, 22 degrees each way</td>
+<td>12 s</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mood</th>
+<th>Body, when motors are on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>awake, surprised</td>
+<td>stands</td>
+</tr>
+<tr>
+<td>happy</td>
+<td>stands and wags</td>
+</tr>
+<tr>
+<td>sleepy</td>
+<td>lies flat</td>
+</tr>
+<tr>
+<td>curious</td>
+<td>bows and wags</td>
+</tr>
+<tr>
+<td>cool</td>
+<td>sits</td>
+</tr>
+<tr>
+<td>cheeky</td>
+<td>shakes hands</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="commands">Commands</h3>
+<p>Type these in the monitor. The phone buttons send the same words.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>help</code></td>
+<td>Lists the commands</td>
+</tr>
+<tr>
+<td><code>motors on</code> / <code>motors off</code> / <code>stop</code></td>
+<td>Allows moves for 5 minutes / all motor signals off</td>
+</tr>
+<tr>
+<td><code>stand</code> <code>sit</code> <code>bow</code> <code>lie</code> <code>wag</code></td>
+<td>Poses, and a tail wag</td>
+</tr>
+<tr>
+<td><code>shake</code> <code>scratch</code> <code>pee</code> <code>walk</code></td>
+<td>Tricks</td>
+</tr>
+<tr>
+<td><code>awake</code> <code>happy</code> <code>sleepy</code> <code>curious</code> <code>surprised</code> <code>cool</code> <code>cheeky</code></td>
+<td>Moods</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Which parts answer</td>
+</tr>
+<tr>
+<td><code>scan</code></td>
+<td>Every address that answers. Motors go off</td>
+</tr>
+<tr>
+<td><code>read</code> / <code>start</code></td>
+<td>One sensor row / 60 seconds of rows</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>One line of data for a computer</td>
+</tr>
+<tr>
+<td><code>battery</code></td>
+<td>Volts and state</td>
+</tr>
+<tr>
+<td><code>battery ignore on</code> / <code>off</code></td>
+<td>Battery check off or on, saved. USB only</td>
+</tr>
+<tr>
+<td><code>reactions on</code> / <code>off</code></td>
+<td>Reacting to pats, turns and tipping</td>
+</tr>
+<tr>
+<td><code>heading zero</code></td>
+<td>This direction is now 0</td>
+</tr>
+<tr>
+<td><code>wifi</code></td>
+<td>Hotspot name and address</td>
+</tr>
+<tr>
+<td><code>cal</code></td>
+<td>Shows every leg's numbers</td>
+</tr>
+<tr>
+<td><code>cal 0 center 1480</code></td>
+<td>Leg 0's straight-down pulse. Motors off first</td>
+</tr>
+<tr>
+<td><code>cal 0 dir -1</code></td>
+<td>Leg 0's direction, 1 or -1</td>
+</tr>
+<tr>
+<td><code>cal 0 ends 500 2500</code></td>
+<td>Shortest and longest pulse, 400 to 2600</td>
+</tr>
+<tr>
+<td><code>cal save</code> / <code>cal reset</code></td>
+<td>Keep the numbers / go back to defaults</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="safety-built-into-the-program">Safety built into the program</h3>
+<ul>
+<li>Motors are off after every start. <strong>Motors on</strong> lasts 5 minutes.</li>
+<li>Phone page gone for 4 seconds: motors off. Fixed in the update.</li>
+<li>Tipped over for 0.4 seconds: motors off, unless touch reactions are off.</li>
+<li>Motor board stops answering: motors off, then it looks again every 2 seconds.</li>
+<li>The first move starts the motors 0.15 seconds apart. New in the update.</li>
+</ul>
+<p><strong>Stop is not a power switch.</strong> Unplug the supply, or slide the switch off, to be sure.</p>
+<h3 id="saved-calibration-11-december-2026">Saved calibration, 11 December 2026</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Leg</th>
+<th>Straight down</th>
+<th>Direction</th>
+<th>Reach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 front left (old motor)</td>
+<td>1480</td>
+<td>-1</td>
+<td>-90 to +88</td>
+</tr>
+<tr>
+<td>1 front right</td>
+<td>1270</td>
+<td>+1</td>
+<td>-69 to +90</td>
+</tr>
+<tr>
+<td>2 back left</td>
+<td>1910</td>
+<td>+1</td>
+<td>-90 to +53</td>
+</tr>
+<tr>
+<td>3 back right</td>
+<td>2120</td>
+<td>-1</td>
+<td>-34 to +90</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="computer-commands">Computer commands</h2>
+<p>Unplug motor power (or switch the dog off) first.</p>
+<pre><code class="language-powershell">.\robot.ps1 ports
+.\robot.ps1 build -Sketch Dog
+.\robot.ps1 upload -Sketch Dog -Port COM3 -ServoPowerDisconnected
+.\robot.ps1 monitor -Port COM3 -ServoPowerDisconnected
+</code></pre>
+<p>The big-screen dashboard, on a laptop near the dog:</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File web\ground-station\start-groundstation.ps1
+</code></pre>
+<h2 id="how-honest-is-the-simulator">How honest is the simulator?</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>It really does this</th>
+<th>It only approximates this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs your actual Dog program, compiled for the browser, unchanged</td>
+<td>Motor speed (400 degrees a second) and current</td>
+</tr>
+<tr>
+<td>Serves the actual phone page</td>
+<td>Battery voltage curve and wire resistance</td>
+</tr>
+<tr>
+<td>Draws the actual screen, dot for dot</td>
+<td>When the power board overheats: a plain guess</td>
+</tr>
+<tr>
+<td>Uses the actual STL shapes</td>
+<td>How the body rests. It has no real falling, sliding or bouncing</td>
+</tr>
+<tr>
+<td>Remembers saved calibration until you reset or reload</td>
+<td>Heat, wire snags, loose screws: not there at all</td>
+</tr>
+</tbody>
+</table></div>
+<p>Walking is shown on the spot. The real dog may creep, turn or slip.</p>
+<h2 id="files">Files</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lessons/sketches/Dog/Dog.ino</code></td>
+<td>The Dog program</td>
+</tr>
+<tr>
+<td><code>lessons/sketches/Dog/Web.ino</code></td>
+<td>The phone page and Wi-Fi</td>
+</tr>
+<tr>
+<td><code>lessons/lib/RobotLessons/src/DogLogic.h</code></td>
+<td>Poses, tricks, moods and limits, with build-time checks</td>
+</tr>
+<tr>
+<td><code>cad/*.scad</code> and <code>cad/stl/</code></td>
+<td>Editable parts, and their STL files</td>
+</tr>
+<tr>
+<td><code>docs/wiring/images/dog-*.svg</code></td>
+<td>The four drawings</td>
+</tr>
+<tr>
+<td><code>web/ground-station/</code></td>
+<td>Laptop dashboard and recorder</td>
+</tr>
+<tr>
+<td><code>web/dog-package/</code></td>
+<td>Emulator, simulator and this package's page</td>
+</tr>
+<tr>
+<td><code>scripts/build_package.py</code></td>
+<td>Builds the package</td>
+</tr>
+<tr>
+<td><code>docs/TEST-LOG.md</code></td>
+<td>What has really been seen</td>
+</tr>
+</tbody>
+</table></div></section>
+</main>
+<script src="js/page.js"></script>
+<script src="js/program.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>
