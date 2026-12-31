@@ -1,6 +1,6 @@
 # Round tummy: battery power with one 18650 cell
 
-Status (2026-12-31): **proposed, waiting for the owner's battery choice. Not printed, not wired, not tested.**
+Status (2026-12-31): **chosen by the owner 2026-12-31. Not printed, not wired, not tested.**
 Fit was checked on the computer only, using sizes from maker drawings.
 
 Interactive version (3D model, live gauges, parts, build steps): ask for the "Robot dog battery lab" page.

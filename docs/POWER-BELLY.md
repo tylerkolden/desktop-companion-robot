@@ -1,7 +1,7 @@
 # Power belly: running the dog on its own battery
 
 > **2026-12-31: do not print or order from this page.** The charger and boost chosen since then do not fit Tub V3 / Tray V1.
-> The proposed replacement is [POWER-BELLY-18650.md](POWER-BELLY-18650.md). Sections 1, 7 and 9 here still apply.
+> The chosen replacement is [POWER-BELLY-18650.md](POWER-BELLY-18650.md). Sections 1, 7 and 9 here still apply.
 
 Status (2026-12-08): **designed, not built or tested yet.** The CAD passes its fit checks on the computer
 and the firmware passes its build-time logic tests. Nothing here has touched real parts yet.
