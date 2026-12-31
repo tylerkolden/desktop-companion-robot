@@ -47,6 +47,10 @@ uint32_t lastServo=0, lastMotionEnd=0;
 int pose=-1;
 int trick=T_NONE; uint32_t trickStart=0; bool trickWaits=false;
 
+// Battery guard (see DogLogic.h). On wall power or USB only, the sense pin reads about 0 = Absent.
+Battery battery=Battery::Absent; int batteryMillivolts=0; uint32_t lastBattery=0;
+bool batteryIgnored=false;   // 'battery ignore on': for a dog with no sense wire whose pin floats high
+
 // Behaviour state
 int mood=AWAKE; bool reactions=true;
 uint32_t lastAttention=0, lastReaction=0, tipSince=0; bool tipped=false, sleeping=false;
@@ -64,6 +68,7 @@ char lastEvent[160]="";
 extern bool armedByWeb;   // defined in Web.ino
 extern int swingCh;       // Web.ino calibration swing, cancelled by any pose
 void webBegin(); void webTick(uint32_t now); bool wifiCommand(int n, char **tok);   // Web.ino
+bool batteryAllowsMotion(bool quiet); const char *batteryCode();                    // used by Web.ino
 void setEvent(const char *e) { strncpy(lastEvent,e,sizeof lastEvent-1); lastEvent[sizeof lastEvent-1]=0; }
 
 bool probe(uint8_t a) { Wire.beginTransmission(a); return Wire.endTransmission()==0; }
@@ -100,6 +105,7 @@ void loadCal() {
     if(ch!=TAIL && c.minDeg==-OLD_DEFAULT_LEG_DEG && c.maxDeg==OLD_DEFAULT_LEG_DEG) { c.minDeg=-DEFAULT_LEG_DEG; c.maxDeg=DEFAULT_LEG_DEG; }
     cal[ch]=validCal(ch,c) ? c : defaultCal(ch);
   }
+  batteryIgnored=store.getBool("bi",false);
   store.end();
 }
 // Write every channel's calibration to flash (survives power-off and new uploads).
@@ -153,10 +159,49 @@ void writeServos() {
   }
   outputsLive=true;
 }
+// ---------- battery ----------
+const char *batteryName() {
+  if(batteryIgnored) return "check off (battery ignore on)";
+  return battery==Battery::Ok ? "OK" : battery==Battery::Low ? "LOW - charge me"
+       : battery==Battery::Empty ? "EMPTY - switch off and charge" : "no battery switched on (wall or USB power)";
+}
+const char *batteryCode() {   // short word for the phone page and ground station
+  return batteryIgnored ? "ignored" : battery==Battery::Ok ? "ok" : battery==Battery::Low ? "low" : battery==Battery::Empty ? "empty" : "none";
+}
+int readBatteryMv() {   // average 8 readings; the divider halves the cell voltage
+  uint32_t sum=0;
+  for(int i=0;i<8;i++) sum+=analogReadMilliVolts(BATTERY_PIN);
+  return batteryMv(static_cast<int>(sum/8));
+}
+void showBattery() {
+  Serial.printf("Battery: %d mV | %s\n",batteryMillivolts,batteryName());
+  Serial.println("Full is about 4200 mV. Under 3500 mV no new movement starts; under 3300 mV every output stops.");
+}
+// Low or Empty refuses new movement (the phone page shows why). Wall power reads as no battery.
+bool batteryAllowsMotion(bool quiet) {
+  if(batteryIgnored || motionAllowed(battery)) return true;
+  char e[120]; snprintf(e,sizeof e,"Battery %s (%d mV): nothing will move. Switch off and charge the battery.",battery==Battery::Low ? "LOW" : "EMPTY",batteryMillivolts);
+  if(!quiet) Serial.println(e);
+  setEvent(e); return false;
+}
+// Every 500ms: read the cell. Reaching Empty stops every output at once.
+void tickBattery(uint32_t now) {
+  if(!lesson::finished(now,lastBattery,500)) return;
+  lastBattery=now;
+  batteryMillivolts=readBatteryMv();
+  const Battery next=batteryState(battery,batteryMillivolts);
+  if(next==battery) return;
+  battery=next;
+  Serial.printf("Battery now %s (%d mV)\n",batteryName(),batteryMillivolts);
+  if(batteryIgnored) return;
+  if(battery==Battery::Empty && (armed || outputsLive)) halt("[STOP] Battery empty: all servo outputs off. Switch the dog off and charge it.");
+  else if(battery==Battery::Low) setEvent("Battery low: the current move finishes, then nothing new starts. Charge soon.");
+}
 // Movement needs 'motors on' and a working servo driver.
 bool canMove(bool quiet=false) {
   if(!armed) { if(!quiet) Serial.println("Motors are off. Type 'motors on' first (face changes still work)."); setEvent("Motors are off. Press Motors on first."); return false; }
   if(!driverReady) { if(!quiet) Serial.println("Servo driver not ready. Type status."); setEvent("Servo driver not answering: check its wires, then restart."); return false; }
+  if(!batteryAllowsMotion(quiet)) return false;
   return true;
 }
 // Leg targets for a pose. Each leg is clamped to what it can reach; left and right legs of a
@@ -322,6 +367,7 @@ void status() {
   if(armed) Serial.printf("Motors: ON, %lu s left | moving: %s | wagging: %s\n",
     static_cast<unsigned long>((ARM_MS-lesson::elapsed(millis(),armedAt))/1000),moving ? "yes" : "no",wagging ? "yes" : "no");
   else Serial.println("Motors: OFF (all outputs full-off)");
+  Serial.printf("%s Battery %d mV - %s\n",batteryIgnored || motionAllowed(battery) ? "[OK]" : "[!!]",batteryMillivolts,batteryName());
 }
 void state() {   // one machine-readable line for a future phone/PC remote
   Serial.printf("{\"mood\":\"%s\",\"pose\":\"%s\",\"armed\":%s,\"moving\":%s,\"ax\":%.2f,\"ay\":%.2f,\"az\":%.2f,\"temp\":%.1f}\n",
@@ -339,10 +385,11 @@ void help() {
   Serial.println("Motors: motors on (5 min, then off by itself) | motors off | stop");
   Serial.println("Poses : stand | sit | bow | lie | wag     Tricks: shake | scratch | pee | walk");
   Serial.println("Sensor: heading zero (sets the current direction as 0)");
-  Serial.println("Info  : status | state | read | start (sensor rows 60s) | scan | cal");
+  Serial.println("Info  : status | state | read | start (sensor rows 60s) | scan | cal | battery");
   Serial.println("Setup : reactions on|off | cal <ch> center <us> | cal <ch> dir <1|-1>");
   Serial.println("        cal <ch> ends <lo> <hi> (400-2600us) | cal <ch> limits <min> <max>");
   Serial.println("        cal save | cal reset   (ch 0-3 legs, 4 tail)");
+  Serial.println("        battery ignore on|off (only if no battery sense wire is fitted and the pin misreads)");
   Serial.println("Phone : wifi (hotspot name and address; the hotspot is open)");
   Serial.println("stop turns every servo output off. It is not a power switch: unplug servo power to be sure.");
 }
@@ -370,10 +417,19 @@ void command(char *cmd) {
   if(!strcmp(op,"motors") && n==2 && !strcmp(tok[1],"on")) {
     // Refusals are also sent to the phone page (setEvent), so a button press never fails silently.
     if(!driverReady || !probe(0x40)) { Serial.println("Servo driver not answering; motors stay off."); setEvent("Motors stay off: servo driver not answering."); return; }
+    if(!batteryAllowsMotion(false)) return;
     if(tipped) { Serial.println("The dog looks tipped over. Set it upright first."); setEvent("Motors stay off: the dog looks tipped over. Set it upright, or turn touch reactions off."); return; }
     armed=true; armedAt=millis(); armedByWeb=false;
     setEvent("Motors armed for 5 minutes. Pick a pose or mood.");
     Serial.println("Motors ARMED for 5 minutes. Nothing moves until you pick a pose or mood. stop = all off.");
+    return;
+  }
+  if(!strcmp(op,"battery") && n==1) { batteryMillivolts=readBatteryMv(); battery=batteryState(battery,batteryMillivolts); showBattery(); return; }
+  if(!strcmp(op,"battery") && n==3 && !strcmp(tok[1],"ignore") && (!strcmp(tok[2],"on") || !strcmp(tok[2],"off"))) {
+    // Only for a dog with no battery sense wire whose pin reads a false voltage. Saved in flash.
+    batteryIgnored=!strcmp(tok[2],"on");
+    if(store.begin("dogcal",false)) { store.putBool("bi",batteryIgnored); store.end(); }
+    Serial.printf("Battery check %s (saved).%s\n",batteryIgnored ? "OFF" : "ON",batteryIgnored ? " Turn it back on before running on the battery." : "");
     return;
   }
   if(!strcmp(op,"reactions") && n==2) { reactions=!strcmp(tok[1],"on"); if(!reactions) { tipped=false; tipSince=0; } Serial.printf("Reactions %s.\n",reactions ? "on" : "off"); return; }
@@ -419,6 +475,8 @@ void setup() {
   displayAddress=probe(0x3C) ? 0x3C : probe(0x3D) ? 0x3D : 0;
   displayReady=displayAddress && display.begin(SSD1306_SWITCHCAPVCC,displayAddress,true,false);
   loadCal();
+  analogSetPinAttenuation(BATTERY_PIN,ADC_11db);   // the pin sees up to about 2.1V for a full cell
+  batteryMillivolts=readBatteryMv(); battery=batteryState(Battery::Absent,batteryMillivolts);
   lastAttention=millis();
   setMood(AWAKE,false,"booted");
   webBegin();
@@ -438,6 +496,7 @@ void loop() {
     lastHealth=now;
     if(!probe(0x40)) { driverReady=false; halt("[FAULT] Servo driver stopped answering: motors off."); }
   }
+  tickBattery(now);
   tickMotion(now);
   if(!imuReady && lesson::finished(now,lastImuRetry,2000)) { lastImuRetry=now; startImu(true); }
   if(lesson::finished(now,lastSample,50)) { lastSample=now; if(sample()) react(now); }

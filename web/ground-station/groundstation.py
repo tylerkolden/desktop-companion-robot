@@ -55,7 +55,7 @@ DOG_PATHS = ("/state", "/cmd", "/face", "/cal", "/calset", "/calswing")
 CONTROL_PATHS = ("/cmd", "/calset", "/calswing", "/cal")   # these can change or move the dog
 CSV_FIELDS = ["time", "connected", "latency_ms", "mood", "pose", "trick", "armed", "left", "moving",
               "fl", "fr", "bl", "br", "tail", "tx", "ty", "hd", "ax", "ay", "az", "temp",
-              "imu", "oled", "pca", "react", "tipped", "up", "fw", "event"]
+              "imu", "oled", "pca", "react", "tipped", "bat", "bst", "up", "fw", "event"]
 MOTION_COMMANDS = {"stand", "sit", "bow", "lie", "lean", "wag", "shake", "scratch", "pee", "walk",
                    "awake", "happy", "sleepy", "curious", "surprised", "cool", "cheeky"}
 
@@ -149,7 +149,7 @@ class Session:
                 # Record what changed, so people and Claude can follow what happened and when.
                 for key, label in (("mood", "Mood"), ("pose", "Pose"), ("trick", "Trick"), ("armed", "Motors on"),
                                    ("moving", "Moving"), ("tipped", "Tipped over"), ("imu", "Motion sensor OK"),
-                                   ("oled", "Face screen OK"), ("pca", "Servo driver OK"), ("react", "Reactions on"),
+                                   ("oled", "Face screen OK"), ("pca", "Servo driver OK"), ("react", "Reactions on"), ("bst", "Battery"),
                                    ("event", "Dog says")):
                     if key in prev and s.get(key) != prev.get(key) and s.get(key) not in ("", None):
                         self.note("change", f"{label}: {s.get(key)}", key=key, value=s.get(key))

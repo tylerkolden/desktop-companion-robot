@@ -133,7 +133,7 @@ function show(s){
   document.getElementById('raw').textContent=JSON.stringify(s,null,1);
   const yes=v=>v?'OK':'X';
   const tiles=[['Mood',s.mood,'The face on the screen'],['Pose',s.pose,'Where the legs were told to go'],['Trick',s.trick,''],['Moving',s.moving?'yes':'no',''],
-    ['Nose up/down',s.tx.toFixed(0)+'°','Measured from gravity'],['Lean',s.ty.toFixed(0)+'°','Measured from gravity'],['Heading',s.hd.toFixed(0)+'°','Turning, from the gyro (drifts)'],['Chip temp',s.temp+'°C','Inside the motion sensor'],
+    ['Nose up/down',s.tx.toFixed(0)+'°','Measured from gravity'],['Lean',s.ty.toFixed(0)+'°','Measured from gravity'],['Heading',s.hd.toFixed(0)+'°','Turning, from the gyro (drifts)'],['Chip temp',s.temp+'°C','Inside the motion sensor'],['Battery',s.bst==null?'-':(s.bst=='ok'||s.bst=='low'||s.bst=='empty')?s.bst.toUpperCase()+' '+(s.bat/1000).toFixed(2)+' V':s.bst=='none'?'wall power':'check off','Under 3.5 V nothing new moves; under 3.3 V everything stops'],
     ['Motion sensor',yes(s.imu),''],['Face screen',yes(s.oled),''],['Servo driver',yes(s.pca),''],['Reactions',s.react?'on':'off','Pat, pick-up, tip-over'],
     ['Tipped over',s.tipped?'YES':'no',''],['Legs FL FR',s.deg[0]+' / '+s.deg[1]+'°','Sent, not measured'],['Legs BL BR',s.deg[2]+' / '+s.deg[3]+'°','Sent, not measured'],['Last message',s.event||'-','']];
   document.getElementById('tiles').innerHTML=tiles.map(([k,v,w])=>'<div class="tile" title="'+w+'"><small>'+k+'</small><b>'+esc(v)+'</b></div>').join('');

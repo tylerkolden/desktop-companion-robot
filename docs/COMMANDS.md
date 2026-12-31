@@ -99,6 +99,8 @@ Robot commands (type in the monitor):
 | `cal` / `cal <ch> center <us>` / `cal <ch> dir <1\|-1>` / `cal <ch> ends <lo> <hi>` / `cal save` | Show or change a leg's calibration (motors off). Ends are the shortest and longest pulse that leg may get, 400-2600us; wider ends give more reach if the servo has it. The phone page does the same with buttons |
 | `stop` or `motors off` | All servo outputs off. Not a power switch: unplug servo power to be sure |
 | `status` `state` `read` `start` `scan` | Reports. `state` prints one JSON line for a future remote |
+| `battery` | Battery voltage and state. Shows no battery on wall power or USB, OK, LOW (under 3.5 V: nothing new moves), or EMPTY (under 3.3 V: every output stops). Needs the battery sense wire on D1 from the battery design |
+| `battery ignore on` / `off` | Turns the battery check off or back on, and saves the setting. Only for a dog with no sense wire whose pin reads a false voltage |
 | `reactions on` / `reactions off` | Pat = happy (and wag), pick up/turn = surprised, tipped over = motors off, 2 minutes alone = sleepy |
 | `cal` | Show each leg's center, direction and limits |
 | `cal 2 center 1480` / `cal 2 dir -1` / `cal 2 limits -40 40` / `cal save` / `cal reset` | Set one channel's numbers (motors off), then save them |

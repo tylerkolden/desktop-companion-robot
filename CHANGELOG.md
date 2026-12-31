@@ -1,5 +1,13 @@
 # Changelog
 
+## Dog program: low-battery guard — 2026-12-31
+
+- The Dog program reads the battery from a sense wire on D1 (GPIO3), through a 100k/100k divider, as in docs/POWER-BELLY.md section 9. The thresholds and logic are the same as in the Companion program.
+- **LOW** is under 3.5 V: no new movement starts (motors on, poses, tricks, calibration swings). **EMPTY** is under 3.3 V: every servo output stops at once. The state goes back up only after a 150 mV rise.
+- On wall power or USB, the pin reads under 1 V, so the dog reports no battery and works as before. There is no one-leg-at-a-time limit, because the 18650 cell feeds all the legs together.
+- New commands: `battery`, and `battery ignore on|off` (saved) in case the pin misreads on a dog without the sense wire. The phone page, `/state` (`bat`, `bst`), the ground station tiles and the recordings show the battery.
+- Builds without errors, and the build-time checks pass. Not uploaded, and not tested with a battery: the battery parts are not bought yet. The thresholds are first guesses until a real runtime test.
+
 ## Ground station modes and session analysis — 2026-12-11
 
 - The dashboard has Kid, High school and College modes. Kid mode has big buttons, the real face and a plain sentence about the dog. High school mode has charts, each explained. College mode adds raw readings, analysis, the calibration table and a report.

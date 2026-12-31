@@ -114,8 +114,8 @@ async function send(c){try{const r=await fetch('/cmd?c='+encodeURIComponent(c));
 function bad(){document.getElementById('link').className='';document.getElementById('lt').textContent='not connected'}
 function show(s){S=s;document.getElementById('link').className='live';document.getElementById('lt').textContent='connected';
 document.getElementById('st').innerHTML='Mood <b>'+s.mood+'</b> &middot; Pose <b>'+s.pose+'</b>'+(s.trick!='none'?' &middot; Trick <b>'+s.trick+'</b>':'')+'<br>Motors <b>'+(s.armed?'ON ('+s.left+'s left)':'off')+'</b>'+(s.moving?' &middot; moving':'')+
-'<br>Legs sent (FL FR BL BR): '+s.deg.slice(0,4).join(' / ')+'&deg;<br>Chip '+s.temp+'&deg;C &middot; reactions '+(s.react?'on':'off')+'<br>Sensors: motion '+(s.imu?'OK':'X')+', face '+(s.oled?'OK':'X')+', servos '+(s.pca?'OK':'X');
-document.getElementById('msg').textContent=(s.tipped?'TIPPED OVER: motors are locked off. Set the dog upright, or turn touch reactions off. ':'')+(s.event||'');getFace(s.face)}
+'<br>Legs sent (FL FR BL BR): '+s.deg.slice(0,4).join(' / ')+'&deg;<br>Chip '+s.temp+'&deg;C &middot; reactions '+(s.react?'on':'off')+'<br>Sensors: motion '+(s.imu?'OK':'X')+', face '+(s.oled?'OK':'X')+', servos '+(s.pca?'OK':'X')+'<br>Battery: '+({none:'none (wall power)',ok:'OK',low:'LOW, charge me',empty:'EMPTY, switch off',ignored:'check off'}[s.bst]||'-')+(s.bst=='ok'||s.bst=='low'||s.bst=='empty'?' ('+(s.bat/1000).toFixed(2)+' V)':'');
+document.getElementById('msg').textContent=(s.tipped?'TIPPED OVER: motors are locked off. Set the dog upright, or turn touch reactions off. ':'')+(s.bst=='low'||s.bst=='empty'?'BATTERY '+s.bst.toUpperCase()+': charge it before moving. ':'')+(s.event||'');getFace(s.face)}
 async function poll(){try{const r=await fetch('/state');show(await r.json())}catch(e){bad()}setTimeout(poll,250)}poll();
 // ----- OLED face: the same 128x64 picture the board is showing -----
 const faces={},oled=document.getElementById('oled'),oc=oled.getContext('2d');let faceNow=-1;
@@ -177,10 +177,10 @@ void sendState() {
   const int face=pgm_read_word(&FACE_SEQUENCE[mood][shownFrame<0 ? 0 : shownFrame]);
   snprintf(j,sizeof j,"{\"mood\":\"%s\",\"pose\":\"%s\",\"trick\":\"%s\",\"armed\":%s,\"left\":%lu,\"moving\":%s,"
     "\"deg\":[%d,%d,%d,%d,%d],\"tx\":%.1f,\"ty\":%.1f,\"hd\":%.1f,\"ax\":%.1f,\"ay\":%.1f,\"az\":%.1f,\"temp\":%.1f,"
-    "\"imu\":%s,\"oled\":%s,\"pca\":%s,\"react\":%s,\"tipped\":%s,\"face\":%d,\"up\":%lu,\"fw\":\"%s\",\"event\":\"%s\"}",
+    "\"imu\":%s,\"oled\":%s,\"pca\":%s,\"react\":%s,\"tipped\":%s,\"face\":%d,\"up\":%lu,\"bat\":%d,\"bst\":\"%s\",\"fw\":\"%s\",\"event\":\"%s\"}",
     faceName(mood),poseName(pose),trickName(trick),armed ? "true" : "false",left,(moving||wagging||trick!=T_NONE) ? "true" : "false",
     deg[0],deg[1],deg[2],deg[3],deg[4],tiltX,tiltY,heading,ax,ay,az,temp,
-    imuReady ? "true" : "false",displayReady ? "true" : "false",driverReady ? "true" : "false",reactions ? "true" : "false",tipped ? "true" : "false",face,static_cast<unsigned long>(millis()/1000),FIRMWARE,lastEvent);
+    imuReady ? "true" : "false",displayReady ? "true" : "false",driverReady ? "true" : "false",reactions ? "true" : "false",tipped ? "true" : "false",face,static_cast<unsigned long>(millis()/1000),batteryMillivolts,batteryCode(),FIRMWARE,lastEvent);
   web.sendHeader("Cache-Control","no-store");
   web.send(200,"application/json",j);
 }
@@ -276,6 +276,7 @@ void webBegin() {
     const int ch=web.arg("ch").toInt();
     if(ch<0 || ch>3 || !web.hasArg("ch")) { setEvent("Pick leg 0-3."); }
     else if(!armed || !outputsLive) setEvent("Press Motors on, then stand, before Swing forward.");
+    else if(!batteryAllowsMotion(true)) {}   // event already says why
     else if(moving || wagging || trick!=T_NONE || swingCh>=0) setEvent("Wait for the current move to finish.");
     else {
       const bool back=web.hasArg("back"); swingDeg=back ? -20 : 20; swingFull=web.hasArg("full");
