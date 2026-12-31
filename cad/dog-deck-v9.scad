@@ -1,8 +1,9 @@
-// Dog deck V8 (2026-12-31): Deck V7 with the 18650 battery, USB-C charger and 5V boost ON the deck, inside the body cover.
+// Dog deck V9 (2026-12-31): Deck V7 with the 18650 battery and 5V boost ON the deck, inside the body cover.
 //  - battery holder along the right side (hooks click over its edges), PCA9685 moved 7.9mm to the left side
-//  - all servo wires come up on the left side, through 3 slots; charger at the chest, boost on edge beside it
-//  - 3 cover screws (2 left, 1 right) instead of 4; 2 holes for Switch bracket V1 at the front
-// Do the 4 deck screws and the bracket first, then click in the holder, then screw on the PCA9685.
+//  - all servo wires come up on the left side, through 3 slots; boost on edge at the front left
+//  - charger and switch hang underneath on Power bracket V2, facing down; front notches let their wires up
+//  - 3 cover screws (2 left, 1 right) instead of 4
+// Do the bracket (with charger and switch in it) and the 4 deck screws first, then the holder, then the PCA9685.
 // Dog deck V7 (Puppy V2, 2026-12-02): Deck V6 switched to M2 heat-set inserts, with more wiggle room.
 //  - 4 PCA posts: blind 3.4mm holes from the top for M2 x 4 inserts (no nut traps). PCA: 4 M2 x 6.
 //  - 4 body-cover blocks: 3.4mm side holes for M2 x 4 inserts (were 1.7 self-tap pilots). Cover: 4 M2 x 6 (an M2 x 8 would bottom out).
@@ -98,11 +99,6 @@ module power_adds() {
       for(x=[-45,-24,0]) translate([hold_c[0]+x+16.5-8+2,hold_c[1]-hold[1]/2,deck_t-0.01]) cube([16,hold[1],hold_pad+0.01]);
       for(x=[-56,5]) { hook(x,8,1); hook(x,8,-1); }
       for(s=[-1,1],dy=[-8.6,5.6]) translate([hold_c[0]+s*(hold[0]/2+0.5)+(s<0?-1.4:0),hold_c[1]+dy,deck_t-0.01]) cube([1.4,3,hold_pad+4]);
-      // charger: two rails, snap walls, back stops
-      for(y=[-chg[1]/2-0.5,chg[1]/2+0.5-2.2]) translate([53,chg_cy+y,deck_t-0.01]) cube([chg_x1-53,2.2,chg_z-deck_t+0.01]);
-      for(m=[0,1]) translate([0,chg_cy,0]) mirror([0,m,0]) { translate([54,chg[1]/2+0.5,deck_t-0.01]) cube([11,1.2,chg_z+chg[2]+1.3-deck_t]);
-        translate([54,chg[1]/2-0.4,chg_z+chg[2]+0.3]) hull() { cube([11,0.95,0.2]); translate([0,0.94,0.99]) cube([11,0.01,0.01]); } }
-      for(y=[-4.8,0.8]) translate([chg_x1-chg[0]-0.4-1.6,chg_cy+y,deck_t-0.01]) cube([1.6,4,chg_z+chg[2]-deck_t]);
       // boost on edge: two walls, an end stop each side
       for(x=[bst[0]-1.2,bst[0]+boost[2]+0.9]) translate([x,bst[1],deck_t-0.01]) cube([1.2,16.3,9]);
       for(y=[bst[1]-1.2,bst[1]+16.3]) translate([bst[0]-1.2,y,deck_t-0.01]) cube([boost[2]+3.3,1.2,5]);
@@ -117,6 +113,8 @@ module power_cuts() {
   for(sy=[-1,1]) translate([brk_scr[0],sy*brk_scr[1],-1]) cylinder(d=m2_free,h=deck_t+2);
   translate([20,hold_c[1]-4,deck_t]) cube([3.9,8,5]);                             // room for the front solder tab
   translate([51.5,-3,-1]) cube([5,6,deck_t+2]);                                     // switch wires come up here
+  translate([62,sw_c[1]-6.9,-1]) cube([20,13.8,deck_t+2]);                          // room for the switch's solder lugs
+  translate([66,chg_cy-4,-1]) cube([20,8,deck_t+2]);                                // charger wires; the solid part caps the board
   for(x=[bst[0]+1.6]) translate([x,bst[1]+3,-1]) cube([3,10,deck_t+2]);             // air under the boost
 }
 module deck() {

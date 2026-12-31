@@ -1,7 +1,7 @@
-// Dog shell V4 (2026-12-31): Dog shell V3 for the battery-inside dog. Changes only:
-//  - a USB-C charging hole in the chest, and a slot below it (open at the bottom, like the leg slots) for the ON/OFF switch
-//  - cover screws match Deck V8: 2 on the left, 1 on the right
-//  - paw-print air vents on both sides
+// Dog shell V5 (2026-12-31): Dog shell V3 with a cleaner outside. Changes only:
+//  - cover screws match Deck V9: 2 on the left, 1 on the right
+//  - no port, switch or vent holes: the charger and switch face down under the chest (Power bracket V2)
+//  - the side USB hole (loading code only) is closed by a snap-in puppy spot (dog-spot-v1.scad)
 // Dog shell V3 (Puppy V2 + tail servo): Dog shell V2 without the fixed tail. A fifth U-slot at
 // the back, open at the bottom, slides over the tail servo's gear tower; the wagging tail
 // (dog-tail-v1.scad) screws onto that servo from outside. The bottom of that slot is also a
@@ -22,7 +22,6 @@ usb=[13,9]; usb_x=37.2; usb_z=46.6;            // XIAO USB-C (deck V3 echo)
 module gear_slot() for(sx=[-1,1]) hull() for(x=[shaft_x,shaft_x-gear_slot_back], z=[shaft_z,-10])
   translate([sx*x,0,z]) rotate([90,0,0]) cylinder(r=gear_slot_r,h=100,center=true);
 tail_slot_r=9.5;   // was gear_slot_r (8.5): the case corners had only 0.3mm (pre-print check 2026-11-28)
-module paw(s=1) scale(s) { translate([0,-1.6]) scale([1.25,1]) circle(d=5); for(a=[-54,-18,18,54]) translate([4.9*sin(a),-1.6+4.9*cos(a)]) circle(d=2.1); }
 module shell() {
   difference() {
     shell_solid(0);
@@ -31,9 +30,6 @@ module shell() {
     hull() for(z=[tail_shaft_z,tail_shaft_z-gear_slot_back,-10]) translate([-shell[0]/2-5,0,z]) rotate([0,90,0]) cylinder(r=tail_slot_r,h=20);   // tail servo: its case pokes through the wall, so the slot is wider
     for(x=blk_l) translate([x,50,blk_z]) rotate([90,0,0]) cylinder(d=m2_free,h=50);
     for(x=blk_r) translate([x,0,blk_z]) rotate([90,0,0]) cylinder(d=m2_free,h=50);
-    translate([shell[0]/2-10,chg_cy,usb_z_dog]) rotate([0,90,0]) linear_extrude(20) offset(r=2.5) square([usb_open[1]-5,usb_open[0]-5],center=true);
-    hull() for(z=[sw_z_dog,-10]) translate([shell[0]/2-10,0,z]) rotate([0,90,0]) cylinder(d=8.4,h=20);
-    for(sy=[-1,1]) translate([-36,0,40.5]) mirror([0,sy<0?1:0,0]) rotate([90,0,180]) linear_extrude(50) paw(1.15);
     translate([usb_x-usb[0]/2,0,usb_z-usb[1]/2]) cube([usb[0],50,usb[1]]);
     translate([wire_hole[0][0],-wire_hole[1],shell_top-10]) cube([wire_hole[0][1]-wire_hole[0][0],2*wire_hole[1],20]);
     for(p=chin_screw) translate([p[0],p[1],shell_top-10]) cylinder(d=m2_free,h=20);

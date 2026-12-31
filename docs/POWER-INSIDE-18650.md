@@ -24,18 +24,20 @@ the wall supply** if you can; these numbers are not measurements of this dog.
 
 Store page copies dated 17 to 31 December 2026 where the copy had a date, all listed in stock. Check the cart price.
 
-| Part | Price | Link |
-|---|---|---|
-| Protected 18650, LG MJ1 3500 mAh, **button top**, 68.8 x 18.7, 8 A | 7.49 | [Illumn](https://illumn.com/18650-lg-mj1-inr18650-mj1-high-discharge-protected-button-top.html) |
-| Keystone **1042P** holder (P = polarized) | 5.94 | [DigiKey](https://www.digikey.com/en/products/detail/keystone-electronics/1042P/4286267) |
-| Pololu U3V40F5 5 V boost | 9.95 | [Pololu](https://www.pololu.com/product/4012) |
-| Adafruit 4410 USB-C charger | 5.95 | [Adafruit](https://www.adafruit.com/product/4410) |
-| E-Switch 100SP1T1B1M1QEH toggle, 5 A | 3.08 | [DigiKey](https://www.digikey.com/en/products/detail/e-switch/100SP1T1B1M1QEH/378819) |
-| 22 AWG silicone wire, red + black 5 ft | 2.95 | [Out of Darts](https://outofdarts.com/products/silicone-stranded-hobby-wire-red-black-pair) |
-| 1N5819 diode | 0.32 | [DigiKey](https://www.digikey.com/en/products/detail/taiwan-semiconductor-corporation/1N5819/7357079) |
-| 100k resistors, 25 pack (need 2) | 0.95 | [Adafruit](https://www.adafruit.com/product/2787) |
-| Heat-shrink kit | 9.95 | [Adafruit](https://www.adafruit.com/product/4559) |
-| **Total** | **46.58** | |
+| Need | Part | Search for | Listing must say | Price | Store that has it |
+|---|---|---|---|---|---|
+| 1 | Protected 18650 cell | `LG MJ1 18650 protected button top` | LG MJ1, **protected**, **button top**, 3500 mAh, about 69 mm long | 7.49 | [Illumn](https://illumn.com/18650-lg-mj1-inr18650-mj1-high-discharge-protected-button-top.html) |
+| 1 | Battery holder | `Keystone 1042P` | Exactly **1042P**, with the P (not 1042) | 5.94 | [DigiKey](https://www.digikey.com/en/products/detail/keystone-electronics/1042P/4286267) |
+| 1 | 5 V boost converter | `Pololu U3V40F5` | U3V40**F5**, fixed 5 V, item 4012 | 9.95 | [Pololu](https://www.pololu.com/product/4012) |
+| 1 | USB-C charger | `Adafruit 4410` | Product ID 4410, USB **Type C** | 5.95 | [Adafruit](https://www.adafruit.com/product/4410) |
+| 1 | On/off switch | `E-Switch 100SP1T1B1M1QEH` | The whole part number must match | 3.08 | [DigiKey](https://www.digikey.com/en/products/detail/e-switch/100SP1T1B1M1QEH/378819) |
+| 1 | Wire, red + black, 5 ft | `22 AWG silicone wire red black` | **22 AWG**, silicone, stranded copper | 2.95 | [Out of Darts](https://outofdarts.com/products/silicone-stranded-hobby-wire-red-black-pair) |
+| 1 | Diode | `1N5819 diode` | **1N5819**, Schottky, with wire legs. A pack is fine | 0.32 | [DigiKey](https://www.digikey.com/en/products/detail/taiwan-semiconductor-corporation/1N5819/7357079) |
+| 2 | 100k resistors (pack) | `100k ohm resistor 1/4W` | **100k** ohm, 1/4 W, with wire legs | 0.95 | [Adafruit](https://www.adafruit.com/product/2787) |
+| 1 kit | Heat-shrink tube | `heat shrink tubing kit` | Small sizes, 1.5 to 6 mm | 9.95 | [Adafruit](https://www.adafruit.com/product/4559) |
+| | **Total** | | | **46.58** | |
+
+Skip the wire or heat-shrink if you already have some. A USB-C cable with a slim plug (12.5 x 7 mm or less) is also needed.
 
 Do not buy: DROK boost, TP4056 charger, JST battery plugs, 1000 uF capacitor, more servos.
 
@@ -46,26 +48,32 @@ Keystone does not publish a current rating for the 1042P. A reviewer's load test
 
 | File | Print |
 |---|---|
-| `dog-deck-v8.stl` | Flat, no supports, PETG. Print this first and try the empty holder and the charger in it |
-| `dog-switch-bracket-v1.stl` | As exported (front face down), no supports |
-| `dog-shell-v4.stl` | Open side down, tree supports, like Shell V3. Print it last, after the parts fit the plate |
+| `dog-deck-v9.stl` | Flat, no supports, PETG. Print this first and try the empty holder in it |
+| `dog-power-bracket-v2.stl` | As exported (upside down), no supports. Try the charger and switch in it |
+| `dog-spot-v1.stl` | As exported (flat face down), no supports, in the ear colour |
+| `dog-shell-v5.stl` | Open side down, tree supports, like Shell V3. Print it last, after the parts fit |
 
 These replace Deck V7 and Shell V3. Body V9, legs, head, ears and tail stay as they are.
+Deck V8, Shell V4 and Switch bracket V1 (same day) are dropped: the owner wanted fewer visible ports.
 
 ## Where things go
 
-- **Battery holder:** along the right side of the plate. It clicks under four hooks. The cell is 35 to 54 mm above the body floor's underside.
+- **Nothing electric shows from outside.** The charging port and the switch lever face down, in the gap between the body frame and the cover under the chest.
+- **Side USB hole** (only for loading code): closed by the snap-in puppy spot.
+- **Battery holder:** along the right side of the plate, under four hooks. The cell is 35 to 54 mm above the underside of the body.
 - **PCA9685:** beside it, 7.9 mm further left than before. 6-pin header to the tail, servo plugs beside the battery, green block to the left.
-- **All five servo cables** come up on the left side, through three slots.
-- **Charger:** at the chest, USB-C through a hole in the cover. **Switch:** below it, on its own bracket. **Boost:** on edge at the front left.
-- **Inserts:** M2 x 4 in the PCA posts, the red-block pad and the cover-screw blocks as in Deck V7 (cover blocks: now 2 left, 1 right), plus 2 in the switch bracket.
+- **All five servo cables** come up on the left side, through three slots. **Boost:** on edge at the front left.
+- **Inserts:** M2 x 4 in the PCA posts, the red-block pad and the cover-screw blocks as in Deck V7 (cover blocks: now 2 left, 1 right), plus 2 in the power bracket.
 
-Order: bracket under the plate (2 M2 x 6), plate onto the body (4 deck screws), holder, PCA9685, red block, XIAO, charger, boost, cell, cover.
+Order: solder, slide the charger into the bracket (port down, parts forward), switch beside it (nut from below), bracket under the plate
+(2 M2 x 6), plate onto the body (4 deck screws), holder, PCA9685, red block, XIAO, boost, cell, cover, spot.
 The holder covers two of the deck screws, so those come first. To change the cell later, take off the head, legs, tail and cover.
-Charging does not need any of that.
 
-Computer fit check: no overlap between the new prints, the parts, Body V9 and the head, and the cover lowers straight down without touching anything.
-Nearest gaps to the cover: cell and holder 1.7 mm, charger 1.3 mm. The belly is flat again: about 35 mm of clearance standing.
+**To charge:** switch off, lay the dog on its side, plug in from underneath. The charger's lights are down there too.
+
+Computer fit check: no overlap between the new prints, the parts, a 12.5 x 7 mm cable plug, Body V9 and the head, and the cover lowers
+straight down without touching anything. Nearest gaps to the cover: switch 1.6 mm, cell and holder 1.7 mm, cable plug 2.0 mm.
+The switch lever stops 1.2 mm above the floor when the dog lies flat. About 35 mm of clearance standing.
 Estimated change in balance compared with a belly battery: the centre of mass is about 8 mm higher and 3 mm to the right. Watch the first walk.
 
 ## Wiring
