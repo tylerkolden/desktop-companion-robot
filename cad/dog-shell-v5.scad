@@ -1,6 +1,6 @@
 // Dog shell V5 (2026-12-31): Dog shell V3 with a cleaner outside. Changes only:
 //  - cover screws match Deck V9: 2 on the left, 1 on the right
-//  - no port, switch or vent holes: the charger and switch face down under the chest (Power bracket V2)
+//  - no port, switch or vent holes: the charger and switch face down under the chest (Power bracket V3)
 //  - the side USB hole (loading code only) is closed by a snap-in puppy spot (dog-spot-v1.scad)
 // Dog shell V3 (Puppy V2 + tail servo): Dog shell V2 without the fixed tail. A fifth U-slot at
 // the back, open at the bottom, slides over the tail servo's gear tower; the wagging tail

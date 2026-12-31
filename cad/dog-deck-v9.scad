@@ -1,7 +1,7 @@
 // Dog deck V9 (2026-12-31): Deck V7 with the 18650 battery and 5V boost ON the deck, inside the body cover.
 //  - battery holder along the right side (hooks click over its edges), PCA9685 moved 7.9mm to the left side
 //  - all servo wires come up on the left side, through 3 slots; boost on edge at the front left
-//  - charger and switch hang underneath on Power bracket V2, facing down; front notches let their wires up
+//  - charger and switch hang underneath on Power bracket V3, facing down; front notches let their wires up
 //  - 3 cover screws (2 left, 1 right) instead of 4
 // Do the bracket (with charger and switch in it) and the 4 deck screws first, then the holder, then the PCA9685.
 // Dog deck V7 (Puppy V2, 2026-12-02): Deck V6 switched to M2 heat-set inserts, with more wiggle room.
@@ -113,7 +113,7 @@ module power_cuts() {
   for(sy=[-1,1]) translate([brk_scr[0],sy*brk_scr[1],-1]) cylinder(d=m2_free,h=deck_t+2);
   translate([20,hold_c[1]-4,deck_t]) cube([3.9,8,5]);                             // room for the front solder tab
   translate([51.5,-3,-1]) cube([5,6,deck_t+2]);                                     // switch wires come up here
-  translate([62,sw_c[1]-6.9,-1]) cube([20,13.8,deck_t+2]);                          // room for the switch's solder lugs
+  translate([62,10-6.9,-1]) cube([20,13.8,deck_t+2]);                          // room for the switch's solder lugs
   translate([66,chg_cy-4,-1]) cube([20,8,deck_t+2]);                                // charger wires; the solid part caps the board
   for(x=[bst[0]+1.6]) translate([x,bst[1]+3,-1]) cube([3,10,deck_t+2]);             // air under the boost
 }
