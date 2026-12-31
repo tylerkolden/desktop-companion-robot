@@ -122,4 +122,5 @@ tiny leakage remains. The two sense resistors sit after the switch, so they draw
 ## Still to do
 
 - The PCA9685 way round and the holder, charger and switch fits come from drawings. Check them on the real parts before printing the cover.
-- The low-battery guard (`battery` command, thresholds) exists only in Companion. The **Dog program does not have it yet**.
+- The Dog program's low-battery guard is written (PR 5) but **not uploaded or tested with a battery**. It reads D1 through the
+  two 100k resistors: below 3.5 V it refuses new moves, below 3.3 V it stops all motor outputs.
